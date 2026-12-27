@@ -1,0 +1,623 @@
+/* ==========================================================================
+   Site Extra Styles — 全站横向轻壳与通用算法图元样式
+   严格复用 ink-theme.css 的 CSS 变量（白纸黑墨 #20201f + 暖陶橘 #D97757），零割裂。
+   ========================================================================== */
+
+/* 返回总目录轻量面包屑 */
+.ink-app .homeLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: clamp(13.5px, 1.5cqw, 15.5px);
+  color: var(--sub);
+  text-decoration: none;
+  padding: 2px 6px 2px 0;
+  border-right: 1px solid var(--line);
+  margin-right: 6px;
+  white-space: nowrap;
+  transition: color 0.15s;
+}
+
+.ink-app .homeLink:hover {
+  color: var(--copper);
+}
+
+/* 全局修复：选中态 .pillBtn 悬停时避免被 ink-theme.css button:hover 覆写成黑底深铜暗字 */
+body .ink-app .pillBtn[aria-pressed="true"]:hover:not(:disabled) {
+  background: var(--copper);
+  border-color: var(--copper);
+  color: var(--page);
+}
+body .ink-app .pillBtn.isOrange[aria-pressed="true"]:hover:not(:disabled) {
+  background: var(--orange);
+  border-color: var(--copper);
+  color: var(--ink);
+}
+
+.ink-app .chapterNoPill {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.74em;
+  color: var(--copper);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+/* ==========================================================================
+   站点首页（横向极简目录，按 12 讲先后顺序排列）
+   ========================================================================== */
+.ink-app .siteHero {
+  margin: clamp(22px, 3.6cqw, 40px) 0 clamp(18px, 2.8cqw, 30px);
+  padding-bottom: clamp(16px, 2.5cqw, 26px);
+  border-bottom: 1.5px solid var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px 28px;
+}
+
+.ink-app .siteHero h1 {
+  margin: 0 0 8px;
+  font-size: clamp(28px, 4.2cqw, 44px);
+  line-height: 1.24;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.ink-app .siteHero p {
+  margin: 0;
+  color: var(--sub);
+  max-width: 44em;
+  font-size: clamp(15.5px, 1.8cqw, 18.5px);
+}
+
+.ink-app .heroActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ink-app a.next,
+.ink-app a.sketchBtn {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65em;
+  color: inherit;
+}
+
+.ink-app a.next {
+  color: var(--page);
+}
+
+.ink-app a.next:hover {
+  background: var(--copper);
+  color: var(--page);
+}
+
+.ink-app .groupFilter {
+  display: flex;
+  align-items: center;
+  gap: 8px 20px;
+  flex-wrap: wrap;
+  margin: 0 0 18px;
+  font-size: clamp(14.5px, 1.65cqw, 17px);
+}
+
+.ink-app .groupFilter button {
+  color: var(--sub);
+  padding: 3px 0;
+  border-bottom: 2px solid transparent;
+}
+
+.ink-app .groupFilter button[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--orange);
+}
+
+.ink-app .chapterGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 36px;
+  margin-bottom: 36px;
+}
+
+.ink-app .chapterCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 0 16px;
+  border-top: 1px solid var(--line);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.18s;
+}
+
+.ink-app .chapterCard:hover {
+  border-top-color: var(--orange);
+}
+
+.ink-app .chapterCard:hover .cardTitle {
+  color: var(--copper);
+}
+
+.ink-app .cardMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13.5px;
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.ink-app .cardNum {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--copper);
+}
+
+.ink-app .cardBadge {
+  font-size: 12.5px;
+  color: var(--sub);
+  border-bottom: 1px dashed #bdbcb8;
+}
+
+.ink-app .cardBadge.isExt {
+  color: var(--copper);
+  border-bottom-color: var(--orange);
+}
+
+.ink-app .cardTitle {
+  margin: 2px 0 0;
+  font-size: clamp(19px, 2.2cqw, 23px);
+  font-weight: 600;
+  line-height: 1.35;
+  transition: color 0.15s;
+}
+
+.ink-app .cardDesc {
+  margin: 0;
+  font-size: clamp(14.5px, 1.55cqw, 16px);
+  color: var(--sub);
+  line-height: 1.62;
+}
+
+.ink-app .cardSources {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #84847f;
+}
+
+/* ==========================================================================
+   底部章节顺序导航（上一讲 / 目录 / 下一讲）
+   ========================================================================== */
+.ink-app .chapterPager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  flex-wrap: wrap;
+  margin-top: 34px;
+  padding-top: 18px;
+  border-top: 1.5px solid var(--line);
+  font-size: clamp(14.5px, 1.65cqw, 17px);
+}
+
+.ink-app .chapterPager a {
+  text-decoration: none;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 2px;
+  transition: color 0.15s;
+}
+
+.ink-app .chapterPager a:hover {
+  color: var(--copper);
+}
+
+.ink-app .chapterPager .pagerSub {
+  color: var(--sub);
+  font-size: 0.88em;
+}
+
+.ink-app .chapterPager .pagerMid {
+  color: var(--sub);
+  border-bottom: 1px dashed #bdbcb8;
+}
+
+/* ==========================================================================
+   通用算法可视化图元：红黑树、B 树、数组/哈希槽、有向图、时间轴、伪代码
+   ========================================================================== */
+/* 红黑树着色节点 */
+.ink-app .rbBlack {
+  fill: var(--ink);
+  stroke: var(--ink);
+  stroke-width: 4;
+}
+
+.ink-app .rbRed {
+  fill: var(--orange);
+  stroke: var(--copper);
+  stroke-width: 4;
+}
+
+.ink-app .rbTextLight {
+  fill: var(--page);
+  stroke: none;
+  font-family: Arial, sans-serif;
+  font-weight: 700;
+}
+
+.ink-app .rbDigitLight path {
+  stroke: var(--page);
+}
+
+/* B 树多键结点 */
+.ink-app .btBox {
+  fill: var(--page);
+  stroke: var(--ink);
+  stroke-width: 2.6;
+}
+
+.ink-app .btBox.isFocus {
+  stroke: var(--orange);
+  stroke-width: 3.4;
+}
+
+.ink-app .btKeyCell.isFocus {
+  fill: rgba(217, 119, 87, 0.2);
+}
+
+.ink-app .btKeyText {
+  fill: var(--ink);
+  stroke: none;
+  font-family: Arial, sans-serif;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+/* 数组 / 哈希表槽位 */
+.ink-app .slotWrap {
+  width: 100%;
+  overflow-x: auto;
+  padding: 6px 0;
+}
+
+.ink-app .slotGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 6px;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.ink-app .slotCell {
+  min-width: 54px;
+  padding: 6px 6px 5px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  text-align: center;
+  position: relative;
+  background: var(--page);
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.2s, border-color 0.2s, background 0.2s;
+}
+
+.ink-app .slotCell.isEmpty {
+  border-color: #c8c8c3;
+  color: var(--sub);
+}
+
+.ink-app .slotCell.isTomb {
+  border-style: dashed;
+  border-color: var(--copper);
+  color: var(--copper);
+  background: rgba(217, 119, 87, 0.08);
+}
+
+.ink-app .slotCell.isFocus {
+  border-color: var(--orange);
+  background: rgba(217, 119, 87, 0.16);
+  transform: translateY(-3px);
+}
+
+.ink-app .slotCell.isProbe {
+  border-color: var(--ink);
+  box-shadow: inset 0 -3px 0 var(--orange);
+}
+
+.ink-app .slotIdx {
+  display: block;
+  font-size: 11.5px;
+  color: var(--sub);
+  line-height: 1.2;
+}
+
+.ink-app .slotVal {
+  display: block;
+  font-family: Arial, sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  min-height: 1.35em;
+  line-height: 1.35;
+}
+
+.ink-app .slotTag {
+  display: block;
+  font-size: 11px;
+  color: var(--copper);
+  min-height: 1.15em;
+}
+
+/* 栈 / 队列 / 列表条 */
+.ink-app .structStrip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  font-size: 14.5px;
+  color: var(--sub);
+}
+
+.ink-app .structItem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  padding: 2px 8px;
+  border: 1.8px solid var(--ink);
+  border-radius: 3px;
+  color: var(--ink);
+  font-family: Arial, sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.ink-app .structItem.isFocus {
+  border-color: var(--orange);
+  background: rgba(217, 119, 87, 0.18);
+  color: var(--copper);
+}
+
+/* 图遍历：三色节点与四类边 */
+.ink-app .gWhite {
+  fill: var(--page);
+  stroke: var(--ink);
+  stroke-width: 3.4;
+}
+
+.ink-app .gGray {
+  fill: rgba(217, 119, 87, 0.28);
+  stroke: var(--orange);
+  stroke-width: 3.8;
+}
+
+.ink-app .gBlack {
+  fill: var(--ink);
+  stroke: var(--ink);
+  stroke-width: 3.4;
+}
+
+.ink-app .edgeBase {
+  stroke: #b5b5b0;
+  stroke-width: 2.1;
+  fill: none;
+}
+
+.ink-app .edgeTree {
+  stroke: var(--ink);
+  stroke-width: 3.4;
+  fill: none;
+}
+
+.ink-app .edgeBack {
+  stroke: var(--orange);
+  stroke-width: 3.2;
+  fill: none;
+}
+
+.ink-app .edgeForward {
+  stroke: #3d7a4f;
+  stroke-width: 2.6;
+  stroke-dasharray: 7 5;
+  fill: none;
+}
+
+.ink-app .edgeCross {
+  stroke: #7a7a75;
+  stroke-width: 2.4;
+  stroke-dasharray: 3 5;
+  fill: none;
+}
+
+.ink-app .edgeHot {
+  stroke: var(--copper);
+  stroke-width: 4.4;
+  fill: none;
+}
+
+/* 活动区间括号时间轴 */
+.ink-app .intervalAxis {
+  width: 100%;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.ink-app .intervalAxis svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* 伪代码执行高亮条（极简无框） */
+.ink-app .algoTrace {
+  width: 100%;
+  margin-top: 12px;
+  padding: 8px 0 0 12px;
+  border-left: 2.5px solid var(--line);
+  font-family: Consolas, "Courier New", var(--zh);
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--sub);
+}
+
+.ink-app .algoTrace .tLine {
+  padding: 1px 6px;
+  border-radius: 2px;
+}
+
+.ink-app .algoTrace .tLine.isNow {
+  color: var(--ink);
+  font-weight: 600;
+  background: rgba(217, 119, 87, 0.16);
+}
+
+/* 轻量参数滑块条 */
+.ink-app .sliderGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  align-items: center;
+  margin-top: 12px;
+  font-size: 15px;
+  color: var(--sub);
+}
+
+.ink-app .sliderItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ink-app .sliderItem input[type="range"] {
+  appearance: auto;
+  accent-color: var(--orange);
+  width: 118px;
+  cursor: pointer;
+}
+
+.ink-app .sliderItem b {
+  color: var(--ink);
+  font-family: Arial, sans-serif;
+  min-width: 2.2em;
+}
+
+/* 单一内容宽画布容器（如实验/对比/嵌入） */
+.ink-app .wideDesk {
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.ink-app .dualStage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 28px;
+  width: 100%;
+  align-items: start;
+}
+
+.ink-app .subPaneTitle {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--sub);
+  margin: 0 0 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 4px;
+}
+
+.ink-app .subPaneTitle b {
+  color: var(--ink);
+}
+
+/* 第 09 讲嵌入容器 */
+.ink-app .embedNotice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  flex-wrap: wrap;
+  padding: 12px 0 14px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 14px;
+  font-size: 15px;
+  color: var(--sub);
+}
+
+.ink-app .embedNotice > div:first-child {
+  flex: 1 1 380px;
+  min-width: 0;
+}
+
+.ink-app .embedNotice .heroActions {
+  flex-shrink: 0;
+}
+
+.ink-app .embedFrameWrap {
+  width: 100%;
+  min-height: 760px;
+  border: 1.5px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--page);
+}
+
+.ink-app .embedFrameWrap iframe {
+  width: 100%;
+  min-height: 760px;
+  height: 820px;
+  border: 0;
+  display: block;
+}
+
+/* 作为子页被 iframe 嵌入全站外层壳时，自动隐藏重复顶栏/底栏避免双栏嵌套 */
+.ink-app.isEmbedded .frame {
+  padding: 12px clamp(14px, 3cqw, 30px) 26px;
+}
+
+.ink-app.isEmbedded .top {
+  justify-content: center;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ink-app.isEmbedded .top .name,
+.ink-app.isEmbedded .top .typepick,
+.ink-app.isEmbedded .chapterPager {
+  display: none !important;
+}
+
+.ink-app.isEmbedded .journey {
+  margin-top: 12px;
+}
+
+/* 内联公式字体 */
+.ink-app .math {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+@media (max-width: 740px) {
+  .ink-app .chapterGrid,
+  .ink-app .dualStage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
+  background: #245534;
+  border-color: #1c4429;
+  color: var(--page);
+}

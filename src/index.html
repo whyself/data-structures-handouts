@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>数据结构 · 交互式复习讲义</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34' fill='none' stroke='%2320201f' stroke-width='3'%3E%3Cpath d='M17 12L9 22M23 12L31 22'/%3E%3Ccircle cx='20' cy='8' r='6' fill='%23D97757'/%3E%3Ccircle cx='8' cy='26' r='6' fill='%23fff'/%3E%3Ccircle cx='32' cy='26' r='6' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="ink-kit/ink-fonts.css">
+  <link rel="stylesheet" href="ink-kit/ink-theme.css">
+  <link rel="stylesheet" href="ink-kit/site-extra.css">
+</head>
+<body>
+  <div id="siteHome" class="ink-app" lang="zh-CN">
+    <div class="frame">
+      <div class="top">
+        <div class="name">
+          <svg viewBox="0 0 40 34" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true">
+            <path d="M17 12L9 22M23 12L31 22"/>
+            <path d="M19 2C12 2 12 14 20 14C28 14 28 1 19 2ZM7 20C-1 20 0 32 7 32C16 32 15 19 7 20ZM32 20C24 21 25 33 33 32C41 31 39 19 32 20Z"/>
+          </svg>
+          数据结构 · 可视化复习站
+        </div>
+        <div class="typepick" role="group" aria-label="中文字体">
+          <button data-face="kai" aria-pressed="true">文楷</button>
+          <button data-face="marker" aria-pressed="false">漫黑</button>
+        </div>
+      </div>
+
+      <section class="siteHero">
+        <div>
+          <h1>按顺序读完这十二讲</h1>
+          <p>严格对照复习课七大提纲与全部课程课件，直接基于原数据结构（指针、高度、黑高、平衡因子、阶数、装载因子、零路径长、势能与时间戳）逐步推演，并附自由沙盒与不变式实时审计。</p>
+        </div>
+        <div class="heroActions">
+          <a class="next" href="chapters/01-asymptotic.html">
+            <span>从第 01 讲开始</span>
+            <svg viewBox="0 0 36 18" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M2 10Q16 9 33 9M25 2L34 9L25 16"/></svg>
+          </a>
+          <a class="sketchBtn" href="chapters/09-fibonacci-heap.html">直达 09 斐波那契堆</a>
+        </div>
+      </section>
+
+      <div id="groupFilter" class="groupFilter" role="group" aria-label="按提纲板块筛选"></div>
+      <main id="chapterGrid" class="chapterGrid"></main>
+
+      <footer class="chapterPager">
+        <span class="pagerSub">南京大学《数据结构》复习课提纲覆盖：渐进复杂性 · 二叉搜索树 · B 树 · Hash · 堆 · 摊销分析 · 图与图遍历</span>
+        <span class="pagerSub">零构建静态站 · 全部支持离线直接打开</span>
+      </footer>
+    </div>
+  </div>
+
+  <script src="ink-kit/ink-components.js"></script>
+  <script src="ink-kit/ink-ext.js"></script>
+  <script src="ink-kit/site-shell.js"></script>
+  <script>
+    window.SiteShell.renderHome(document.getElementById('siteHome'));
+  </script>
+</body>
+</html>

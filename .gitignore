@@ -1,0 +1,16 @@
+# Python & OS temporary artifacts
+__pycache__/
+*.py[cod]
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor & test scratch
+.vscode/
+.idea/
+scratch/
+dist/
+_site/
+node_modules/
