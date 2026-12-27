@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <link rel="icon" href="data:,">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>03 B 树（14 屏慢动作精讲 · 含 4 路无回溯与批量/区间操作） · 数据结构可视化复习站</title>
+  <title>03 B 树（18 屏慢动作精讲 · 含 4 路无回溯与批量/区间操作） · 数据结构可视化复习站</title>
   <style data-inlined="../ink-kit/ink-fonts.css">
 /* ==========================================================================
    InkKit Fonts — 全字形一致、离线零割裂的中文字体栈
@@ -2540,6 +2540,37 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
     }
     .ink-app .dualHead .storyTitle { margin: 0; font-size: clamp(19px, 2.3cqw, 24px); }
     .ink-app .dualHead .promptText { margin: 2px 0 0; font-size: 14.5px; color: var(--sub); }
+    .ink-app .dualCanvas {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-items: start;
+      width: 100%;
+    }
+    .ink-app .dualCanvas.withSep {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+    }
+    .ink-app .sepBridge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border: 2px dashed var(--orange);
+      border-radius: 6px;
+      background: rgba(217, 119, 87, 0.12);
+      font-size: 13px;
+      color: var(--copper);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .ink-app .sepBridge b { font-size: 18px; font-family: Arial, sans-serif; color: var(--ink); }
+    @media (max-width: 720px) {
+      .ink-app .dualCanvas,
+      .ink-app .dualCanvas.withSep { grid-template-columns: minmax(0, 1fr); }
+      .ink-app .sepBridge { flex-direction: row; justify-content: center; }
+    }
 
     .ink-app .leanSlider {
       width: 100%;
@@ -2683,6 +2714,19 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       margin-top: 5px;
     }
     .ink-app .sbMsg.err { color: var(--copper); font-weight: 600; }
+    .ink-app .sbStepBar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px 12px;
+      margin: 8px 0 2px;
+      padding: 7px 12px;
+      border: 1.6px dashed var(--orange);
+      border-radius: 6px;
+      background: rgba(217, 119, 87, 0.06);
+    }
+    .ink-app .sbStepBar[hidden] { display: none; }
 
     .ink-app .mobScrollHint {
       display: none;
@@ -2702,7 +2746,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
 <body>
   <div id="ch06" class="ink-app" lang="zh-CN">
     <div class="frame">
-      <!-- ==================== 引导推演（14 屏） ==================== -->
+      <!-- ==================== 引导推演（18 屏） ==================== -->
       <section id="storySection">
         <div id="storyMount"></div>
 
@@ -2734,12 +2778,28 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
             <button type="button" class="pillBtn isOrange" data-eng="std" aria-pressed="true">标准自底向上</button>
             <button type="button" class="pillBtn isOrange" data-eng="td4" aria-pressed="false">4 阶无回溯</button>
           </div>
+          <div class="leanCtrl" style="width:auto;" role="group" aria-label="切换演示节奏">
+            <button type="button" class="pillBtn isOrange" data-sbplay="step" aria-pressed="true">单步演示</button>
+            <button type="button" class="pillBtn" data-sbplay="fast" aria-pressed="false">一步到位</button>
+          </div>
         </div>
 
         <div class="invStrip" id="sbMetrics" style="border-top:0;padding:0 0 6px;"></div>
 
         <div class="sbCanvas">
           <svg id="sbSvg" viewBox="0 0 840 310" role="img" aria-label="B 树自由沙盒实时树图"></svg>
+          <div class="dualCanvas" id="sbDualWrap" hidden>
+            <div class="leanViz"><div class="paneCap" id="sbDualLCap">左残留树 T<sub>L</sub></div><svg id="sbDualL" viewBox="0 0 360 220" role="img" aria-label="沙盒左残留树"></svg></div>
+            <div class="sepBridge" id="sbDualSep" hidden><span>拉链分隔齿</span><b id="sbDualSepVal"></b></div>
+            <div class="leanViz"><div class="paneCap" id="sbDualRCap">右残留树 T<sub>R</sub></div><svg id="sbDualR" viewBox="0 0 360 220" role="img" aria-label="沙盒右残留树"></svg></div>
+          </div>
+        </div>
+
+        <div class="sbStepBar" id="sbStepBar" hidden>
+          <div id="sbStepDots"></div>
+          <button type="button" class="back" id="sbStepBack">← 上一步</button>
+          <button type="button" class="sketchBtn" id="sbStepNext">下一步</button>
+          <button type="button" class="back" id="sbStepFast">一键到位</button>
         </div>
 
         <div class="sbTools">
@@ -4647,14 +4707,16 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
         pathNodeIds.push(cur.id);
         let lo = 0, hi = cur.keys.length - 1, pos = cur.keys.length, cmpHere = 0;
         let hitIdx = -1;
+        const cmpLog = [];
         while (lo <= hi) {
           comparisons++; cmpHere++;
           const mid = (lo + hi) >> 1;
-          if (cur.keys[mid] === key) { hitIdx = mid; break; }
-          if (cur.keys[mid] < key) lo = mid + 1;
-          else { pos = mid; hi = mid - 1; }
+          const mk = cur.keys[mid];
+          if (mk === key) { cmpLog.push(`${key} == ${mk}`); hitIdx = mid; break; }
+          if (mk < key) { cmpLog.push(`${key} > ${mk}`); lo = mid + 1; }
+          else { cmpLog.push(`${key} < ${mk}`); pos = mid; hi = mid - 1; }
         }
-        steps.push({ nodeId: cur.id, keys: cur.keys.slice(), cmpHere, branchIdx: hitIdx >= 0 ? hitIdx : pos, hit: hitIdx >= 0 });
+        steps.push({ nodeId: cur.id, keys: cur.keys.slice(), cmpHere, cmpLog, branchIdx: hitIdx >= 0 ? hitIdx : pos, hit: hitIdx >= 0 });
         if (hitIdx >= 0) return { found: true, node: cur, index: hitIdx, pathNodeIds, comparisons, steps };
         if (cur.children.length === 0) return { found: false, node: cur, index: pos, pathNodeIds, comparisons, steps };
         cur = cur.children[pos];
@@ -4662,12 +4724,17 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       return { found: false, node: null, index: 0, pathNodeIds, comparisons, steps };
     }
 
-    insert(key) {
-      if (!Number.isFinite(key)) return { ok: false, invalid: true, splits: 0, grew: false, pathNodeIds: [], focusKeys: [] };
+    insert(key, recordTrace = false) {
+      if (!Number.isFinite(key)) return { ok: false, invalid: true, splits: 0, grew: false, pathNodeIds: [], focusKeys: [], trace: [] };
       const { maxKeys } = this.bounds;
+      const trace = [];
+      const snap = (msg, fNodes = [], fKeys = [], ann = {}) => {
+        if (recordTrace) trace.push({ tree: cloneTree(this.root, true), focusNodeIds: fNodes, focusKeys: fKeys, annotations: ann, msg });
+      };
       if (!this.root) {
         this.root = makeNode([key], []);
-        return { ok: true, splits: 0, grew: true, pathNodeIds: [this.root.id], focusKeys: [key] };
+        snap(`空树，直接创建单键根 [${key}] 完成。`, [this.root.id], [key], { [this.root.id]: '新根 ✓' });
+        return { ok: true, splits: 0, grew: true, pathNodeIds: [this.root.id], focusKeys: [key], trace };
       }
 
       const stack = [];
@@ -4675,9 +4742,11 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       while (true) {
         const idx = findFirstGE(cur.keys, key);
         if (idx < cur.keys.length && cur.keys[idx] === key) {
-          return { ok: false, duplicate: true, pathNodeIds: [...stack.map(s => s.node.id), cur.id], focusKeys: [key] };
+          return { ok: false, duplicate: true, pathNodeIds: [...stack.map(s => s.node.id), cur.id], focusKeys: [key], trace };
         }
         if (cur.children.length === 0) {
+          const pathIds = [...stack.map(s => s.node.id), cur.id];
+          snap(`步 1（定位叶块）：沿根→叶找到目标叶 [${cur.keys.join(', ')}]，准备插入 ${key}。`, pathIds, [], { [cur.id]: `插入 ${key} 的落叶` });
           cur.keys.splice(idx, 0, key);
           break;
         }
@@ -4688,6 +4757,12 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       let splits = 0, grew = false;
       const focusNodeIds = [cur.id];
       const focusKeys = [key];
+
+      if (cur.keys.length > maxKeys) {
+        snap(`写入 ${key} 后，[${cur.keys.join(', ')}] 已有 ${cur.keys.length} 键 > 上限 ${maxKeys}（满溢！），准备分裂上推中键。`, [cur.id], [key], { [cur.id]: '满溢需分裂!' });
+      } else {
+        snap(`直接写入叶块成 [${cur.keys.join(', ')}]（≤ ${maxKeys} 键未满），0 分裂完成 ✓`, [cur.id], [key], { [cur.id]: '写入完成 ✓' });
+      }
 
       while (cur.keys.length > maxKeys) {
         splits++;
@@ -4706,6 +4781,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
           this.root = newRoot;
           focusNodeIds.push(newRoot.id);
           grew = true;
+          snap(`第 ${splits} 次分裂（根分裂！）：中键 ${upKey} 升为新根，树高 +1 完成 ✓`, [newRoot.id, cur.id, rightNode.id], [upKey], { [newRoot.id]: '新根 (树高+1)' });
           break;
         }
         const { node: parent, childIdx } = stack.pop();
@@ -4713,27 +4789,44 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
         parent.children.splice(childIdx + 1, 0, rightNode);
         focusNodeIds.push(parent.id);
         cur = parent;
+        if (cur.keys.length > maxKeys) {
+          snap(`第 ${splits} 次分裂：中键 ${upKey} 上推给父成 [${cur.keys.join(', ')}]，父也满溢（> ${maxKeys}）需继续向上分裂！`, [cur.id, rightNode.id], [upKey], { [cur.id]: '父满溢继续拆!' });
+        } else {
+          snap(`第 ${splits} 次分裂：中键 ${upKey} 并入父块成 [${cur.keys.join(', ')}]（未满），插入完成 ✓`, [cur.id, rightNode.id], [upKey], { [cur.id]: '并入父完成 ✓' });
+        }
       }
-      return { ok: true, splits, grew, pathNodeIds: focusNodeIds, focusKeys };
+      return { ok: true, splits, grew, pathNodeIds: focusNodeIds, focusKeys, trace };
     }
 
-    delete(key) {
-      if (!Number.isFinite(key)) return { ok: false, invalid: true };
-      if (!this.root) return { ok: false, notFound: true };
+    delete(key, recordTrace = false) {
+      if (!Number.isFinite(key)) return { ok: false, invalid: true, trace: [] };
+      if (!this.root) return { ok: false, notFound: true, trace: [] };
       const { minKeys } = this.bounds;
+      const trace = [];
+      const snap = (msg, fNodes = [], fKeys = [], ann = {}) => {
+        if (recordTrace) trace.push({ tree: cloneTree(this.root, true), focusNodeIds: fNodes, focusKeys: fKeys, annotations: ann, msg });
+      };
       const stack = [];
       let cur = this.root, targetIdx = -1;
 
       while (cur) {
         const idx = findFirstGE(cur.keys, key);
         if (idx < cur.keys.length && cur.keys[idx] === key) { targetIdx = idx; break; }
-        if (cur.children.length === 0) return { ok: false, notFound: true };
+        if (cur.children.length === 0) return { ok: false, notFound: true, trace };
         stack.push({ node: cur, childIdx: idx });
         cur = cur.children[idx];
       }
 
+      const isInternal = cur.children.length > 0;
+      snap(
+        isInternal
+          ? `定位待删键 ${key}（在内部块 [${cur.keys.join(', ')}] 内）：需先找右子树最小后继叶键原地替换。`
+          : `定位待删键 ${key}（在叶块 [${cur.keys.join(', ')}] 内）：准备直接从叶块摘除。`,
+        [...stack.map(s => s.node.id), cur.id], [key], { [cur.id]: isInternal ? '内部待删键' : '叶块待删键' }
+      );
+
       let replacedWith = null;
-      if (cur.children.length > 0) {
+      if (isInternal) {
         const internalNode = cur, internalIdx = targetIdx;
         stack.push({ node: internalNode, childIdx: internalIdx + 1 });
         cur = internalNode.children[internalIdx + 1];
@@ -4744,11 +4837,19 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
         replacedWith = cur.keys[0];
         internalNode.keys[internalIdx] = replacedWith;
         targetIdx = 0;
+        snap(`找右子树最小叶键 ${replacedWith} 覆写原内部位；接下来统一转为删除底叶中的 ${replacedWith}。`, [internalNode.id, cur.id], [replacedWith], { [internalNode.id]: `已覆写为 ${replacedWith}`, [cur.id]: `转删叶键 ${replacedWith}` });
       }
 
+      const removedKey = cur.keys[targetIdx];
       cur.keys.splice(targetIdx, 1);
       let borrows = 0, merges = 0, shrunk = false;
       const focusNodeIds = [cur.id];
+
+      if (cur !== this.root && cur.keys.length < minKeys) {
+        snap(`从叶摘除 ${removedKey} 后仅剩 ${cur.keys.length} 键 < 下界 ${minKeys}（欠载！），准备向兄弟借键或合并。`, [cur.id], [], { [cur.id]: `欠载 (${cur.keys.length} < ${minKeys})` });
+      } else if (this.root.keys.length > 0 || this.root.children.length === 0) {
+        snap(`从叶摘除 ${removedKey} 后仍满足下界（≥ ${minKeys} 键），0 借键 0 合并直接完成 ✓`, [cur.id], [], { [cur.id]: '摘除完成 ✓' });
+      }
 
       while (cur !== this.root && cur.keys.length < minKeys) {
         const { node: parent, childIdx } = stack.pop();
@@ -4757,18 +4858,22 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
 
         if (rightSib && rightSib.keys.length > minKeys) {
           borrows++;
-          cur.keys.push(parent.keys[childIdx]);
-          parent.keys[childIdx] = rightSib.keys.shift();
+          const downKey = parent.keys[childIdx], upKey = rightSib.keys.shift();
+          cur.keys.push(downKey);
+          parent.keys[childIdx] = upKey;
           if (rightSib.children.length > 0) cur.children.push(rightSib.children.shift());
           focusNodeIds.push(parent.id, rightSib.id);
+          snap(`向右兄借键：父分隔键 ${downKey} 下沉补位，右兄最小键 ${upKey} 上提替父，局部平衡结束 ✓`, [cur.id, parent.id, rightSib.id], [downKey, upKey], { [cur.id]: '借键补齐 ✓', [parent.id]: `${upKey} 替父` });
           break;
         }
         if (leftSib && leftSib.keys.length > minKeys) {
           borrows++;
-          cur.keys.unshift(parent.keys[childIdx - 1]);
-          parent.keys[childIdx - 1] = leftSib.keys.pop();
+          const downKey = parent.keys[childIdx - 1], upKey = leftSib.keys.pop();
+          cur.keys.unshift(downKey);
+          parent.keys[childIdx - 1] = upKey;
           if (leftSib.children.length > 0) cur.children.unshift(leftSib.children.pop());
           focusNodeIds.push(parent.id, leftSib.id);
+          snap(`向左兄借键：父分隔键 ${downKey} 下沉补位，左兄最大键 ${upKey} 上提替父，局部平衡结束 ✓`, [cur.id, parent.id, leftSib.id], [downKey, upKey], { [cur.id]: '借键补齐 ✓', [parent.id]: `${upKey} 替父` });
           break;
         }
         merges++;
@@ -4778,12 +4883,28 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
           cur.keys.push(sepKey, ...rightSib.keys);
           if (rightSib.children.length > 0) cur.children.push(...rightSib.children);
           focusNodeIds.push(cur.id, parent.id);
+          snap(
+            parent !== this.root && parent.keys.length < minKeys
+              ? `第 ${merges} 次合并：拉下父键 ${sepKey} 与右兄合并成 [${cur.keys.join(', ')}]，父变欠载需继续上溯！`
+              : parent === this.root && parent.keys.length === 0
+                ? `第 ${merges} 次合并：拉下根键 ${sepKey} 合并成 [${cur.keys.join(', ')}]，旧根已空准备降高！`
+                : `第 ${merges} 次合并：拉下父键 ${sepKey} 与右兄合并成 [${cur.keys.join(', ')}]，父仍合法完成 ✓`,
+            [cur.id, parent.id], [sepKey], { [cur.id]: '合并新块' }
+          );
         } else {
           const sepKey = parent.keys.splice(childIdx - 1, 1)[0];
           parent.children.splice(childIdx, 1);
           leftSib.keys.push(sepKey, ...cur.keys);
           if (cur.children.length > 0) leftSib.children.push(...cur.children);
           focusNodeIds.push(leftSib.id, parent.id);
+          snap(
+            parent !== this.root && parent.keys.length < minKeys
+              ? `第 ${merges} 次合并：拉下父键 ${sepKey} 与左兄合并成 [${leftSib.keys.join(', ')}]，父变欠载需继续上溯！`
+              : parent === this.root && parent.keys.length === 0
+                ? `第 ${merges} 次合并：拉下根键 ${sepKey} 合并成 [${leftSib.keys.join(', ')}]，旧根已空准备降高！`
+                : `第 ${merges} 次合并：拉下父键 ${sepKey} 与左兄合并成 [${leftSib.keys.join(', ')}]，父仍合法完成 ✓`,
+            [leftSib.id, parent.id], [sepKey], { [leftSib.id]: '合并新块' }
+          );
         }
         cur = parent;
       }
@@ -4793,25 +4914,36 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
           this.root = this.root.children[0];
           shrunk = true;
           focusNodeIds.push(this.root.id);
+          snap(`旧根变空被摘除，合并后的子块 [${this.root.keys.join(', ')}] 晋升为新根（树高 −1）完成 ✓`, [this.root.id], [], { [this.root.id]: '新根 (树高−1) ✓' });
         } else {
           this.root = null;
+          snap(`已删去最后一个键，树变为空树 ✓`, [], [], {});
         }
       }
-      return { ok: true, replacedWith, borrows, merges, shrunk, focusNodeIds };
+      return { ok: true, replacedWith, borrows, merges, shrunk, focusNodeIds, trace };
     }
   }
 
   /** 4 路 B 树自顶向下无回溯插入（遇满 3-Key 立即预分裂） */
-  function insertTopDown4(root, key) {
-    if (!Number.isFinite(key)) return { ok: false, invalid: true, root, splits: 0, log: ['输入非法'] };
+  function insertTopDown4(root, key, recordTrace = false) {
+    if (!Number.isFinite(key)) return { ok: false, invalid: true, root, splits: 0, log: ['输入非法'], trace: [] };
     const cloned = cloneTree(root, true);
-    if (!cloned) return { ok: true, root: makeNode([key], []), splits: 0, grows: true, log: ['空树，直接创建单键根结点'] };
+    const trace = [];
+    const snap = (r, msg, fNodes = [], fKeys = [], ann = {}) => {
+      if (recordTrace) trace.push({ tree: cloneTree(r, true), focusNodeIds: fNodes, focusKeys: fKeys, annotations: ann, msg });
+    };
+    if (!cloned) {
+      const nr = makeNode([key], []);
+      snap(nr, `空树，直接创建单键根 [${key}] 完成。`, [nr.id], [key], { [nr.id]: '新根 ✓' });
+      return { ok: true, root: nr, splits: 0, grows: true, log: ['空树，直接创建单键根结点'], trace };
+    }
 
     let curRoot = cloned, parent = null, parentChildIdx = -1, cur = curRoot, splits = 0;
     const log = [];
+    snap(curRoot, `出发准备 4 阶无回溯插入 ${key}：从根往下走，遇满 3-Key 立刻预分裂。`, [curRoot.id], [], { [curRoot.id]: '从根出发' });
     while (true) {
       if (cur.keys.includes(key)) {
-        return { ok: false, duplicate: true, root: curRoot, splits, log: [`键 ${key} 已存在`] };
+        return { ok: false, duplicate: true, root: curRoot, splits, log: [`键 ${key} 已存在`], trace };
       }
       if (cur.keys.length === 3) {
         splits++;
@@ -4822,12 +4954,14 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
           curRoot = makeNode([k2], [leftNode, rightNode]);
           parent = curRoot;
           log.push(`根 [${k1},${k2},${k3}] 预分裂，${k2} 升为新根`);
+          snap(curRoot, `预分裂 #${splits}：根 [${k1},${k2},${k3}] 已满 3-Key，提前拆开，${k2} 升为新根（树高 +1）。`, [curRoot.id, leftNode.id, rightNode.id], [k2], { [curRoot.id]: '预分裂新根' });
         } else {
           parent.keys.splice(parentChildIdx, 0, k2);
           parent.children.splice(parentChildIdx, 1, leftNode, rightNode);
           log.push(`遇满 [${k1},${k2},${k3}] 预分裂，${k2} 并入未满父结点`);
+          snap(curRoot, `预分裂 #${splits}：半路遇满 [${k1},${k2},${k3}]，因父 ≤ 2 键直接并入 ${k2} 成 [${parent.keys.join(', ')}]，零回溯！`, [parent.id, leftNode.id, rightNode.id], [k2], { [parent.id]: '父未满直收 ✓' });
         }
-        if (key === k2) return { ok: false, duplicate: true, root: curRoot, splits, log };
+        if (key === k2) return { ok: false, duplicate: true, root: curRoot, splits, log, trace };
         if (key < k2) { parentChildIdx = parent.children.indexOf(leftNode); cur = leftNode; }
         else { parentChildIdx = parent.children.indexOf(rightNode); cur = rightNode; }
       }
@@ -4835,20 +4969,21 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
         const pos = findFirstGE(cur.keys, key);
         cur.keys.splice(pos, 0, key);
         log.push(`落叶写入 ${key}，零回溯结束`);
-        return { ok: true, root: curRoot, splits, log, focusNodeId: cur.id };
+        snap(curRoot, `抵达叶块直接写入 ${key} 成 [${cur.keys.join(', ')}]，单趟零回溯完成 ✓`, [cur.id], [key], { [cur.id]: '写入完成 ✓' });
+        return { ok: true, root: curRoot, splits, log, focusNodeId: cur.id, trace };
       }
       const nextIdx = findFirstGE(cur.keys, key);
       if (nextIdx < cur.keys.length && cur.keys[nextIdx] === key) {
-        return { ok: false, duplicate: true, root: curRoot, splits, log: [`键 ${key} 已存在`] };
+        return { ok: false, duplicate: true, root: curRoot, splits, log: [`键 ${key} 已存在`], trace };
       }
       parent = cur; parentChildIdx = nextIdx; cur = cur.children[nextIdx];
     }
   }
 
   /** 4 路 B 树自顶向下无回溯删除（CLRS t=2 单趟预借/预合并） */
-  function deleteTopDown4(root, key) {
-    if (!Number.isFinite(key)) return { ok: false, invalid: true, root };
-    if (!root) return { ok: false, notFound: true, root: null };
+  function deleteTopDown4(root, key, recordTrace = false) {
+    if (!Number.isFinite(key)) return { ok: false, invalid: true, root, trace: [] };
+    if (!root) return { ok: false, notFound: true, root: null, trace: [] };
 
     // 先做一次只读定位，确保待删键存在时不无谓改写原树结构
     let probe = root, found = false;
@@ -4858,10 +4993,15 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       if (probe.children.length === 0) break;
       probe = probe.children[i];
     }
-    if (!found) return { ok: false, notFound: true, root };
+    if (!found) return { ok: false, notFound: true, root, trace: [] };
 
     let curRoot = cloneTree(root, true);
     let borrows = 0, merges = 0, shrunk = false;
+    const trace = [];
+    const snap = (msg, fNodes = [], fKeys = [], ann = {}) => {
+      if (recordTrace) trace.push({ tree: cloneTree(curRoot, true), focusNodeIds: fNodes, focusKeys: fKeys, annotations: ann, msg });
+    };
+    snap(`出发准备 4 阶无回溯删除 ${key}：下降绝不踩进单薄 1-Key 非根块。`, [curRoot.id], [key], { [curRoot.id]: '从根出发' });
 
     function maxOf(nd) {
       let c = nd; while (c.children.length) c = c.children[c.children.length - 1];
@@ -4880,18 +5020,21 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       if (idx < x.keys.length && x.keys[idx] === k) {
         if (isLeaf) {
           x.keys.splice(idx, 1);
+          snap(`在厚实叶块中直接摘除 ${k}（剩余 [${x.keys.join(', ')}]），单趟零回溯！`, [x.id], [], { [x.id]: `已删 ${k} ✓` });
           return;
         }
         const y = x.children[idx];
         const z = x.children[idx + 1];
         if (y.keys.length >= 2) {
           const pred = maxOf(y);
-          delRec(y, pred);
+          snap(`内部命中 ${k} 且左子 [${y.keys.join(', ')}] 富裕（≥2 键）：用左前驱 ${pred} 替换并下钻左支删 ${pred}。`, [x.id, y.id], [k, pred], { [x.id]: `将用前驱 ${pred} 替换` });
           x.keys[idx] = pred;
+          delRec(y, pred);
         } else if (z.keys.length >= 2) {
           const succ = minOf(z);
-          delRec(z, succ);
+          snap(`内部命中 ${k} 且右子 [${z.keys.join(', ')}] 富裕（≥2 键）：用右后继 ${succ} 替换并下钻右支删 ${succ}。`, [x.id, z.id], [k, succ], { [x.id]: `将用后继 ${succ} 替换` });
           x.keys[idx] = succ;
+          delRec(z, succ);
         } else {
           // y、z 均仅 1 键：拖下分隔键 k 合并为 3-Key 结点，再在合并块内删 k
           merges++;
@@ -4899,6 +5042,8 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
           if (z.children.length) y.children.push(...z.children);
           x.keys.splice(idx, 1);
           x.children.splice(idx + 1, 1);
+          if (x === curRoot && x.keys.length === 0) { curRoot = y; shrunk = true; }
+          snap(`预合并 #${merges}：内部键 ${k} 左右子均仅 1-Key，拉下 ${k} 合并成 [${y.keys.join(', ')}] 再继续往下删 ${k}。`, [y.id], [k], { [y.id]: '拉下 k 预合并' });
           delRec(y, k);
         }
         return;
@@ -4914,14 +5059,18 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
         const rightSib = ci < x.children.length - 1 ? x.children[ci + 1] : null;
         if (leftSib && leftSib.keys.length >= 2) {
           borrows++;
-          c.keys.unshift(x.keys[ci - 1]);
-          x.keys[ci - 1] = leftSib.keys.pop();
+          const downK = x.keys[ci - 1], upK = leftSib.keys.pop();
+          c.keys.unshift(downK);
+          x.keys[ci - 1] = upK;
           if (leftSib.children.length) c.children.unshift(leftSib.children.pop());
+          snap(`预借 #${borrows}：欲进 1-Key 块，向左兄借键（${upK} 上提、${downK} 下沉）提前加厚成 [${c.keys.join(', ')}]！`, [x.id, c.id, leftSib.id], [downK, upK], { [c.id]: '预借加厚 ✓' });
         } else if (rightSib && rightSib.keys.length >= 2) {
           borrows++;
-          c.keys.push(x.keys[ci]);
-          x.keys[ci] = rightSib.keys.shift();
+          const downK = x.keys[ci], upK = rightSib.keys.shift();
+          c.keys.push(downK);
+          x.keys[ci] = upK;
           if (rightSib.children.length) c.children.push(rightSib.children.shift());
+          snap(`预借 #${borrows}：欲进 1-Key 块，向右兄借键（${upK} 上提、${downK} 下沉）提前加厚成 [${c.keys.join(', ')}]！`, [x.id, c.id, rightSib.id], [downK, upK], { [c.id]: '预借加厚 ✓' });
         } else if (leftSib) {
           merges++;
           const sep = x.keys.splice(ci - 1, 1)[0];
@@ -4929,23 +5078,27 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
           leftSib.keys.push(sep, ...c.keys);
           if (c.children.length) leftSib.children.push(...c.children);
           c = leftSib;
+          if (x === curRoot && x.keys.length === 0) { curRoot = c; shrunk = true; }
+          snap(`预合并 #${merges}：欲进 1-Key 且左兄也仅 1-Key，拉下父键 ${sep} 提前合成 [${c.keys.join(', ')}]！`, [c.id], [sep], { [c.id]: '预合并加厚 ✓' });
         } else if (rightSib) {
           merges++;
           const sep = x.keys.splice(ci, 1)[0];
           x.children.splice(ci + 1, 1);
           c.keys.push(sep, ...rightSib.keys);
           if (rightSib.children.length) c.children.push(...rightSib.children);
+          if (x === curRoot && x.keys.length === 0) { curRoot = c; shrunk = true; }
+          snap(`预合并 #${merges}：欲进 1-Key 且右兄也仅 1-Key，拉下父键 ${sep} 提前合成 [${c.keys.join(', ')}]！`, [c.id], [sep], { [c.id]: '预合并加厚 ✓' });
         }
       }
       delRec(c, k);
     }
 
     delRec(curRoot, key);
-    if (curRoot.keys.length === 0) {
+    if (curRoot && curRoot.keys.length === 0) {
       if (curRoot.children.length > 0) { curRoot = curRoot.children[0]; shrunk = true; }
-      else curRoot = null;
+      else { curRoot = null; snap(`已删去最后一个键，树变为空树 ✓`, [], [], {}); }
     }
-    return { ok: true, root: curRoot, borrows, merges, shrunk };
+    return { ok: true, root: curRoot, borrows, merges, shrunk, trace };
   }
 
   /** 顺序批量构建：隔 t = ⌈m/2⌉ − 1 抽 1 自底向上 Θ(n) 建树 */
@@ -5134,11 +5287,23 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
     const visitedNodeCount = new Set([...leftPathIds, ...rightPathIds]).size;
     const leftTree = splitLessThan(cloneTree(root, false), m, L);
     const rightTree = splitGreaterThan(cloneTree(root, false), m, R);
-    const mergedRoot = joinTwoTrees(leftTree, rightTree, m);
+    const leftTreeSnap = cloneTree(leftTree, false);
+    const rightTreeSnap = cloneTree(rightTree, false);
+    let sepKey = null, leftAfterMax = null;
+    let mergedRoot = null;
+    if (!leftTree) mergedRoot = rightTree;
+    else if (!rightTree) mergedRoot = leftTree;
+    else {
+      const pulled = deleteMaxFromRoot(leftTree, m);
+      sepKey = pulled.maxKey;
+      leftAfterMax = cloneTree(pulled.root, false);
+      mergedRoot = joinWithKey(pulled.root, sepKey, rightTree, m);
+    }
     return {
       root: mergedRoot, L, R, leftPathIds, rightPathIds, prunedRootIds,
       prunedSubtreeCount: prunedRootIds.length, prunedKeyCount, pathDeletedKeys,
-      totalDeletedCount: countKeys(root) - countKeys(mergedRoot), visitedNodeCount
+      totalDeletedCount: countKeys(root) - countKeys(mergedRoot), visitedNodeCount,
+      leftTree: leftTreeSnap, rightTree: rightTreeSnap, sepKey, leftAfterMax
     };
   }
 
@@ -5202,16 +5367,22 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
     { stage: '二、插入与分裂', title: '不溢出直接落叶' },
     { stage: '二、插入与分裂', title: '叶满溢 → 分裂并上推中位键' },
     { stage: '二、插入与分裂', title: '连锁分裂与树高增长唯一途径' },
-    // 三、删除：借键与合并全慢动作（7–10）
+    // 三、删除：借键与合并全慢动作（7–9）
     { stage: '三、删除与救济', title: '内部键删除 → 前驱/后继叶键替换' },
     { stage: '三、删除与救济', title: '欠载救济 ①：向富裕兄弟借键' },
     { stage: '三、删除与救济', title: '欠载救济 ②：拖下父分隔键合并' },
-    { stage: '三、删除与救济', title: '进阶：4 阶 B 树自顶向下无回溯' },
-    // 四、批量操作、实测与视觉证明（11–14）
-    { stage: '四、实测与证明', title: '批量有序建树与区间删除拉链' },
-    { stage: '四、实测与证明', title: '5,000 步真代码实测（BST / AVL / B 树）' },
-    { stage: '四、实测与证明', title: '证明 ①：高度上界公式拼装' },
-    { stage: '四、实测与证明', title: '证明 ②：磁盘 I/O 与 B+ 树对照' }
+    // 四、4 阶 B 树自顶向下无回溯（10–12，衔接下一讲红黑树）
+    { stage: '四、4 阶无回溯', title: '动机：为什么无回溯？为什么偏要 4 阶？' },
+    { stage: '四、4 阶无回溯', title: '无回溯插入：遇满 3-Key 提前预分裂' },
+    { stage: '四、4 阶无回溯', title: '无回溯删除：绝不踩 1-Key，预借与预合并' },
+    // 五、批量建树与区间删除拉链（13–15）
+    { stage: '五、批量建树与区间删', title: '批量有序建树 O(n)：隔 t 抽 1 与余数均分' },
+    { stage: '五、批量建树与区间删', title: '区间删除拉链 ①：双切线切割与整棵摘除' },
+    { stage: '五、批量建树与区间删', title: '区间删除拉链 ②：左右树拉链缝合全步骤' },
+    // 六、实测与视觉证明（16–18）
+    { stage: '六、实测与证明', title: '5,000 步真代码实测（BST / AVL / B 树）' },
+    { stage: '六、实测与证明', title: '证明 ①：高度上界公式拼装' },
+    { stage: '六、实测与证明', title: '证明 ②：磁盘 I/O 与 B+ 树对照' }
   ];
 
   const state = {
@@ -5240,14 +5411,15 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
     // 屏 9
     s9Tab: 'shrink', // 'shrink' | 'cascade'
     s9Step: 0,
-    // 屏 10
-    s10Tab: 'ins',   // 'ins' | 'del'
-    s10Step: 0,
-    // 屏 11
-    s11Tab: 'batch', // 'batch' | 'zip'
+    // 屏 10–12：4 阶自顶向下无回溯三屏精讲
+    s10View: 'why',  // 'why' | 'order4'
+    s10InsStep: 0,
+    s10DelStep: 0,
+    // 屏 13–15：批量有序建树 + 区间删除拉链（切割 & 缝合拆两屏）
     s11BatchN: 15,
     s11Layer: 0,
-    s11ZipStep: 0,
+    s11SplitStep: 0,
+    s11JoinStep: 0,
     // 屏 12
     s12Limit: 1000,
     s12Cmp: 'b16',   // 'b4' | 'b16'
@@ -5257,6 +5429,8 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
     // 沙盒
     sbM: 3,
     sbEng: 'std',    // 'std' | 'td4'
+    sbPlayMode: 'step', // 'step'（单步演示） | 'fast'（一步到位）
+    sbTrace: null,      // { frames, idx }
     sbTree: new BTreeCore(3, null),
     sbHist: [],
     sbFocus: { nodeIds: [], keys: [], annotations: {} }
@@ -5535,11 +5709,13 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
     });
 
     const isLast = st === res.steps.length - 1;
+    const logStr = curStep.cmpLog.map(s => escapeHtml(s)).join(' → ');
+    const sumBreakdown = res.steps.slice(0, st + 1).map(x => x.cmpHere).join('+');
     const desc = curStep.hit
-      ? `在当前块内找到 <b>${state.s3Target}</b>！总共只读了 <strong>${st + 1} 次磁盘块</strong>，内存二分比较 ${cmpTotal} 次。`
+      ? `在块 [${curStep.keys.join(', ')}] 内二分 <b>${curStep.cmpHere}</b> 次（<code>${logStr}</code>）<strong>命中 ✓</strong>！共读 <strong>${st + 1} 块磁盘</strong>，内存累计比较 ${st > 0 ? `${sumBreakdown} = ` : ''}<strong>${cmpTotal}</strong> 次。`
       : isLast
-        ? `已抵达叶块 [${curStep.keys.join(', ')}]，查无 <b>${state.s3Target}</b>，落入空夹缝结束（共读 ${st + 1} 块）。`
-        : `在 [${curStep.keys.join(', ')}] 内二分 <b>${curStep.cmpHere}</b> 次，确定落入第 <b>P<sub>${curStep.branchIdx}</sub></b> 夹缝，下钻下一块！`;
+        ? `抵达叶块 [${curStep.keys.join(', ')}] 后二分 <b>${curStep.cmpHere}</b> 次（<code>${logStr}</code>），查无 <b>${state.s3Target}</b> 结束（共读 ${st + 1} 块，累计比较 ${sumBreakdown} = ${cmpTotal} 次）。`
+        : `在块 [${curStep.keys.join(', ')}] 内二分 <b>${curStep.cmpHere}</b> 次（<code>${logStr}</code>），确定落入第 <b>P<sub>${curStep.branchIdx}</sub></b> 夹缝，下钻下一块！`;
 
     $('#storyEyebrow').textContent = '对比：磁盘块读次数决定耗时，块内二分比较全在极快内存里完成';
     mount.innerHTML =
@@ -5955,7 +6131,106 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
   }
 
   /* ------------------------------------------------------------------------
-     屏 10：进阶：4 阶 B 树自顶向下无回溯（预分裂 / 预合并）
+     屏 10：为什么需要「自顶向下无回溯」？3-Key 本来合法为何提前拆？为何偏要 4 阶？
+     ------------------------------------------------------------------------ */
+  function renderS10Intro() {
+    const view = state.s10View; // 'why' | 'presplit' | 'order4'
+    let svg = `<defs>${arrowDef('arrS10K', 'var(--ink)')}${arrowDef('arrS10O', 'var(--copper)')}${arrowDef('arrS10G', '#3d7a4f')}</defs>`;
+
+    if (view === 'why') {
+      // ① 标准两趟回溯 vs 无回溯单趟排雷
+      svg += `<rect x="18" y="14" width="544" height="114" rx="8" fill="#fbfbf9" stroke="var(--line)" stroke-width="1.5"/>`;
+      svg += `<text x="34" y="38" font-size="13.5" font-weight="700" fill="var(--ink)">标准 B 树（两趟 · 需回溯）</text>`;
+      svg += `<text x="546" y="38" text-anchor="end" font-size="12" fill="var(--copper)">需存父指针 / 递归栈 / 锁整条祖先链</text>`;
+      svg += drawKeyBoxSvg(98, 84, [30], { cellW: 44, h: 32, tag: '根', tagPos: 'bottom', tagColor: 'var(--sub)' });
+      svg += drawKeyBoxSvg(276, 84, [8, 15, 20], { cellW: 36, h: 32, focus: true, tag: '半路已满未处理', tagPos: 'bottom' });
+      svg += drawKeyBoxSvg(468, 84, [25, 26, 27, 28], { cellW: 30, h: 32, overflow: true, tag: '叶溢出 → 沿路爬回!', tagPos: 'bottom' });
+      svg += `<path d="M126 76 L214 76" fill="none" stroke="var(--ink)" stroke-width="2.2" marker-end="url(#arrS10K)"/>`;
+      svg += `<path d="M336 76 L400 76" fill="none" stroke="var(--ink)" stroke-width="2.2" marker-end="url(#arrS10K)"/>`;
+      svg += `<text x="276" y="61" text-anchor="middle" font-size="11.5" fill="var(--sub)">① 先一路往下找叶</text>`;
+      svg += `<path d="M402 95 Q368 112 336 95" fill="none" stroke="var(--copper)" stroke-width="2.5" stroke-dasharray="5 3" marker-end="url(#arrS10O)"/>`;
+      svg += `<path d="M214 95 Q170 112 126 95" fill="none" stroke="var(--copper)" stroke-width="2.5" stroke-dasharray="5 3" marker-end="url(#arrS10O)"/>`;
+      svg += `<text x="170" y="117" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--copper)">② 连锁回溯爬回修父</text>`;
+
+      svg += `<rect x="18" y="142" width="544" height="122" rx="8" fill="rgba(61,122,79,0.05)" stroke="#3d7a4f" stroke-width="1.8"/>`;
+      svg += `<text x="34" y="166" font-size="13.5" font-weight="700" fill="#2c623d">4 阶无回溯（单趟到底 · 绝不回头）</text>`;
+      svg += `<text x="546" y="166" text-anchor="end" font-size="12" font-weight="600" fill="#2c623d">0 回溯 · 0 父指针 · 随走随释放上层锁</text>`;
+      svg += drawKeyBoxSvg(94, 214, [6, 15], { cellW: 36, h: 32, ok: true, tag: '父 ≤ 2 键 ✓', tagPos: 'bottom' });
+      svg += drawKeyBoxSvg(276, 214, [8, 15, 20], { cellW: 34, h: 32, focus: true, tag: '路上撞满立刻预拆!', tagPos: 'bottom' });
+      svg += drawKeyBoxSvg(474, 214, [25, 26, 27], { cellW: 32, h: 32, ok: true, hotKeys: [27], tag: '到叶直接写入收工 ✓', tagPos: 'bottom' });
+      svg += `<path d="M136 214 L216 214" fill="none" stroke="#3d7a4f" stroke-width="2.6" marker-end="url(#arrS10G)"/>`;
+      svg += `<path d="M334 214 L416 214" fill="none" stroke="#3d7a4f" stroke-width="2.6" marker-end="url(#arrS10G)"/>`;
+      svg += `<text x="276" y="189" text-anchor="middle" font-size="12" font-weight="700" fill="#2c623d">下降一路顺手排雷：插前预拆 3-Key · 删前预补 1-Key</text>`;
+    } else if (view === 'presplit') {
+      // ② 解答核心困惑：3-Key 本来合法，为什么一遇到就直接拆？
+      svg += `<rect x="18" y="16" width="258" height="246" rx="8" fill="rgba(217,119,87,0.06)" stroke="var(--copper)" stroke-width="1.8"/>`;
+      svg += `<text x="147" y="42" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--copper)">偷懒不提前拆会怎样？✗</text>`;
+      svg += drawKeyBoxSvg(147, 86, [8, 15, 20], { cellW: 40, h: 34, focus: true, tag: '半路满 3 键 (此刻虽合法)', tagPos: 'bottom' });
+      svg += `<path d="M147 126 V164" fill="none" stroke="var(--ink)" stroke-width="2.2" marker-end="url(#arrS10K)"/>`;
+      svg += `<text x="157" y="150" text-anchor="start" font-size="11.5" fill="var(--sub)">不知叶满否?</text>`;
+      svg += drawKeyBoxSvg(147, 188, ['?', '?', '?'], { cellW: 36, h: 32, overflow: true, tag: '万一叶也满 → 溢出上推!', tagPos: 'bottom' });
+      svg += `<path d="M84 184 Q52 138 82 92" fill="none" stroke="var(--copper)" stroke-width="2.6" stroke-dasharray="5 3" marker-end="url(#arrS10O)"/>`;
+      svg += `<text x="147" y="248" text-anchor="middle" font-size="12" font-weight="700" fill="var(--copper)">撞爆 [8,15,20] 成 4 键 → 被迫回溯!</text>`;
+
+      svg += `<rect x="304" y="16" width="258" height="246" rx="8" fill="rgba(61,122,79,0.06)" stroke="#3d7a4f" stroke-width="2"/>`;
+      svg += `<text x="433" y="40" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2c623d">见满 3-Key 先拆为敬 ✓</text>`;
+      svg += drawKeyBoxSvg(433, 90, [6, 15], { cellW: 42, h: 32, ok: true, hotKeys: [15], tag: '父原 ≤ 2 键，一口接住 15', tagPos: 'top' });
+      svg += `<line x1="412" y1="106" x2="372" y2="146" stroke="#3d7a4f" stroke-width="2.2"/>`;
+      svg += `<line x1="454" y1="106" x2="494" y2="146" stroke="#3d7a4f" stroke-width="2.2"/>`;
+      svg += drawKeyBoxSvg(372, 164, [8], { cellW: 42, h: 32, ok: true });
+      svg += drawKeyBoxSvg(494, 164, [20], { cellW: 42, h: 32, ok: true, tag: '仅 1 键留足空位', tagPos: 'bottom' });
+      svg += `<text x="433" y="222" text-anchor="middle" font-size="12" font-weight="700" fill="#2c623d">① 拆完仍 100% 合法（仅 O(1)）</text>`;
+      svg += `<text x="433" y="244" text-anchor="middle" font-size="12" font-weight="700" fill="#2c623d">② 无论叶满不满，都绝不再回头！</text>`;
+    } else {
+      // ③ 为什么 3 阶不行，偏要 4 阶？
+      svg += `<rect x="18" y="18" width="258" height="242" rx="8" fill="rgba(217,119,87,0.06)" stroke="var(--copper)" stroke-width="1.8"/>`;
+      svg += `<text x="147" y="44" text-anchor="middle" font-size="14" font-weight="700" fill="var(--copper)">3 阶 B 树（合法 1~2 键）✗</text>`;
+      svg += drawKeyBoxSvg(147, 94, [20, 40], { cellW: 48, h: 36, overflow: true, tag: '满块只有 2 个键', tagPos: 'bottom' });
+      svg += `<path d="M147 136 V164" fill="none" stroke="var(--copper)" stroke-width="2.4" marker-end="url(#arrS10O)"/>`;
+      svg += `<text x="147" y="188" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--copper)">上推 1 键后只剩 1 键！</text>`;
+      svg += drawKeyBoxSvg(96, 224, [20], { cellW: 42, h: 32, ok: true });
+      svg += `<rect x="166" y="208" width="54" height="32" rx="4" fill="#fff" stroke="var(--copper)" stroke-width="2" stroke-dasharray="5 3"/>`;
+      svg += `<text x="193" y="229" text-anchor="middle" font-size="13" font-weight="700" fill="var(--copper)">0 键 ✗</text>`;
+      svg += `<text x="147" y="253" text-anchor="middle" font-size="11.5" fill="var(--copper)">分不出两个 ≥1 键的子块，无法预分裂</text>`;
+
+      svg += `<rect x="304" y="18" width="258" height="242" rx="8" fill="rgba(61,122,79,0.06)" stroke="#3d7a4f" stroke-width="2"/>`;
+      svg += `<text x="433" y="44" text-anchor="middle" font-size="14" font-weight="700" fill="#2c623d">4 阶 B 树（合法 1~3 键）✓</text>`;
+      svg += drawKeyBoxSvg(433, 94, [10, 20, 30], { cellW: 44, h: 36, focus: true, hotKeys: [20], tag: '满块刚好 3 键：可对称切开', tagPos: 'bottom' });
+      svg += `<path d="M433 136 V164" fill="none" stroke="#3d7a4f" stroke-width="2.6" marker-end="url(#arrS10G)"/>`;
+      svg += `<text x="433" y="184" text-anchor="middle" font-size="13" font-weight="700" fill="#2c623d">中键 20 上推给父（父 ≤ 2 键必接得住）</text>`;
+      svg += drawKeyBoxSvg(374, 222, [10], { cellW: 46, h: 32, ok: true, tag: '左 1 键 ✓', tagPos: 'bottom' });
+      svg += drawKeyBoxSvg(492, 222, [30], { cellW: 46, h: 32, ok: true, tag: '右 1 键 ✓', tagPos: 'bottom' });
+    }
+
+    const revealHtml = view === 'why'
+      ? '<b>核心思想</b>：它依然是<strong>100% 标准的 4 阶 B 树</strong>（合法 1~3 键）。只是把“到叶溢出/下溢再爬回修”改成“<strong>下降顺手排雷</strong>”——插前见 3-Key 先预拆，删前见 1-Key 先预补。'
+      : view === 'presplit'
+        ? '<b>为什么 3-Key 本来合法还要拆？</b>因为 3 键是合法上限，树里自然会攒满 3-Key。你站在半路时还不知道底下叶子满没满——<strong>宁可花 O(1) 提前拆成两块合法 1-Key，也绝不赌底下不溢出</strong>，这样就 100% 杜绝回头！'
+        : '<b>为什么 3 阶做不到？</b>只有满块至少 <strong>3 键（4 阶起）</strong>，才能在插新键之前就合法拆出「左 1 键 + 上推 1 键 + 右 1 键」，而且 4 阶 B 树正好与下一讲<strong>红黑树</strong>等价！';
+
+    $('#storyEyebrow').textContent = '先打通三个底层疑问，下两屏再分别慢动作演练无回溯插入与无回溯删除';
+    mount.innerHTML =
+      `<div class="leanStage">` +
+      `<div class="leanViz"><svg id="s10IntroSvg" viewBox="0 0 580 278" role="img" aria-label="为什么需要4阶无回溯">${svg}</svg></div>` +
+      `<div class="leanCopy">` +
+      `<h2 class="storyTitle">为什么需要“自顶向下无回溯”？</h2>` +
+      `<p class="promptText">它仍是标准 4 阶 B 树（合法 1~3 键）。点下面 3 个问题，逐一弄懂“为何不回溯、为何见 3-Key 就拆、为何偏要 4 阶”：</p>` +
+      `<div class="leanCtrl">` +
+      `<button type="button" class="pillBtn isOrange" data-v10="why" aria-pressed="${view === 'why'}">① 为何不回溯？</button>` +
+      `<button type="button" class="pillBtn isOrange" data-v10="presplit" aria-pressed="${view === 'presplit'}">② 3-Key 合法为何提前拆？</button>` +
+      `<button type="button" class="pillBtn" data-v10="order4" aria-pressed="${view === 'order4'}">③ 为何偏要 4 阶？</button>` +
+      `</div>` +
+      `<div class="formulaReveal ${view === 'why' ? '' : 'isOk'}">${revealHtml}</div>` +
+      `<div class="invStrip"><span>结构身份：<b>标准 4 阶 B 树（1~3 键）</b></span><span>策略：<b>宁可 O(1) 预拆/预补，绝不回溯</b></span></div>` +
+      `</div></div>`;
+
+    mount.querySelectorAll('[data-v10]').forEach(b => {
+      b.onclick = () => { state.s10View = b.dataset.v10; renderS10Intro(); };
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     屏 11：4 阶无回溯插入全慢动作（5 步：出发 → 预拆根 → 遇满子块查父空位 → 预拆塞入父 → 直写叶）
      ------------------------------------------------------------------------ */
   function buildS10InsFrames() {
     const m1 = makeNode([2, 4], [makeNode([1], []), makeNode([3], []), makeNode([5], [])]);
@@ -5969,6 +6244,9 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
     const p35 = makeNode([35], t1.children.slice(2, 4));
     const r1 = makeNode([30], [p6, p35]);
 
+    const t1b = cloneTree(r1, false);
+    const bP6 = t1b.children[0], bM2 = bP6.children[1];
+
     const t2 = cloneTree(r1, false);
     const tp6 = t2.children[0], tm2 = tp6.children[1];
     const n8 = makeNode([8], tm2.children.slice(0, 2)), n20 = makeNode([20], tm2.children.slice(2, 4));
@@ -5979,13 +6257,68 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
     leaf.keys = [25, 26, 27];
 
     return [
-      { root: r0, fNodes: [r0.id], fKeys: [6, 30, 35], ann: { [r0.id]: '满 3-Key → 提前分裂!' }, txt: '<b>插 27（步 1）</b>：出发就撞见满 3-Key 根 [6, 30, 35]，不等到叶就立刻预分裂。' },
-      { root: r1, fNodes: [r1.id, p6.id, p6.children[1].id], fKeys: [30, 8, 15, 20], ann: { [r1.id]: '30 提根', [p6.children[1].id]: '又遇满 3-Key!' }, txt: '<b>步 2</b>：下降遇 [8, 15, 20] 又满 3 键。因父 [6] 未满，继续提前切半！' },
-      { root: t2, fNodes: [tp6.id, n8.id, n20.id], fKeys: [15], ann: { [tp6.id]: '15 直接并入，未满 ✓' }, txt: '<b>步 3</b>：15 并入父成 [6, 15]，全程维持「父键数 ≤ 2」不变式，绝不回溯！' },
-      { root: t3, fNodes: [leaf.id], fKeys: [27], ann: { [leaf.id]: '直接写 27 ✓' }, txt: '<b>步 4（单趟完成）</b>：抵达叶 [25, 26] 直接写入 27。这正是下一讲（04 红黑树）自顶向下 colorFlip 的原型！' }
+      {
+        root: r0, fNodes: [r0.id, m2.id], fKeys: [6, 30, 35, 8, 15, 20],
+        ann: { [r0.id]: '满 3-Key (第1颗雷)', [m2.id]: '满 3-Key (第2颗雷)' },
+        inv: '当前不变式：出发前发现下降路径上有 <b>2 个满 3-Key 块</b> · 已预分裂 <b>0</b> 次 · 回溯 <b class="ok">0</b> 次',
+        txt: '<b>起点（准备向标准 4 阶 B 树无回溯插入 27）</b>：3 键在 4 阶 B 树里原本合法，所以树里自然攒下了满块 [6,30,35] 和 [8,15,20]。但从根出发时<strong>还不知道底下叶子满不满</strong>，为防回头，见满 3-Key 立刻先拆！'
+      },
+      {
+        root: r1, fNodes: [r1.id, p6.id, p35.id], fKeys: [30],
+        ann: { [r1.id]: '30 提为新根', [p6.id]: '拆后仅 1 键 ≤ 2 ✓' },
+        inv: '关键保证：拆完根后，新父块 [6] 仅 <b>1 键 ≤ 2</b>（留出空位！） · 已预分裂 <b>1</b> 次 · 回溯 <b class="ok">0</b> 次',
+        txt: '<b>步 1（预分裂满根）</b>：把根 [6, 30, 35] 对称拆成 [6] 和 [35]，中键 <b>30</b> 提成新根（树高 +1）。接下来找 27：27 &lt; 30 走左到 [6]（仅 1 键未满，安全通过）。'
+      },
+      {
+        root: t1b, fNodes: [bP6.id, bM2.id], fKeys: [6, 8, 15, 20],
+        ann: { [bP6.id]: '父 [6] 仅 1 键 ≤ 2 ✓', [bM2.id]: '撞见满 3-Key → 放心拆!' },
+        inv: '为什么绝不会回溯？因上一步已保证父 [6] 仅 <b>1 键 ≤ 2</b>，必能直接接住上推键！ · 回溯 <b class="ok">0</b> 次',
+        txt: '<b>步 2（下降又撞满块 [8, 15, 20]）</b>：从 [6] 往右准备进 [8, 15, 20]，发现它又满 3 键！<strong>为什么敢当场拆而不怕连锁回溯？</strong>因为父 [6] 上一步已经被保证 ≤ 2 键，一定塞得下！'
+      },
+      {
+        root: t2, fNodes: [tp6.id, n8.id, n20.id], fKeys: [15],
+        ann: { [tp6.id]: '15 直接并入成 [6, 15] ✓', [n20.id]: '拆成 [8] 与 [20]' },
+        inv: '不变式延续：父 [6, 15] 仅 <b>2 键 ≤ 3</b>，零回溯！ · 已预分裂 <b>2</b> 次 · 回溯 <b class="ok">0</b> 次',
+        txt: '<b>步 3（预分裂并安全并入父）</b>：把 [8, 15, 20] 拆成 [8] 和 [20]，中键 <b>15</b> 直接塞进父成 <strong>[6, 15]</strong>（2 键合法，绝不往上波及根 30）。继续沿 20 右侧下钻叶块！'
+      },
+      {
+        root: t3, fNodes: [leaf.id], fKeys: [27],
+        ann: { [leaf.id]: '直接写 27 完工 ✓' },
+        inv: '单趟收工！全程预分裂 <b>2</b> 次，向上回溯 <b class="ok">0 次</b>（与下一讲红黑树自顶向下 colorFlip 完全等价！）',
+        txt: '<b>步 4（单趟落叶完工！）</b>：走到叶 [25, 26] 发现它才 2 键，直接写 <b>27</b> 收工！前面两次预拆虽像是“白拆”，但拆完仍是 100% 合法的 4 阶 B 树，且<strong>就算叶原本满了也能被父 [20] 直接接住，绝不回头！</strong>'
+      }
     ];
   }
 
+  function renderS10Ins() {
+    const fs = buildS10InsFrames();
+    const st = Math.min(state.s10InsStep, fs.length - 1);
+    const f = fs[st];
+
+    $('#storyEyebrow').textContent = '不变式铁律：只要一路上逢满 3-Key 就预拆，每次拆开时父结点必然 ≤ 2 键，永远接得住！';
+    mount.innerHTML =
+      `<div class="leanStage isDual">` +
+      `<div class="dualHead">` +
+      `<div><h2 class="storyTitle">无回溯插入：路上遇满 3-Key 提前预分裂</h2>` +
+      `<p class="promptText">慢动作走完「插 27」的 5 步，盯紧每一步<strong>父结点永远 ≤ 2 键</strong>的空位保证。</p></div>` +
+      `<div class="leanCtrl" style="width:auto;">` +
+      microDotsHtml(st, fs.length) +
+      `<button type="button" class="back" id="s10InsBack"${st === 0 ? ' disabled' : ''}>← 上一步</button>` +
+      `<button type="button" class="sketchBtn" id="s10InsGo">${['① 预分裂满根 [6,30,35]', '② 下降遇满块 [8,15,20]', '③ 预拆并塞 15 进父', '④ 直接写 27 入叶', '重播'][st]}</button>` +
+      `</div></div>` +
+      `<div class="leanViz"><svg id="s10InsSvg" viewBox="0 0 760 248" role="img" aria-label="4 阶无回溯预分裂插入"></svg></div>` +
+      `<div class="formulaReveal ${st === fs.length - 1 ? 'isOk' : ''}">${f.txt}</div>` +
+      `<div class="invStrip">${f.inv}</div>` +
+      `</div>`;
+
+    drawBTree($('#s10InsSvg'), f.root, { focusNodeIds: f.fNodes, focusKeys: f.fKeys, annotations: f.ann, levelH: 76, keyW: 34 });
+    $('#s10InsBack').onclick = () => { state.s10InsStep = Math.max(0, state.s10InsStep - 1); renderS10Ins(); };
+    $('#s10InsGo').onclick = () => { state.s10InsStep = (state.s10InsStep + 1) % fs.length; renderS10Ins(); };
+  }
+
+  /* ------------------------------------------------------------------------
+     屏 12：4 阶无回溯删除全慢动作（5 步：审视 1-Key → 根下预合并降高 → 查左兄预借 → 叶层预合并 → 直删 40）
+     ------------------------------------------------------------------------ */
   function buildS10DelFrames() {
     const mk = () => {
       const n2 = makeNode([2], [makeNode([1], []), makeNode([4], [])]);
@@ -6003,50 +6336,181 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
     const m35 = l3234.children.pop();
     l3234.keys = [32]; r2.keys[2] = 34; n45.keys = [36, 45]; n45.children.unshift(m35);
 
-    const r3 = cloneTree(r2, false);
-    const p3645 = r3.children[3], merged = makeNode([45, 55], []);
-    p3645.keys = [36]; p3645.children.splice(1, 2, merged);
+    const r3a = cloneTree(r2, false);
+    const p3645a = r3a.children[3], mergedFull = makeNode([40, 45, 55], []);
+    p3645a.keys = [36]; p3645a.children.splice(1, 2, mergedFull);
+
+    const r3b = cloneTree(r3a, false);
+    const p3645b = r3b.children[3], mergedDone = p3645b.children[1];
+    mergedDone.keys = [45, 55];
 
     return [
-      { root: s0.root, fNodes: [s0.root.id, s0.n6.id, s0.n36.id], fKeys: [30, 6, 36], ann: { [s0.n6.id]: '1-Key', [s0.n36.id]: '欲进 1-Key' }, txt: '<b>删 40（步 1）</b>：绝不踩进 1-Key 非根块！[36] 与兄弟 [6] 都仅 1 键，立刻根下预合并。' },
-      { root: r1, fNodes: [r1.id, s1r.n3234.id, s1r.n45.id], fKeys: [6, 30, 36, 45], ann: { [r1.id]: '预合并成新根', [s1r.n45.id]: '欲进 1-Key' }, txt: '<b>步 2</b>：树高先减 1。接着欲进 [45]（1 键），左兄 [32, 34] 有 2 键，立即预借！' },
-      { root: r2, fNodes: [r2.id, n45.id, n45.children[1].id], fKeys: [34, 36, 40], ann: { [n45.id]: '借成 [36,45]', [n45.children[1].id]: '欲进 1-Key' }, txt: '<b>步 3</b>：34 上提、36 下沉、子树 [35] 迁移；再遇叶 [40] 与右兄 [55] 均 1 键，预合并。' },
-      { root: r3, fNodes: [p3645.id, merged.id], fKeys: [45, 55], ann: { [merged.id]: '合 [40,45,55] 直删 40 ✓' }, txt: '<b>步 4（单趟完成）</b>：拖下 45 合并并顺手删 40，父留 [36] 合法，全程零回溯！' }
+      {
+        root: s0.root, fNodes: [s0.root.id, s0.n6.id, s0.n36.id], fKeys: [30, 6, 36],
+        ann: { [s0.n6.id]: '左兄仅 1-Key', [s0.n36.id]: '欲进 1-Key → 禁直接踩!' },
+        inv: '删除铁律：绝不迈进 <b>1-Key 非根块</b>！先看左右兄弟：富就预借，都 1-Key 就拉父预合并 · 回溯 <b class="ok">0</b> 次',
+        txt: '<b>起点（准备无回溯删除 40）</b>：找 40 要从根 [30] 进右子 <b>[36]</b>，但它只有 1 键，左兄 [6] 也只有 1 键！绝不能直接踩进去——立刻把根 [30] 拉下来预合并！'
+      },
+      {
+        root: r1, fNodes: [r1.id, s1r.n3234.id, s1r.n45.id], fKeys: [6, 30, 36, 45],
+        ann: { [r1.id]: '根下预合并 (树高−1)', [s1r.n3234.id]: '左兄 2-Key (富裕!)', [s1r.n45.id]: '欲进 1-Key!' },
+        inv: '当前块 [6, 30, 36] 有 <b>3 键 ≥ 2</b>（可安全借/合） · 已预合并 <b>1</b> 次 · 回溯 <b class="ok">0</b> 次',
+        txt: '<b>步 1（根下预合并降高 + 检查下一层）</b>：[6, 30, 36] 合成 3 键新根（唯一允许根变空降高的特例）。接着 40 &gt; 36 欲进 <b>[45]</b>，它又是单薄 1-Key——幸好左兄 <b>[32, 34]</b> 有 2 键，立刻预借！'
+      },
+      {
+        root: r2, fNodes: [r2.id, n45.id, n45.children[1].id, n45.children[2].id], fKeys: [34, 36, 40, 55],
+        ann: { [n45.id]: '加厚成 [36, 45] ≥ 2 ✓', [n45.children[1].id]: '欲进 1-Key 叶!', [n45.children[2].id]: '右兄亦 1-Key' },
+        inv: '父块 [36, 45] 已加厚到 <b>2 键 ≥ 2</b>，拉走 45 仍留 [36] 合法！ · 预借 <b>1</b> 次 · 回溯 <b class="ok">0</b> 次',
+        txt: '<b>步 2（向右预借，加厚成 [36, 45]）</b>：左兄 34 上提替父、父键 36 下沉成 <strong>[36, 45]</strong>（子树 [35] 过继）。现在迈进 [36, 45] 准备进目标叶 <b>[40]</b>——它和右兄 [55] 都仅 1 键，拉下父键 <b>45</b> 预合并！'
+      },
+      {
+        root: r3a, fNodes: [p3645a.id, mergedFull.id], fKeys: [40, 45, 55],
+        ann: { [p3645a.id]: '父留 [36] 依然合法 ✓', [mergedFull.id]: '合并成 3 键厚叶!' },
+        inv: '拉走 45 后父仍留 <b>1 键合法</b>（全靠上一步预借加厚！） · 预合并 <b>2</b> 次 · 回溯 <b class="ok">0</b> 次',
+        txt: '<b>步 3（叶层预合并）</b>：把父分隔键 <b>45</b> 拉下来，把 [40] 与 [55] 合并成厚实的 3 键叶 <strong>[40, 45, 55]</strong>。因为上一步已经把父加厚成 2 键，父留 [36] 毫发无损！'
+      },
+      {
+        root: r3b, fNodes: [p3645b.id, mergedDone.id], fKeys: [45, 55],
+        ann: { [mergedDone.id]: '直删 40 留 [45, 55] ✓' },
+        inv: '单趟完工！预借 <b>1</b> 次 + 预合并 <b>2</b> 次，向上回溯 <b class="ok">0 次</b>（进入 04 红黑树即可看到它的红黑等价版！）',
+        txt: '<b>步 4（直接删 40，零回溯完工！）</b>：在厚实的 [40, 45, 55] 中直接删去 <b>40</b> 剩 [45, 55]（2 键合法）。整个删除从根一路向下，<strong>一步没回头！</strong>'
+      }
     ];
   }
 
-  function renderS10() {
-    const isIns = state.s10Tab === 'ins';
-    const fs = isIns ? buildS10InsFrames() : buildS10DelFrames();
-    const st = Math.min(state.s10Step, fs.length - 1);
+  function renderS10Del() {
+    const fs = buildS10DelFrames();
+    const st = Math.min(state.s10DelStep, fs.length - 1);
     const f = fs[st];
 
-    $('#storyEyebrow').textContent = '为下一讲（04 红黑树）铺路：4 阶 B 树（1~3 键）正是红黑树的原形';
+    $('#storyEyebrow').textContent = '不变式铁律：每步迈进前确保目标非根块 ≥ 2 键，所以拉父合并时父结点绝不欠载、永远零回溯！';
     mount.innerHTML =
       `<div class="leanStage isDual">` +
       `<div class="dualHead">` +
-      `<div><h2 class="storyTitle">进阶：4 阶 B 树自顶向下无回溯</h2>` +
-      `<p class="promptText">下降遇满 3-Key 提前分裂，遇单薄 1-Key 提前借/合，单趟到叶零回溯。</p></div>` +
+      `<div><h2 class="storyTitle">无回溯删除：绝不踩 1-Key，预借与预合并</h2>` +
+      `<p class="promptText">慢动作走完「删 40」的 5 步，看清每层如何提前把 1-Key 加厚，保证父块永远兜得住。</p></div>` +
       `<div class="leanCtrl" style="width:auto;">` +
-      `<button type="button" class="pillBtn" data-s10="ins" aria-pressed="${isIns}">预分裂插入 (插 27)</button>` +
-      `<button type="button" class="pillBtn isOrange" data-s10="del" aria-pressed="${!isIns}">预合并删除 (删 40)</button>` +
-      `<button type="button" class="back" id="s10Back"${st === 0 ? ' disabled' : ''}>← 上一步</button>` +
-      `<button type="button" class="sketchBtn" id="s10Go">${st < fs.length - 1 ? `下一步 (${st + 1}/${fs.length})` : '重播'}</button>` +
+      microDotsHtml(st, fs.length) +
+      `<button type="button" class="back" id="s10DelBack"${st === 0 ? ' disabled' : ''}>← 上一步</button>` +
+      `<button type="button" class="sketchBtn" id="s10DelGo">${['① 根下预合并降高', '② 向左兄预借加厚', '③ 拉 45 预合并叶块', '④ 直接删 40 完工', '重播'][st]}</button>` +
       `</div></div>` +
-      `<div class="leanViz"><svg id="s10Svg" viewBox="0 0 760 250" role="img" aria-label="4 阶 B 树无回溯插删"></svg></div>` +
+      `<div class="leanViz"><svg id="s10DelSvg" viewBox="0 0 760 248" role="img" aria-label="4 阶无回溯预借与预合并删除"></svg></div>` +
       `<div class="formulaReveal ${st === fs.length - 1 ? 'isOk' : ''}">${f.txt}</div>` +
+      `<div class="invStrip">${f.inv}</div>` +
       `</div>`;
 
-    drawBTree($('#s10Svg'), f.root, { focusNodeIds: f.fNodes, focusKeys: f.fKeys, annotations: f.ann, levelH: 76, keyW: 34 });
-    mount.querySelectorAll('[data-s10]').forEach(b => {
-      b.onclick = () => { state.s10Tab = b.dataset.s10; state.s10Step = 0; renderS10(); };
-    });
-    $('#s10Back').onclick = () => { state.s10Step = Math.max(0, state.s10Step - 1); renderS10(); };
-    $('#s10Go').onclick = () => { state.s10Step = (state.s10Step + 1) % fs.length; renderS10(); };
+    drawBTree($('#s10DelSvg'), f.root, { focusNodeIds: f.fNodes, focusKeys: f.fKeys, annotations: f.ann, levelH: 76, keyW: 34 });
+    $('#s10DelBack').onclick = () => { state.s10DelStep = Math.max(0, state.s10DelStep - 1); renderS10Del(); };
+    $('#s10DelGo').onclick = () => { state.s10DelStep = (state.s10DelStep + 1) % fs.length; renderS10Del(); };
   }
 
   /* ------------------------------------------------------------------------
-     屏 11：批量有序建树 O(n) 与区间删除 [L, R] 拉链思路
+     屏 13：批量有序建树 O(n)（为何不逐个 Insert？隔 t 抽 1 与末尾余数防欠载）
+     ------------------------------------------------------------------------ */
+  function renderS11Batch() {
+    $('#storyEyebrow').textContent = '已排好序的 n 个键别逐个 Insert（O(n log n) 且半空）：自底向上隔 t 抽 1，每键仅写 1 次严格 O(n)';
+    if (!$('#s11N')) {
+      mount.innerHTML =
+        `<div class="leanStage isDual">` +
+        `<div class="dualHead">` +
+        `<div><h2 class="storyTitle">批量有序建树 O(n)：隔 t 抽 1 与余数均分</h2>` +
+        `<p class="promptText">5 阶 B 树（合法 2~4 键，下界 t=2）：有序数组直接按块打包，每装满 2 键就抽下 1 键上送当分隔键。</p></div>` +
+        `<div class="leanCtrl" style="width:auto;">` +
+        `<button type="button" class="back" id="s11LayerBack">← 上一层</button>` +
+        `<button type="button" class="sketchBtn" id="s11Step"></button>` +
+        `</div></div>` +
+        `<div class="batchLayers" id="s11Layers"></div>` +
+        `<div class="leanViz"><svg id="s11Svg" viewBox="0 0 740 198" role="img" aria-label="批量构建 B 树"></svg></div>` +
+        `<div class="leanCtrl" style="justify-content:space-between;">` +
+        `<label class="leanSlider" style="max-width:340px;white-space:nowrap;">有序键数 n <input type="range" id="s11N" min="9" max="20" value="${state.s11BatchN}"><b id="s11NVal">${state.s11BatchN}</b></label>` +
+        `<div class="formulaReveal" id="s11Info" style="flex:1;min-width:260px;"></div>` +
+        `</div>` +
+        `<div class="invStrip" id="s11Inv"></div>` +
+        `</div>`;
+      $('#s11N').oninput = e => { state.s11BatchN = Number(e.target.value); state.s11Layer = 0; updateBatch(); };
+      $('#s11LayerBack').onclick = () => {
+        if (state.s11Layer > 0) { state.s11Layer--; updateBatch(); }
+      };
+      $('#s11Step').onclick = () => {
+        const built = buildBatchBTree(Array.from({ length: state.s11BatchN }, (_, i) => (i + 1) * 5), 5);
+        const maxL = built.layers.length - 1;
+        state.s11Layer = state.s11Layer < maxL ? state.s11Layer + 1 : 0;
+        updateBatch();
+      };
+    }
+
+    function updateBatch() {
+      const keys = Array.from({ length: state.s11BatchN }, (_, i) => (i + 1) * 5);
+      const built = buildBatchBTree(keys, 5);
+      const maxL = built.layers.length - 1;
+      const curL = Math.min(state.s11Layer, maxL);
+      state.s11Layer = curL;
+
+      let layerHtml = '';
+      for (let i = 0; i <= curL; i++) {
+        const L = built.layers[i];
+        layerHtml += `<div class="batchRow"><span class="batchTag">${L.isRoot ? '封顶根层' : `第 ${i + 1} 层`}</span>`;
+        L.chunks.forEach((ck, idx) => {
+          const isBalancedTail = !L.isRoot && ck.length > 2;
+          layerHtml += `<span class="btChunk" style="${isBalancedTail ? 'border-color:var(--copper);background:rgba(217,119,87,0.1);' : ''}">${ck.map(v => `<span>${v}</span>`).join('')}</span>`;
+          if (idx < L.separators.length) layerHtml += `<span class="btSepPill">${L.separators[idx]}↑</span>`;
+        });
+        layerHtml += `</div>`;
+      }
+
+      const curLayer = built.layers[curL];
+      const tailSizes = curLayer.chunks.slice(-2).map(c => c.length);
+      const hadRemainder = !curLayer.isRoot && tailSizes.some(sz => sz > 2);
+      const info = curLayer.isRoot
+        ? `<b>封顶完成！</b>剩余 <b>${curLayer.chunks[0].length}</b> 键 ≤ 上界 4，直接写成根块。全树一次从底向上扫描即合法，总耗时严格 <strong>O(n)</strong>（几何级数 n + n/3 + n/9 + …）。`
+        : `<b>第 ${curL + 1} 层切块</b>：按「每 2 键成一块 + 抽 1 个橘色分隔键↑送往上一层」扫描，共抽出 <b>${curLayer.separators.length}</b> 个分隔键。` +
+          (hadRemainder
+            ? `（<b>防欠载细节</b>：末尾有余数，绝不单独留 1 键块，而是把余数均摊进最后两块 → 橘框 <b>[${tailSizes.join(' 键, ')} 键]</b>，全部 ∈ [2, 4] ✓）`
+            : '（刚好整除无余数，每块严格 2 键 ∈ [2, 4] ✓）');
+
+      $('#s11NVal').textContent = state.s11BatchN;
+      $('#s11LayerBack').disabled = curL <= 0;
+      $('#s11Step').textContent = curL < maxL ? '① 把橘色分隔键送上层封顶' : '回到第 1 层重新看';
+      $('#s11Layers').innerHTML = layerHtml;
+      $('#s11Info').className = 'formulaReveal' + (curLayer.isRoot ? ' isOk' : '');
+      $('#s11Info').innerHTML = info;
+
+      if (curLayer.isRoot) {
+        drawBTree($('#s11Svg'), built.root, { focusKeys: built.layers[0].separators, levelH: 74, keyW: 34 });
+      } else {
+        // 第 1 层尚未封顶时，用清晰的块预览只展示已打包好的叶块与正往上飘的分隔键
+        const svg = $('#s11Svg');
+        const cks = curLayer.chunks, seps = curLayer.separators;
+        const totalSlots = cks.reduce((a, c) => a + c.length, 0) + seps.length;
+        const cellW = Math.min(34, Math.floor(660 / Math.max(totalSlots + cks.length * 0.6, 1)));
+        let cursorX = 36;
+        let s = `<defs>${arrowDef('arrB13', 'var(--copper)')}</defs>`;
+        s += `<text x="370" y="24" text-anchor="middle" font-size="13.5" font-weight="600" fill="var(--sub)">第 1 层已顺序装好 ${cks.length} 个叶块；橘色分隔键正准备送往上一层拼成根块（点右上角按钮继续）</text>`;
+        cks.forEach((ck, i) => {
+          const w = ck.length * cellW;
+          const cx = cursorX + w / 2;
+          s += drawKeyBoxSvg(cx, 136, ck, { cellW, h: 34, ok: true, tag: `${ck.length}键`, tagPos: 'bottom' });
+          cursorX += w + 8;
+          if (i < seps.length) {
+            const sx = cursorX + cellW / 2;
+            s += `<path d="M${sx.toFixed(1)} 114 V86" fill="none" stroke="var(--copper)" stroke-width="2.2" marker-end="url(#arrB13)"/>`;
+            s += drawKeyBoxSvg(sx, 62, [seps[i]], { cellW: Math.max(cellW, 32), h: 30, focus: true, hotKeys: [seps[i]] });
+            cursorX += Math.max(cellW, 32) + 8;
+          }
+        });
+        svg.innerHTML = s;
+      }
+
+      const totalNodes = countNodes(built.root);
+      $('#s11Inv').innerHTML =
+        `<span>逐个 Insert：需约 <b>${state.s11BatchN * treeHeight(built.root)}</b> 次根→叶寻路 + 多次分裂</span>` +
+        `<span>批量建树：总计仅写 <b class="ok">${totalNodes}</b> 个块（严格 <b>O(n)</b>）</span>`;
+    }
+    updateBatch();
+  }
+
+  /* ------------------------------------------------------------------------
+     屏 14：区间删除拉链 ①（Split 切割：双边界下钻 + 中间整棵子树 O(1) 摘除 → 产出 T_L 与 T_R）
      ------------------------------------------------------------------------ */
   let s11ZipBase = null;
   function getS11ZipBase() {
@@ -6058,132 +6522,136 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
     return s11ZipBase;
   }
 
-  function renderS11() {
-    const isBatch = state.s11Tab === 'batch';
-    $('#storyEyebrow').textContent = isBatch
-      ? '每键仅写 1 次，自底向上隔 t 抽 1 封顶，总时间严格 O(n)'
-      : '双边界各走 O(log n) 路径，中间整棵子树 O(1) 摘除，复杂度与删数 k 无关';
+  function renderS11ZipSplit() {
+    const base = getS11ZipBase();
+    const res = zipperRangeDelete(base, 3, 22, 72);
+    const st = Math.min(state.s11SplitStep, 3);
+    const leftSet = new Set(res.leftPathIds), rightSet = new Set(res.rightPathIds), prunedSet = new Set(res.prunedRootIds);
+    const texts = [
+      `<b>步 1（看清痛点）</b>：在 18 键 3 阶 B 树中删除区间 <b>[22, 72]</b>（标橘的 <b>${res.totalDeletedCount}</b> 个键）。若逐个 Delete，要跑 <b>${res.totalDeletedCount} × ${treeHeight(base)} ≈ ${res.totalDeletedCount * treeHeight(base)}</b> 次下钻加反复借合——若删 100 万键就彻底卡死！`,
+      `<b>步 2（只沿 L=22 与 R=72 切两刀）</b>：左切线 <b>L</b> 顺着 22 往下、右切线 <b>R</b> 顺着 72 往下，一共只访问了 <b>${res.visitedNodeCount}</b> 个块！夹在 L 与 R 中间的 <b>${res.prunedSubtreeCount} 棵完整子树</b>（[35] 与 [55]，共 ${res.prunedKeyCount} 键）<strong>连门都不用进，O(1) 整棵砍掉！</strong>`,
+      `<b>步 3（断掉中间，切口清理）</b>：切断指向 [35] 和 [55] 的指针，把切线上落入 [22, 72] 的键（25, 45, 65, 70）标 <b>×</b> 剔除。现在左半全是 <b>&lt; 22</b> 的有序残片，右半全是 <b>&gt; 72</b> 的有序残片！`,
+      `<b>步 4（收拢成两棵独立 B 树 T<sub>L</sub> 与 T<sub>R</sub>）</b>：左残片拼成 <strong>T<sub>L</sub></strong>（{10, 15, 20}，高 ${treeHeight(res.leftTree)}），右残片拼成 <strong>T<sub>R</sub></strong>（{75, 80, 85, 90, 95}，高 ${treeHeight(res.rightTree)}）。下一屏看怎么把这<strong>两棵树像拉链一样缝回一棵合法 B 树</strong>！`
+    ];
 
-    if (isBatch) {
-      if (!$('#s11N')) {
-        mount.innerHTML =
-          `<div class="leanStage isDual">` +
-          `<div class="dualHead">` +
-          `<div><h2 class="storyTitle">批量有序建树 O(n) 与区间删拉链</h2>` +
-          `<p class="promptText">5 阶 B 树（t=2, M=4）：有序数组隔 t 抽 1，自底向上一步封顶。</p></div>` +
-          `<div class="leanCtrl" style="width:auto;">` +
-          `<button type="button" class="pillBtn" data-s11="batch" aria-pressed="true">隔 t 抽 1 建树</button>` +
-          `<button type="button" class="pillBtn isOrange" data-s11="zip" aria-pressed="false">区间删 [22, 72] 拉链</button>` +
-          `<button type="button" class="back" id="s11LayerBack">← 上一层</button>` +
-          `<button type="button" class="sketchBtn" id="s11Step"></button>` +
-          `</div></div>` +
-          `<div class="batchLayers" id="s11Layers"></div>` +
-          `<div class="leanViz"><svg id="s11Svg" viewBox="0 0 740 198" role="img" aria-label="批量构建 B 树"></svg></div>` +
-          `<div class="leanCtrl" style="justify-content:space-between;">` +
-          `<label class="leanSlider" style="max-width:340px;white-space:nowrap;">有序键数 n <input type="range" id="s11N" min="9" max="20" value="${state.s11BatchN}"><b id="s11NVal">${state.s11BatchN}</b></label>` +
-          `<div class="formulaReveal" id="s11Info" style="flex:1;min-width:220px;"></div>` +
-          `</div></div>`;
-        mount.querySelectorAll('[data-s11]').forEach(b => {
-          b.onclick = () => { state.s11Tab = b.dataset.s11; mount.innerHTML = ''; renderS11(); };
-        });
-        $('#s11N').oninput = e => { state.s11BatchN = Number(e.target.value); state.s11Layer = 99; updateBatch(); };
-        $('#s11LayerBack').onclick = () => {
-          if (state.s11Layer > 0) { state.s11Layer--; updateBatch(); }
-        };
-        $('#s11Step').onclick = () => {
-          const built = buildBatchBTree(Array.from({ length: state.s11BatchN }, (_, i) => (i + 1) * 5), 5);
-          const maxL = built.layers.length - 1;
-          state.s11Layer = state.s11Layer < maxL ? state.s11Layer + 1 : 0;
-          updateBatch();
-        };
-      }
+    $('#storyEyebrow').textContent = '区间删除复杂度只取决于树高 O(log n) 而与删掉的键数 k 无关，秘密在于整棵内部子树 O(1) 摘除';
+    mount.innerHTML =
+      `<div class="leanStage isDual">` +
+      `<div class="dualHead">` +
+      `<div><h2 class="storyTitle">区间删除拉链 ①：双切线切割与整棵摘除</h2>` +
+      `<p class="promptText">把删除 [22, 72] 拆成两屏：本屏先看怎么只走两条边界路径把树切开，留下 T<sub>L</sub> 与 T<sub>R</sub>。</p></div>` +
+      `<div class="leanCtrl" style="width:auto;">` +
+      microDotsHtml(st, 4) +
+      `<button type="button" class="back" id="s11SplitBack"${st === 0 ? ' disabled' : ''}>← 上一步</button>` +
+      `<button type="button" class="sketchBtn" id="s11SplitGo">${['① 沿 L=22 与 R=72 切两刀', '② 断中间子树并删切口 ×', '③ 收拢成独立左右双树', '重播'][st]}</button>` +
+      `</div></div>` +
+      (st < 3
+        ? `<div class="leanViz"><svg id="s11SplitSvg" viewBox="0 0 760 238" role="img" aria-label="区间删除双边界切割"></svg></div>`
+        : `<div class="dualCanvas">` +
+          `<div class="leanViz"><div class="paneCap">左残留树 T<sub>L</sub>（全 &lt; 22 · 高 ${treeHeight(res.leftTree)} · ${countKeys(res.leftTree)} 键）</div><svg id="s11TL" viewBox="0 0 360 190" role="img" aria-label="左残留树 TL"></svg></div>` +
+          `<div class="leanViz"><div class="paneCap">右残留树 T<sub>R</sub>（全 &gt; 72 · 高 ${treeHeight(res.rightTree)} · ${countKeys(res.rightTree)} 键）</div><svg id="s11TR" viewBox="0 0 360 190" role="img" aria-label="右残留树 TR"></svg></div>` +
+          `</div>`) +
+      `<div class="formulaReveal ${st === 3 ? 'isOk' : ''}">${texts[st]}</div>` +
+      `<div class="invStrip"><span>待删键数 k = <b>${res.totalDeletedCount}</b></span><span>实际仅访问边界块：<b>${res.visitedNodeCount}</b> 块</span><span>O(1) 整棵剪除子树：<b>${res.prunedSubtreeCount} 棵（${res.prunedKeyCount} 键）</b></span></div>` +
+      `</div>`;
 
-      function updateBatch() {
-        const keys = Array.from({ length: state.s11BatchN }, (_, i) => (i + 1) * 5);
-        const built = buildBatchBTree(keys, 5);
-        const maxL = built.layers.length - 1;
-        const curL = Math.min(state.s11Layer, maxL);
-        state.s11Layer = curL;
-
-        let layerHtml = '';
-        for (let i = 0; i <= curL; i++) {
-          const L = built.layers[i];
-          layerHtml += `<div class="batchRow"><span class="batchTag">${L.isRoot ? '根层' : `第 ${i + 1} 层`}</span>`;
-          L.chunks.forEach((ck, idx) => {
-            layerHtml += `<span class="btChunk">${ck.map(v => `<span>${v}</span>`).join('')}</span>`;
-            if (idx < L.separators.length) layerHtml += `<span class="btSepPill">${L.separators[idx]}↑</span>`;
-          });
-          layerHtml += `</div>`;
-        }
-
-        const info = built.layers[curL].isRoot
-          ? `剩余 ${built.layers[curL].chunks[0].length} 键 ≤ 4，封顶成根！<b>O(n)</b> 零回溯完成。`
-          : `隔 <b>t = 2</b> 抽 1（末尾余数均分），抽出 <b>${built.layers[curL].separators.length}</b> 个分隔键送往上一层。`;
-
-        $('#s11NVal').textContent = state.s11BatchN;
-        $('#s11LayerBack').disabled = curL <= 0;
-        $('#s11Step').textContent = curL < maxL ? '下一层抽样' : '回到叶层';
-        $('#s11Layers').innerHTML = layerHtml;
-        $('#s11Info').className = 'formulaReveal' + (built.layers[curL].isRoot ? ' isOk' : '');
-        $('#s11Info').innerHTML = info;
-        drawBTree($('#s11Svg'), built.root, { focusKeys: built.layers[curL].separators, levelH: 70, keyW: 34 });
-      }
-      updateBatch();
+    if (st === 0) {
+      drawBTree($('#s11SplitSvg'), base, { focusKeys: inorderKeys(base).filter(k => k >= 22 && k <= 72), levelH: 64, keyW: 32 });
+    } else if (st === 1) {
+      const ann = {};
+      res.leftPathIds.forEach(id => { ann[id] = rightSet.has(id) ? 'L/R 分叉根' : 'L 切线'; });
+      res.rightPathIds.forEach(id => { if (!leftSet.has(id)) ann[id] = 'R 切线'; });
+      res.prunedRootIds.forEach(id => { ann[id] = '整棵 O(1) 摘除!'; });
+      drawBTree($('#s11SplitSvg'), base, { focusNodeIds: [...new Set([...res.leftPathIds, ...res.rightPathIds])], focusKeys: res.pathDeletedKeys, annotations: ann, levelH: 64, keyW: 32 });
+    } else if (st === 2) {
+      const pv = cloneTree(base, true);
+      (function strip(nd) {
+        if (!nd) return;
+        nd.keys = nd.keys.map(k => (k >= 22 && k <= 72 ? '×' : k));
+        nd.children = nd.children.filter(c => !prunedSet.has(c.id));
+        nd.children.forEach(strip);
+      })(pv);
+      drawBTree($('#s11SplitSvg'), pv, { focusNodeIds: [...new Set([...res.leftPathIds, ...res.rightPathIds])], focusKeys: ['×'], levelH: 64, keyW: 32 });
     } else {
-      const base = getS11ZipBase();
-      const res = zipperRangeDelete(base, 3, 22, 72);
-      const st = state.s11ZipStep;
-      const leftSet = new Set(res.leftPathIds), rightSet = new Set(res.rightPathIds), prunedSet = new Set(res.prunedRootIds);
-      const texts = [
-        `<b>步 1</b>：高亮待删区间 [22, 72] 内共 <b>${res.totalDeletedCount}</b> 个键。逐个删需访问 ~${res.totalDeletedCount * treeHeight(base)} 次块。`,
-        `<b>步 2（双边界下钻）</b>：左链收集 <b>&lt;22</b> 的残片、右链收集 <b>&gt;72</b> 的残片，仅走 <b>${res.visitedNodeCount}</b> 个块；中间 <b>${res.prunedSubtreeCount}</b> 棵子树（${res.prunedKeyCount} 键）<b>整棵摘除</b>。`,
-        `<b>步 3（摘除中间）</b>：断开中间子树指针，路径块上落入区间的键标记删除（×），左右残片各自保持有序。`,
-        `<b>步 4（拉链拼接）</b>：像拉拉链一样把左链与右链残片从下往上逐层拼回，仅 O(log n) 步，剩余 ${countKeys(res.root)} 键 5/5 审计全过！`
-      ];
-
-      mount.innerHTML =
-        `<div class="leanStage isDual">` +
-        `<div class="dualHead">` +
-        `<div><h2 class="storyTitle">批量有序建树 O(n) 与区间删拉链</h2>` +
-        `<p class="promptText">区间删除 [22, 72]：两端下钻定位边界 → 中间整批摘除 → 沿边界拼接。</p></div>` +
-        `<div class="leanCtrl" style="width:auto;">` +
-        `<button type="button" class="pillBtn" data-s11="batch" aria-pressed="false">隔 t 抽 1 建树</button>` +
-        `<button type="button" class="pillBtn isOrange" data-s11="zip" aria-pressed="true">区间删 [22, 72] 拉链</button>` +
-        `<button type="button" class="back" id="s11ZipBack"${st === 0 ? ' disabled' : ''}>← 上一步</button>` +
-        `<button type="button" class="sketchBtn" id="s11ZipGo">${st < 3 ? `下一步 (${st + 1}/4)` : '重播'}</button>` +
-        `</div></div>` +
-        `<div class="leanViz"><svg id="s11Svg" viewBox="0 0 760 232" role="img" aria-label="拉链法区间删除"></svg></div>` +
-        `<div class="formulaReveal ${st === 3 ? 'isOk' : ''}">${texts[st]}</div>` +
-        `</div>`;
-
-      const svg = $('#s11Svg');
-      if (st === 0) {
-        drawBTree(svg, base, { focusKeys: inorderKeys(base).filter(k => k >= 22 && k <= 72), levelH: 68, keyW: 32 });
-      } else if (st === 1) {
-        const ann = {};
-        res.leftPathIds.forEach(id => { ann[id] = rightSet.has(id) ? 'L/R' : 'L'; });
-        res.rightPathIds.forEach(id => { if (!leftSet.has(id)) ann[id] = 'R'; });
-        res.prunedRootIds.forEach(id => { ann[id] = '摘除'; });
-        drawBTree(svg, base, { focusNodeIds: [...new Set([...res.leftPathIds, ...res.rightPathIds])], focusKeys: res.pathDeletedKeys, annotations: ann, levelH: 68, keyW: 32 });
-      } else if (st === 2) {
-        const pv = cloneTree(base, true);
-        (function strip(nd) {
-          if (!nd) return;
-          nd.keys = nd.keys.map(k => (k >= 22 && k <= 72 ? '×' : k));
-          nd.children = nd.children.filter(c => !prunedSet.has(c.id));
-          nd.children.forEach(strip);
-        })(pv);
-        drawBTree(svg, pv, { focusNodeIds: [...new Set([...res.leftPathIds, ...res.rightPathIds])], focusKeys: ['×'], levelH: 68, keyW: 32 });
-      } else {
-        drawBTree(svg, res.root, { levelH: 72, keyW: 34 });
-      }
-      $('#s11ZipBack').onclick = () => { state.s11ZipStep = Math.max(0, state.s11ZipStep - 1); renderS11(); };
-      $('#s11ZipGo').onclick = () => { state.s11ZipStep = (state.s11ZipStep + 1) % 4; renderS11(); };
+      drawBTree($('#s11TL'), res.leftTree, { levelH: 74, keyW: 38 });
+      drawBTree($('#s11TR'), res.rightTree, { levelH: 74, keyW: 38 });
     }
 
-    mount.querySelectorAll('[data-s11]').forEach(b => {
-      b.onclick = () => { state.s11Tab = b.dataset.s11; renderS11(); };
-    });
+    $('#s11SplitBack').onclick = () => { state.s11SplitStep = Math.max(0, state.s11SplitStep - 1); renderS11ZipSplit(); };
+    $('#s11SplitGo').onclick = () => { state.s11SplitStep = (state.s11SplitStep + 1) % 4; renderS11ZipSplit(); };
+  }
+
+  /* ------------------------------------------------------------------------
+     屏 15：区间删除拉链 ②（Join 缝合全手术慢放：摘最大键作拉链齿 → 一高一矮同层对齐 → 缝入挂接块 → 审计全过）
+     ------------------------------------------------------------------------ */
+  function renderS11ZipJoin() {
+    const base = getS11ZipBase();
+    const res = zipperRangeDelete(base, 3, 22, 72);
+    const st = Math.min(state.s11JoinStep, 4);
+    const hL0 = treeHeight(res.leftTree);
+    const hL1 = treeHeight(res.leftAfterMax);
+    const hR = treeHeight(res.rightTree);
+    const sep = res.sepKey; // 真实引擎算出的 20
+
+    const texts = [
+      `<b>步 1（面临第一个难题：缺一个“拉链分隔齿”）</b>：刚切完得到 <b>T<sub>L</sub></b>（高 ${hL0}）和 <b>T<sub>R</sub></b>（高 ${hR}）。B 树内部每个结点都要靠“分隔键”把左右子树隔开，现在两者之间空无一物——<strong>去哪找一个严格满足 T<sub>L</sub> &lt; sep &lt; T<sub>R</sub> 的键？</strong>`,
+      `<b>步 2（从左树 T<sub>L</sub> 最右下角摘出最大键 ${sep}！）</b>：删掉 T<sub>L</sub> 的最大键 <strong>${sep}</strong> 当作<strong>拉链分隔齿</strong>！注意连锁变化：原叶 [${sep}] 删空触发一次合并，左树 T<sub>L</sub>′ 变成了 <strong>[${inorderKeys(res.leftAfterMax).join(', ')}]</strong>，<strong>树高从 ${hL0} 降成了 ${hL1}</strong>！`,
+      `<b>步 3（面临第二个难题：一矮一高怎么对齐？）</b>：现在 T<sub>L</sub>′ 只有 <b>高 ${hL1}</b>，而 T<sub>R</sub> 有 <b>高 ${hR}</b>！<strong>绝不能把 ${sep} 直接放树顶</strong>（否则左叶深度 2、右叶深度 3，打破叶子同层铁律）。解法：沿较高树 T<sub>R</sub> 的最左脊柱往下找，定位到<strong>高度 = 矮树高 + 1 = ${hL1 + 1}</strong> 的挂接块 <strong>[${res.rightTree.keys.join(', ')}]</strong>！`,
+      `<b>步 4（拉链缝合！）</b>：把分隔齿 <strong>${sep}</strong> 塞进挂接块 [${res.rightTree.keys.join(', ')}] 最左侧变成 <strong>[${sep}, ${res.rightTree.keys.join(', ')}]</strong>，同时把矮树 T<sub>L</sub>′ = [${inorderKeys(res.leftAfterMax).join(', ')}] 挂成它的最左孩子——左右叶子<strong>瞬间精准齐平在第 ${hR} 层！</strong>`,
+      `<b>步 5（5/5 铁律全过 · 万一挂接块超载呢？）</b>：当前挂接块变为 [${res.root.keys.join(', ')}]（2 键 ≤ 上限 2），零分裂直接收工！万一塞入分隔齿后挂接块溢成 3 键，只需按标准 B 树分裂把中键一路往上推——整条拉链路径最长也不超过树高 <strong>O(log n)</strong>！`
+    ];
+
+    $('#storyEyebrow').textContent = '把两棵不同高度的 B 树缝合成一棵：摘左树最大键作拉链齿 → 沿高树边界下钻到「矮高+1」层挂接 → 溢则上推';
+    mount.innerHTML =
+      `<div class="leanStage isDual">` +
+      `<div class="dualHead">` +
+      `<div><h2 class="storyTitle">区间删除拉链 ②：左右残留树怎么缝成合法 B 树？</h2>` +
+      `<p class="promptText">绝不瞬移！5 步看清 T<sub>L</sub> 与 T<sub>R</sub> 如何找分隔齿、对齐树高、像拉链一样严丝合缝拼回去。</p></div>` +
+      `<div class="leanCtrl" style="width:auto;">` +
+      microDotsHtml(st, 5) +
+      `<button type="button" class="back" id="s11JoinBack"${st === 0 ? ' disabled' : ''}>← 上一步</button>` +
+      `<button type="button" class="sketchBtn" id="s11JoinGo">${['① 从左树摘最大键 20 作拉链齿', '② 沿高树找同高挂接层', '③ 把 20 与左矮树缝入挂接块', '④ 核验 5/5 铁律与超载处理', '重播'][st]}</button>` +
+      `</div></div>` +
+      (st === 0
+        ? `<div class="dualCanvas">` +
+          `<div class="leanViz"><div class="paneCap">左树 T<sub>L</sub>（高 ${hL0} · 盯住最右下最大键 ${sep}）</div><svg id="s11JL" viewBox="0 0 360 196" role="img" aria-label="左树 TL"></svg></div>` +
+          `<div class="leanViz"><div class="paneCap">右树 T<sub>R</sub>（高 ${hR} · 全部 &gt; 72）</div><svg id="s11JR" viewBox="0 0 360 196" role="img" aria-label="右树 TR"></svg></div>` +
+          `</div>`
+        : st === 1 || st === 2
+          ? `<div class="dualCanvas withSep">` +
+            `<div class="leanViz"><div class="paneCap">矮树 T<sub>L</sub>′（高 <b>${hL1}</b> · 降高了！）</div><svg id="s11JL" viewBox="0 0 300 196" role="img" aria-label="降高后的左树"></svg></div>` +
+            `<div class="sepBridge"><span>拉链分隔齿</span><b>${sep}</b><span>T<sub>L</sub>′ &lt; ${sep} &lt; T<sub>R</sub></span></div>` +
+            `<div class="leanViz"><div class="paneCap">高树 T<sub>R</sub>（高 <b>${hR}</b> · ${st === 2 ? `锁定高=${hL1 + 1} 挂接块!` : '待对齐高度'}）</div><svg id="s11JR" viewBox="0 0 340 196" role="img" aria-label="高树 TR"></svg></div>` +
+            `</div>`
+          : `<div class="leanViz"><div class="paneCap">${st === 3 ? `缝合完成：${sep} 塞入 [${res.rightTree.keys.join(', ')}] 左侧，T<sub>L</sub>′ 挂为最左孩子` : `最终合法 3 阶 B 树（剩余 ${countKeys(res.root)} 键 · 高 ${treeHeight(res.root)} · 5/5 铁律通过 ✓）`}</div><svg id="s11JM" viewBox="0 0 760 206" role="img" aria-label="拉链缝合结果"></svg></div>`) +
+      `<div class="formulaReveal ${st === 4 ? 'isOk' : ''}">${texts[st]}</div>` +
+      `<div class="invStrip"><span>左高 h(T<sub>L</sub>)：<b>${st === 0 ? hL0 : hL1}</b></span><span>右高 h(T<sub>R</sub>)：<b>${hR}</b></span><span>拉链总耗时：<b>O(log n)</b>（与删掉的 k 键完全无关）</span></div>` +
+      `</div>`;
+
+    if (st === 0) {
+      // 高亮左树最大键 20
+      const rightLeaf = res.leftTree.children[res.leftTree.children.length - 1];
+      drawBTree($('#s11JL'), res.leftTree, { focusNodeIds: [rightLeaf.id], focusKeys: [sep], annotations: { [rightLeaf.id]: '摘出最大键!' }, levelH: 76, keyW: 40 });
+      drawBTree($('#s11JR'), res.rightTree, { levelH: 76, keyW: 40 });
+    } else if (st === 1) {
+      drawBTree($('#s11JL'), res.leftAfterMax, { focusNodeIds: [res.leftAfterMax.id], annotations: { [res.leftAfterMax.id]: `合并后仅高 ${hL1}` }, levelH: 76, keyW: 42 });
+      drawBTree($('#s11JR'), res.rightTree, { levelH: 76, keyW: 40 });
+    } else if (st === 2) {
+      drawBTree($('#s11JL'), res.leftAfterMax, { focusNodeIds: [res.leftAfterMax.id], annotations: { [res.leftAfterMax.id]: `高 ${hL1} → 挂入右侧高 ${hL1 + 1} 块` }, levelH: 76, keyW: 42 });
+      drawBTree($('#s11JR'), res.rightTree, { focusNodeIds: [res.rightTree.id], annotations: { [res.rightTree.id]: `挂接目标 (高 = ${hL1}+1)` }, levelH: 76, keyW: 40 });
+    } else if (st === 3) {
+      drawBTree($('#s11JM'), res.root, {
+        focusNodeIds: [res.root.id, res.root.children[0].id],
+        focusKeys: [sep],
+        annotations: { [res.root.id]: `拉链齿 ${sep} 缝入左侧 ✓`, [res.root.children[0].id]: '左树与右叶齐平 ✓' },
+        levelH: 82, keyW: 40
+      });
+    } else {
+      drawBTree($('#s11JM'), res.root, { levelH: 82, keyW: 40 });
+    }
+
+    $('#s11JoinBack').onclick = () => { state.s11JoinStep = Math.max(0, state.s11JoinStep - 1); renderS11ZipJoin(); };
+    $('#s11JoinGo').onclick = () => { state.s11JoinStep = (state.s11JoinStep + 1) % 5; renderS11ZipJoin(); };
   }
 
   /* ------------------------------------------------------------------------
@@ -6358,9 +6826,102 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
     if (state.sbHist.length > 35) state.sbHist.shift();
   }
 
+  function buildZipperTraceFrames(beforeRoot, res) {
+    const frames = [];
+    const leftSet = new Set(res.leftPathIds), rightSet = new Set(res.rightPathIds), prunedSet = new Set(res.prunedRootIds);
+    const inRange = inorderKeys(beforeRoot).filter(k => k >= res.L && k <= res.R);
+
+    frames.push({
+      tree: cloneTree(beforeRoot, true),
+      focusNodeIds: [],
+      focusKeys: inRange,
+      annotations: {},
+      msg: `步 1（标出待删区间）：[${res.L}, ${res.R}] 内共命中 ${res.totalDeletedCount} 个键，准备沿双边界切割。`
+    });
+
+    const ann1 = {};
+    res.leftPathIds.forEach(id => { ann1[id] = rightSet.has(id) ? 'L/R 分叉根' : 'L 切线'; });
+    res.rightPathIds.forEach(id => { if (!leftSet.has(id)) ann1[id] = 'R 切线'; });
+    res.prunedRootIds.forEach(id => { ann1[id] = '整棵 O(1) 摘除!'; });
+    frames.push({
+      tree: cloneTree(beforeRoot, true),
+      focusNodeIds: [...new Set([...res.leftPathIds, ...res.rightPathIds])],
+      focusKeys: res.pathDeletedKeys,
+      annotations: ann1,
+      msg: `步 2（L/R 双边界下钻）：仅访问 ${res.visitedNodeCount} 块边界结点；中间 ${res.prunedSubtreeCount} 棵完整子树（${res.prunedKeyCount} 键）O(1) 整棵摘除！`
+    });
+
+    const cutTree = cloneTree(beforeRoot, true);
+    (function strip(nd) {
+      if (!nd) return;
+      nd.keys = nd.keys.map(k => (k >= res.L && k <= res.R ? '×' : k));
+      nd.children = nd.children.filter(c => !prunedSet.has(c.id));
+      nd.children.forEach(strip);
+    })(cutTree);
+    frames.push({
+      tree: cutTree,
+      focusNodeIds: [...new Set([...res.leftPathIds, ...res.rightPathIds])],
+      focusKeys: ['×'],
+      annotations: {},
+      msg: `步 3（断掉中间子树，剔除切口 ×）：左边剩余 < ${res.L}，右边剩余 > ${res.R}。`
+    });
+
+    if (res.leftTree && res.rightTree) {
+      const hL0 = treeHeight(res.leftTree), hR = treeHeight(res.rightTree);
+      frames.push({
+        dual: true,
+        leftTree: res.leftTree,
+        rightTree: res.rightTree,
+        sepKey: null,
+        leftCap: `左残留树 T<sub>L</sub>（< ${res.L} · 高 ${hL0} · ${countKeys(res.leftTree)} 键）`,
+        rightCap: `右残留树 T<sub>R</sub>（> ${res.R} · 高 ${hR} · ${countKeys(res.rightTree)} 键）`,
+        leftKeys: res.sepKey !== null ? [res.sepKey] : [],
+        msg: `步 4（收拢成独立左、右两棵残留树）：下一步从左树摘出最大键 ${res.sepKey} 作拉链分隔齿！`
+      });
+      const hL1 = treeHeight(res.leftAfterMax);
+      frames.push({
+        dual: true,
+        leftTree: res.leftAfterMax,
+        rightTree: res.rightTree,
+        sepKey: res.sepKey,
+        leftCap: res.leftAfterMax ? `矮/余左树 T<sub>L</sub>′（高 ${hL1} · 摘出 ${res.sepKey} 后）` : `左树已空（仅留分隔齿 ${res.sepKey}）`,
+        rightCap: `右树 T<sub>R</sub>（高 ${hR} · 按高度差对齐挂接）`,
+        leftKeys: [],
+        msg: `步 5（摘最大键 ${res.sepKey} 当拉链齿并对齐树高）：沿较高树边界定位到「矮高+1」层，把 ${res.sepKey} 与矮树缝入！`
+      });
+    }
+
+    frames.push({
+      tree: cloneTree(res.root, true),
+      focusNodeIds: res.root ? [res.root.id] : [],
+      focusKeys: res.sepKey !== null ? [res.sepKey] : [],
+      annotations: res.root ? { [res.root.id]: '拉链缝合完成 ✓' } : {},
+      msg: `完成！拉链删除 [${res.L}, ${res.R}] 共删 ${res.totalDeletedCount} 键（摘除 ${res.prunedSubtreeCount} 棵整子树），剩余 ${countKeys(res.root)} 键 5/5 审计通过 ✓`
+    });
+    return frames;
+  }
+
+  function startSandboxTrace(frames, fallbackMsg) {
+    if (!frames || frames.length <= 1) {
+      state.sbTrace = null;
+      renderSandbox(frames && frames.length ? frames[0].msg : fallbackMsg);
+      return;
+    }
+    state.sbTrace = {
+      frames,
+      idx: state.sbPlayMode === 'fast' ? frames.length - 1 : 0
+    };
+    renderSandbox();
+  }
+
   function renderSandbox(msg, isErr = false) {
     document.querySelectorAll('[data-sbm]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.sbm) === state.sbM)));
     document.querySelectorAll('[data-eng]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.eng === state.sbEng)));
+    document.querySelectorAll('[data-sbplay]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sbplay === state.sbPlayMode)));
+
+    const tr = state.sbTrace;
+    const frame = tr ? tr.frames[tr.idx] : null;
+    const isFinalFrame = !tr || tr.idx === tr.frames.length - 1;
 
     const { minKeys, maxKeys, t } = getBounds(state.sbM);
     const n = countKeys(state.sbTree.root);
@@ -6370,37 +6931,77 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
     $('#sbMetrics').innerHTML =
       `<span>m = <b>${state.sbM}</b></span>` +
       `<span>非根键数 ∈ <b>[${minKeys}, ${maxKeys}]</b></span>` +
-      `<span>n = <b>${n}</b></span>` +
+      `<span>终态 n = <b>${n}</b></span>` +
       `<span>结点 = <b>${countNodes(state.sbTree.root)}</b></span>` +
       `<span>h = <b>${h}</b>（上界 ${hb}）</span>` +
       `<span>t = <b>${t}</b></span>`;
 
-    drawBTree($('#sbSvg'), state.sbTree.root, {
-      focusNodeIds: state.sbFocus.nodeIds,
-      focusKeys: state.sbFocus.keys,
-      annotations: state.sbFocus.annotations,
-      levelH: 76,
-      keyW: n > 24 ? 32 : 36,
-      emptyText: '空 B 树，输入整数插入或点「预设例树」',
-      onNodeClick: id => {
-        (function find(nd) {
-          if (!nd) return;
-          if (nd.id === id && nd.keys.length) {
-            $('#sbKey').value = String(nd.keys[0]);
-            state.sbFocus = { nodeIds: [id], keys: nd.keys.slice(), annotations: { [id]: `共 ${nd.keys.length} 键` } };
-            renderSandbox(`已选中结点 [${nd.keys.join(', ')}]，输入框已填入 ${nd.keys[0]}。`);
-            return;
-          }
-          nd.children.forEach(find);
-        })(state.sbTree.root);
+    const svgMain = $('#sbSvg');
+    const dualWrap = $('#sbDualWrap');
+    if (frame && frame.dual) {
+      svgMain.hidden = true;
+      dualWrap.hidden = false;
+      dualWrap.classList.toggle('withSep', frame.sepKey !== null && frame.sepKey !== undefined);
+      $('#sbDualLCap').innerHTML = frame.leftCap;
+      $('#sbDualRCap').innerHTML = frame.rightCap;
+      const sepBox = $('#sbDualSep');
+      if (frame.sepKey !== null && frame.sepKey !== undefined) {
+        sepBox.hidden = false;
+        $('#sbDualSepVal').textContent = String(frame.sepKey);
+      } else {
+        sepBox.hidden = true;
       }
-    });
+      drawBTree($('#sbDualL'), frame.leftTree, { focusKeys: frame.leftKeys || [], levelH: 70, keyW: 36, emptyText: '（空）' });
+      drawBTree($('#sbDualR'), frame.rightTree, { levelH: 70, keyW: 36, emptyText: '（空）' });
+    } else {
+      svgMain.hidden = false;
+      dualWrap.hidden = true;
+      const drawRoot = frame ? frame.tree : state.sbTree.root;
+      const focusNodeIds = frame ? frame.focusNodeIds : state.sbFocus.nodeIds;
+      const focusKeys = frame ? frame.focusKeys : state.sbFocus.keys;
+      const annotations = frame ? frame.annotations : state.sbFocus.annotations;
+      drawBTree(svgMain, drawRoot, {
+        focusNodeIds,
+        focusKeys,
+        annotations,
+        levelH: 76,
+        keyW: n > 24 ? 32 : 36,
+        emptyText: '空 B 树，输入整数插入或点「预设例树」',
+        onNodeClick: id => {
+          if (!isFinalFrame) return;
+          (function find(nd) {
+            if (!nd) return;
+            if (nd.id === id && nd.keys.length) {
+              state.sbTrace = null;
+              $('#sbKey').value = String(nd.keys[0]);
+              state.sbFocus = { nodeIds: [id], keys: nd.keys.slice(), annotations: { [id]: `共 ${nd.keys.length} 键` } };
+              renderSandbox(`已选中结点 [${nd.keys.join(', ')}]，输入框已填入 ${nd.keys[0]}。`);
+              return;
+            }
+            nd.children.forEach(find);
+          })(state.sbTree.root);
+        }
+      });
+    }
+
+    const stepBar = $('#sbStepBar');
+    if (tr && tr.frames.length > 1) {
+      stepBar.hidden = false;
+      $('#sbStepDots').innerHTML = microDotsHtml(tr.idx, tr.frames.length);
+      $('#sbStepBack').disabled = tr.idx <= 0;
+      $('#sbStepNext').disabled = tr.idx >= tr.frames.length - 1;
+      $('#sbStepNext').textContent = tr.idx < tr.frames.length - 1 ? `下一步 (${tr.idx + 1}/${tr.frames.length})` : '已到终态 ✓';
+      $('#sbStepFast').disabled = tr.idx >= tr.frames.length - 1;
+    } else {
+      stepBar.hidden = true;
+    }
 
     renderAudit($('#auditBook'), auditBTree(state.sbTree.root, state.sbM));
     $('#sbUndo').disabled = state.sbHist.length === 0;
-    if (msg !== undefined) {
+    const shownMsg = msg !== undefined ? msg : (frame ? frame.msg : undefined);
+    if (shownMsg !== undefined) {
       const mEl = $('#sbMsg');
-      mEl.textContent = msg;
+      mEl.textContent = shownMsg;
       mEl.classList.toggle('err', isErr);
     }
   }
@@ -6412,8 +7013,10 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
     const fns = [
       renderS1, renderS2, renderS3,
       renderS4, renderS5, renderS6,
-      renderS7, renderS8, renderS9, renderS10,
-      renderS11, renderS12, renderS13, renderS14
+      renderS7, renderS8, renderS9,
+      renderS10Intro, renderS10Ins, renderS10Del,
+      renderS11Batch, renderS11ZipSplit, renderS11ZipJoin,
+      renderS12, renderS13, renderS14
     ];
     fns[state.screen]();
     shell.updateProgress('story', state.screen);
@@ -6445,8 +7048,8 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       state.s7Mode = 'succ'; state.s7Step = 0;
       state.s8Step = 0;
       state.s9Tab = 'shrink'; state.s9Step = 0;
-      state.s10Tab = 'ins'; state.s10Step = 0;
-      state.s11Tab = 'batch'; state.s11BatchN = 15; state.s11Layer = 0; state.s11ZipStep = 0;
+      state.s10View = 'why'; state.s10InsStep = 0; state.s10DelStep = 0;
+      state.s11BatchN = 15; state.s11Layer = 0; state.s11SplitStep = 0; state.s11JoinStep = 0;
       state.s12Limit = 1000; state.s12Cmp = 'b16';
       state.s13M = 5; state.s13H = 3;
       setMode('story');
@@ -6465,11 +7068,32 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
   };
 
   /* 沙盒交互绑定 */
+  document.querySelectorAll('[data-sbplay]').forEach(b => {
+    b.onclick = () => {
+      state.sbPlayMode = b.dataset.sbplay;
+      if (state.sbPlayMode === 'fast' && state.sbTrace) {
+        state.sbTrace.idx = state.sbTrace.frames.length - 1;
+      }
+      renderSandbox(`演示节奏已切为「${state.sbPlayMode === 'step' ? '单步演示（插/删/区间删均逐帧慢放）' : '一步到位（仍可点 ← 上一步回看过程）'}」。`);
+    };
+  });
+
+  $('#sbStepBack').onclick = () => {
+    if (state.sbTrace && state.sbTrace.idx > 0) { state.sbTrace.idx--; renderSandbox(); }
+  };
+  $('#sbStepNext').onclick = () => {
+    if (state.sbTrace && state.sbTrace.idx < state.sbTrace.frames.length - 1) { state.sbTrace.idx++; renderSandbox(); }
+  };
+  $('#sbStepFast').onclick = () => {
+    if (state.sbTrace) { state.sbTrace.idx = state.sbTrace.frames.length - 1; renderSandbox(); }
+  };
+
   document.querySelectorAll('[data-sbm]').forEach(b => {
     b.onclick = () => {
       const nextM = Number(b.dataset.sbm);
       if (nextM === state.sbM) return;
       pushHist();
+      state.sbTrace = null;
       state.sbM = nextM;
       if (nextM !== 4 && state.sbEng === 'td4') state.sbEng = 'std';
       const existing = inorderKeys(state.sbTree.root);
@@ -6486,6 +7110,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       const nextEng = b.dataset.eng;
       if (nextEng === state.sbEng) return;
       pushHist();
+      state.sbTrace = null;
       state.sbEng = nextEng;
       if (nextEng === 'td4' && state.sbM !== 4) {
         state.sbM = 4;
@@ -6505,16 +7130,16 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
     const k = p.val;
     pushHist();
     if (state.sbEng === 'td4') {
-      const res = insertTopDown4(state.sbTree.root, k);
+      const res = insertTopDown4(state.sbTree.root, k, true);
       if (!res.ok) { state.sbHist.pop(); return renderSandbox(`${k} 已存在。`, true); }
       state.sbTree.root = res.root;
       state.sbFocus = { nodeIds: res.focusNodeId ? [res.focusNodeId] : [], keys: [k], annotations: {} };
-      renderSandbox(`无回溯插入 ${k} 完成（预分裂 ${res.splits} 次）。`);
+      startSandboxTrace(res.trace, `无回溯插入 ${k} 完成（预分裂 ${res.splits} 次）。`);
     } else {
-      const res = state.sbTree.insert(k);
+      const res = state.sbTree.insert(k, true);
       if (!res.ok) { state.sbHist.pop(); return renderSandbox(`${k} 已存在。`, true); }
       state.sbFocus = { nodeIds: res.pathNodeIds, keys: res.focusKeys, annotations: {} };
-      renderSandbox(`已插入 ${k}（分裂 ${res.splits} 次${res.grew ? '，根分裂树高 +1' : ''}）。`);
+      startSandboxTrace(res.trace, `已插入 ${k}（分裂 ${res.splits} 次${res.grew ? '，根分裂树高 +1' : ''}）。`);
     }
   };
 
@@ -6524,16 +7149,16 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
     const k = p.val;
     pushHist();
     if (state.sbEng === 'td4') {
-      const res = deleteTopDown4(state.sbTree.root, k);
+      const res = deleteTopDown4(state.sbTree.root, k, true);
       if (!res.ok) { state.sbHist.pop(); return renderSandbox(`未找到键值 ${k}。`, true); }
       state.sbTree.root = res.root;
       state.sbFocus = { nodeIds: [], keys: [], annotations: {} };
-      renderSandbox(`无回溯删除 ${k} 完成（预借 ${res.borrows} 次，预合并 ${res.merges} 次${res.shrunk ? '，树高 −1' : ''}）。`);
+      startSandboxTrace(res.trace, `无回溯删除 ${k} 完成（预借 ${res.borrows} 次，预合并 ${res.merges} 次${res.shrunk ? '，树高 −1' : ''}）。`);
     } else {
-      const res = state.sbTree.delete(k);
+      const res = state.sbTree.delete(k, true);
       if (!res.ok) { state.sbHist.pop(); return renderSandbox(`未找到键值 ${k}。`, true); }
       state.sbFocus = { nodeIds: res.focusNodeIds, keys: res.replacedWith !== null ? [res.replacedWith] : [], annotations: {} };
-      renderSandbox(`已删除 ${k}（借键 ${res.borrows} 次，合并 ${res.merges} 次${res.shrunk ? '，根缩减树高 −1' : ''}）。`);
+      startSandboxTrace(res.trace, `已删除 ${k}（借键 ${res.borrows} 次，合并 ${res.merges} 次${res.shrunk ? '，根缩减树高 −1' : ''}）。`);
     }
   };
 
@@ -6541,14 +7166,16 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
     const p = parseStrictInt($('#sbKey').value);
     if (!p.ok) return renderSandbox(p.err, true);
     const k = p.val;
+    state.sbTrace = null;
     const res = state.sbTree.search(k);
     const ann = {};
     res.pathNodeIds.forEach((id, i) => { ann[id] = `块 #${i + 1}`; });
     state.sbFocus = { nodeIds: res.pathNodeIds, keys: res.found ? [k] : [], annotations: ann };
+    const cmpDetail = res.steps.map(s => `[${s.cmpLog.join(', ')}]`).join(' → ');
     renderSandbox(
       res.found
-        ? `命中 ${k}：读块 ${res.pathNodeIds.length} 次，内存二分 ${res.comparisons} 次。`
-        : `未找到 ${k}：读块 ${res.pathNodeIds.length} 次，比较 ${res.comparisons} 次停于叶块。`,
+        ? `命中 ${k}：读块 ${res.pathNodeIds.length} 次，内存二分 ${res.comparisons} 次（${cmpDetail}）。`
+        : `未找到 ${k}：读块 ${res.pathNodeIds.length} 次，比较 ${res.comparisons} 次停于叶块（${cmpDetail}）。`,
       !res.found
     );
   };
@@ -6556,15 +7183,23 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
   $('#sbRangeDel').onclick = () => {
     const pL = parseStrictInt($('#sbL').value), pR = parseStrictInt($('#sbR').value);
     if (!pL.ok || !pR.ok || pL.val > pR.val) return renderSandbox('请输入合法整数区间 L ≤ R（-999 ~ 9999）。', true);
+    if (!state.sbTree.root) return renderSandbox('当前为空树，请先载入预设例树或插入键值。', true);
     pushHist();
+    const beforeSnap = cloneTree(state.sbTree.root, true);
     const res = zipperRangeDelete(state.sbTree.root, state.sbM, pL.val, pR.val);
     state.sbTree.root = res.root;
     state.sbFocus = { nodeIds: [], keys: [], annotations: {} };
-    renderSandbox(`拉链删除 [${res.L}, ${res.R}]：共删 ${res.totalDeletedCount} 键，摘除 ${res.prunedSubtreeCount} 棵内部子树。`);
+    if (res.totalDeletedCount === 0) {
+      state.sbTrace = null;
+      return renderSandbox(`区间 [${res.L}, ${res.R}] 内无任何键，树结构未变化。`);
+    }
+    const frames = buildZipperTraceFrames(beforeSnap, res);
+    startSandboxTrace(frames, `拉链删除 [${res.L}, ${res.R}]：共删 ${res.totalDeletedCount} 键，摘除 ${res.prunedSubtreeCount} 棵内部子树。`);
   };
 
   $('#sbPreset').onclick = () => {
     pushHist();
+    state.sbTrace = null;
     state.sbTree = makePresetTree(state.sbM);
     state.sbFocus = { nodeIds: [], keys: [], annotations: {} };
     renderSandbox(`已载入 m = ${state.sbM} 预设例树。`);
@@ -6572,6 +7207,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
 
   $('#sbBulk').onclick = () => {
     pushHist();
+    state.sbTrace = null;
     const keys = Array.from({ length: 18 }, (_, i) => (i + 1) * 5);
     state.sbTree = new BTreeCore(state.sbM, buildBatchBTree(keys, state.sbM).root);
     state.sbFocus = { nodeIds: [], keys: [], annotations: {} };
@@ -6580,6 +7216,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
 
   $('#sbRand').onclick = () => {
     pushHist();
+    state.sbTrace = null;
     let added = 0, guard = 0;
     const used = new Set(inorderKeys(state.sbTree.root));
     while (added < 5 && guard < 120) {
@@ -6598,6 +7235,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
 
   $('#sbUndo').onclick = () => {
     if (!state.sbHist.length) return;
+    state.sbTrace = null;
     const prev = state.sbHist.pop();
     state.sbM = prev.m; state.sbEng = prev.eng;
     state.sbTree = new BTreeCore(prev.m, prev.root);
@@ -6607,6 +7245,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
 
   $('#sbClear').onclick = () => {
     pushHist();
+    state.sbTrace = null;
     state.sbTree.root = null;
     state.sbFocus = { nodeIds: [], keys: [], annotations: {} };
     renderSandbox('已清空。');
