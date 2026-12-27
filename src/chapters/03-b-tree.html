@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>03 B 树（14 屏慢动作精讲 · 含 4 路无回溯与批量/区间操作） · 数据结构可视化复习站</title>
+  <link rel="stylesheet" href="../ink-kit/ink-fonts.css">
+  <link rel="stylesheet" href="../ink-kit/ink-theme.css">
+  <link rel="stylesheet" href="../ink-kit/site-extra.css">
+  <style>
+    /* 极简聚焦布局：对齐第 03 讲黄金标杆（图占主角、一屏一事、白纸黑墨 + 暖陶橘） */
+    .ink-app .leanStage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.48fr) minmax(270px, 0.96fr);
+      gap: 12px 28px;
+      align-items: center;
+      margin: 8px 0 6px;
+    }
+    .ink-app .leanStage.isDual {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+    .ink-app .leanViz { min-width: 0; width: 100%; }
+    .ink-app .leanViz svg { width: 100%; height: auto; display: block; margin: 0 auto; }
+    .ink-app .paneCap { font-size: 13.5px; color: var(--sub); text-align: center; margin-bottom: 3px; }
+    .ink-app .leanCopy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 9px;
+      min-width: 0;
+    }
+    .ink-app .leanCopy .storyTitle { margin: 0; font-size: clamp(20px, 2.45cqw, 26px); line-height: 1.3; }
+    .ink-app .leanCopy .promptText { margin: 0; font-size: clamp(15px, 1.62cqw, 17.5px); line-height: 1.6; color: var(--ink); }
+    .ink-app .formulaReveal {
+      width: 100%;
+      border-left: 3.5px solid var(--orange);
+      padding: 4px 0 4px 12px;
+      font-size: clamp(14.5px, 1.56cqw, 16.5px);
+      color: var(--ink);
+      line-height: 1.54;
+    }
+    .ink-app .formulaReveal.isMuted { border-left-color: var(--line); color: var(--sub); }
+    .ink-app .formulaReveal.isOk { border-left-color: #3d7a4f; }
+    .ink-app .formulaReveal strong { color: var(--copper); }
+
+    /* 微步进度点 */
+    .ink-app .microDots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      color: var(--sub);
+    }
+    .ink-app .microDots i {
+      width: 20px;
+      height: 4px;
+      border-radius: 2px;
+      background: #e3e3df;
+      display: inline-block;
+      transition: background 0.2s;
+    }
+    .ink-app .microDots i.done { background: var(--ink); }
+    .ink-app .microDots i.now { background: var(--orange); }
+
+    /* 守恒 / 审计状态条 */
+    .ink-app .invStrip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px 14px;
+      width: 100%;
+      padding: 6px 0 2px;
+      border-top: 1px dashed var(--line);
+      font-size: 13.5px;
+      color: var(--sub);
+      font-variant-numeric: tabular-nums;
+    }
+    .ink-app .invStrip b { color: var(--ink); font-family: Arial, sans-serif; }
+    .ink-app .invStrip b.ok { color: #2c623d; }
+    .ink-app .invStrip b.bad { color: var(--copper); }
+
+    .ink-app .leanCtrl { display: flex; flex-wrap: wrap; gap: 7px 9px; align-items: center; width: 100%; }
+    .ink-app .pillBtn {
+      padding: 4px 11px;
+      border: 1.8px solid var(--ink);
+      border-radius: 3px;
+      font-size: 14px;
+      color: var(--ink);
+      white-space: nowrap;
+      transition: background 0.14s, color 0.14s, border-color 0.14s;
+    }
+    .ink-app .pillBtn[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+    .ink-app .pillBtn.isOrange[aria-pressed="true"] { background: var(--orange); border-color: var(--copper); color: var(--ink); font-weight: 600; }
+
+    .ink-app .dualHead {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px 18px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--line);
+    }
+    .ink-app .dualHead .storyTitle { margin: 0; font-size: clamp(19px, 2.3cqw, 24px); }
+    .ink-app .dualHead .promptText { margin: 2px 0 0; font-size: 14.5px; color: var(--sub); }
+
+    .ink-app .leanSlider {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14.8px;
+      color: var(--sub);
+    }
+    .ink-app .leanSlider input[type="range"] {
+      appearance: auto;
+      accent-color: var(--orange);
+      flex: 1;
+      max-width: 210px;
+      cursor: pointer;
+    }
+    .ink-app .leanSlider b { color: var(--ink); font-family: Arial, sans-serif; min-width: 2.6em; font-variant-numeric: tabular-nums; }
+
+    .ink-app .leanFoot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+    .ink-app .leanFoot .actions { margin-left: auto; gap: 12px; }
+
+    .ink-app .cornerNote { margin-top: 4px; font-size: 13.8px; color: var(--sub); line-height: 1.58; width: 100%; }
+    .ink-app .cornerNote summary {
+      justify-content: flex-start;
+      color: var(--sub);
+      font-size: 13.5px;
+      text-decoration: underline;
+      text-decoration-color: var(--line);
+      text-underline-offset: 4px;
+    }
+    .ink-app .cornerNote[open] summary { color: var(--ink); text-decoration-color: var(--orange); }
+    .ink-app .cornerNote .noteBody { padding: 6px 0 2px 12px; border-left: 2px solid var(--line); margin-top: 5px; }
+
+    /* B 树结点实时核验清单 */
+    .ink-app .checkList {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13.8px;
+      line-height: 1.48;
+      color: var(--ink);
+    }
+    .ink-app .checkItem { display: flex; align-items: baseline; gap: 7px; }
+    .ink-app .checkItem .mark { font-weight: 700; color: #2c623d; flex-shrink: 0; }
+    .ink-app .checkItem.bad .mark { color: var(--copper); }
+
+    /* 批量建树分层条 */
+    .ink-app .batchLayers {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+      margin: 4px 0;
+    }
+    .ink-app .batchRow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px 7px;
+      font-size: 13px;
+      color: var(--sub);
+    }
+    .ink-app .batchTag { min-width: 58px; color: var(--ink); font-weight: 600; }
+    .ink-app .btChunk {
+      display: inline-flex;
+      border: 1.6px solid var(--ink);
+      border-radius: 3px;
+      background: var(--page);
+      overflow: hidden;
+    }
+    .ink-app .btChunk span {
+      padding: 1px 6px;
+      font-family: Arial, sans-serif;
+      font-weight: 600;
+      color: var(--ink);
+      border-left: 1px solid #d4d4d0;
+    }
+    .ink-app .btChunk span:first-child { border-left: 0; }
+    .ink-app .btSepPill {
+      display: inline-flex;
+      padding: 1px 7px;
+      border: 1.6px dashed var(--orange);
+      border-radius: 3px;
+      color: var(--copper);
+      background: rgba(217, 119, 87, 0.14);
+      font-family: Arial, sans-serif;
+      font-weight: 700;
+    }
+
+    /* 慢动作 SVG 节点高亮与平滑过渡 */
+    .ink-app .btGroup { transition: opacity 0.22s; }
+    .ink-app .btGroup:hover .btBox { stroke: var(--copper); }
+    .ink-app .btBox.isOverflow { fill: rgba(217, 119, 87, 0.18); stroke: var(--copper); stroke-dasharray: 6 3; }
+
+    /* 沙盒 */
+    .ink-app .sbTop {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px 14px;
+      padding: 4px 0 8px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 8px;
+    }
+    .ink-app .sbCanvas { width: 100%; min-width: 0; }
+    .ink-app .sbCanvas svg { width: 100%; height: auto; display: block; margin: 0 auto; }
+    .ink-app .sbTools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 7px 9px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+      font-size: 14.5px;
+    }
+    .ink-app .sbTools input[type="number"] {
+      width: 3.4em;
+      border-bottom: 2px solid var(--ink);
+      text-align: center;
+      font-size: 15.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .ink-app .sbMsg {
+      text-align: center;
+      color: var(--sub);
+      font-size: 14.5px;
+      min-height: 1.5em;
+      margin-top: 5px;
+    }
+    .ink-app .sbMsg.err { color: var(--copper); font-weight: 600; }
+
+    .ink-app .mobScrollHint {
+      display: none;
+      font-size: 12px;
+      color: var(--sub);
+      text-align: right;
+      margin-top: 2px;
+    }
+
+    @media (max-width: 740px) {
+      .ink-app .leanStage { grid-template-columns: minmax(0, 1fr); }
+      .ink-app .mobScrollHint { display: block; }
+      .ink-app .leanSlider input[type="range"] { max-width: 155px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="ch06" class="ink-app" lang="zh-CN">
+    <div class="frame">
+      <!-- ==================== 引导推演（14 屏） ==================== -->
+      <section id="storySection">
+        <div id="storyMount"></div>
+
+        <div class="leanFoot">
+          <div class="eyebrow" id="storyEyebrow"></div>
+          <div class="actions">
+            <button type="button" class="back" id="btnPrev" hidden>← 上一屏</button>
+            <button type="button" class="next" id="btnNext">
+              <span id="btnNextLabel">下一屏</span>
+              <svg viewBox="0 0 36 18" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path d="M2 10Q16 9 33 9M25 2L34 9L25 16"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 自由沙盒（m = 3 / 4 / 5 / 6 + 4 阶无回溯 + 5 项审计） ==================== -->
+      <section id="sandboxSection" hidden>
+        <div class="sbTop">
+          <div class="leanCtrl" style="width:auto;" role="group" aria-label="切换 B 树阶数">
+            <span style="font-size:13.8px;color:var(--sub);">阶数 m：</span>
+            <button type="button" class="pillBtn" data-sbm="3" aria-pressed="true">m = 3</button>
+            <button type="button" class="pillBtn" data-sbm="4" aria-pressed="false">m = 4</button>
+            <button type="button" class="pillBtn" data-sbm="5" aria-pressed="false">m = 5</button>
+            <button type="button" class="pillBtn" data-sbm="6" aria-pressed="false">m = 6</button>
+          </div>
+          <div class="leanCtrl" style="width:auto;" role="group" aria-label="切换插入删除引擎">
+            <button type="button" class="pillBtn isOrange" data-eng="std" aria-pressed="true">标准自底向上</button>
+            <button type="button" class="pillBtn isOrange" data-eng="td4" aria-pressed="false">4 阶无回溯</button>
+          </div>
+        </div>
+
+        <div class="invStrip" id="sbMetrics" style="border-top:0;padding:0 0 6px;"></div>
+
+        <div class="sbCanvas">
+          <svg id="sbSvg" viewBox="0 0 840 310" role="img" aria-label="B 树自由沙盒实时树图"></svg>
+        </div>
+
+        <div class="sbTools">
+          <label>键 <input type="number" id="sbKey" value="42" min="-999" max="9999"></label>
+          <button type="button" class="sketchBtn" id="sbIns">插入</button>
+          <button type="button" class="sketchBtn" id="sbDel">删除</button>
+          <button type="button" class="sketchBtn" id="sbFind">查找</button>
+          <span style="color:var(--line)">|</span>
+          <label>区间 [<input type="number" id="sbL" value="25" min="-999" max="9999" style="width:2.9em">,<input type="number" id="sbR" value="65" min="-999" max="9999" style="width:2.9em">]</label>
+          <button type="button" class="sketchBtn" id="sbRangeDel">区间删除</button>
+          <span style="color:var(--line)">|</span>
+          <button type="button" class="back" id="sbPreset">预设例树</button>
+          <button type="button" class="back" id="sbBulk">升序建树</button>
+          <button type="button" class="back" id="sbRand">+5 随机</button>
+          <button type="button" class="back" id="sbUndo" disabled>撤销</button>
+          <button type="button" class="back" id="sbClear">清空</button>
+        </div>
+        <div class="sbMsg" id="sbMsg" aria-live="polite">输入整数键，或点击树上任意结点选中。</div>
+
+        <div class="ledger" style="margin-top:8px;">
+          <details class="book" id="auditBook">
+            <summary>
+              <span class="auditDot"></span>
+              <span class="auditSummaryText">B 树 5 项性质审计</span>
+              <svg class="more" viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 2L8 8L14 2"/></svg>
+            </summary>
+            <div class="auditList"></div>
+          </details>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../ink-kit/ink-components.js"></script>
+  <script src="../ink-kit/ink-ext.js"></script>
+  <script src="../ink-kit/site-shell.js"></script>
+  <script src="js/03-b-tree.js"></script>
+</body>
+</html>

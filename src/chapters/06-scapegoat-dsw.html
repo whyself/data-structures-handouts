@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>06 【拓展】替罪羊树与 DSW 完全平衡重建 · 数据结构可视化复习站</title>
+  <link rel="stylesheet" href="../ink-kit/ink-fonts.css">
+  <link rel="stylesheet" href="../ink-kit/ink-theme.css">
+  <link rel="stylesheet" href="../ink-kit/site-extra.css">
+  <style>
+    /* 极简聚焦布局：对齐黄金标杆，一屏一事，图占主角 */
+    .ink-app .leanStage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.48fr) minmax(270px, 0.96fr);
+      gap: 14px 32px;
+      align-items: center;
+      margin: 10px 0 8px;
+    }
+    .ink-app .leanStage.isDual {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+    .ink-app .leanViz { min-width: 0; width: 100%; }
+    .ink-app .leanViz svg { width: 100%; height: auto; display: block; margin: 0 auto; }
+    .ink-app .paneCap { font-size: 13.5px; color: var(--sub); text-align: center; margin-bottom: 4px; }
+    .ink-app .leanCopy {
+      display: flex; flex-direction: column; align-items: flex-start;
+      gap: 10px; min-width: 0;
+    }
+    .ink-app .leanCopy .storyTitle { margin: 0; font-size: clamp(20px, 2.45cqw, 26px); line-height: 1.32; }
+    .ink-app .leanCopy .promptText { margin: 0; font-size: clamp(15px, 1.65cqw, 17.5px); line-height: 1.62; color: var(--ink); }
+    .ink-app .formulaReveal {
+      width: 100%; border-left: 3.5px solid var(--orange);
+      padding: 4px 0 4px 12px; font-size: clamp(14.5px, 1.56cqw, 16.5px);
+      color: var(--ink); line-height: 1.56;
+    }
+    .ink-app .formulaReveal.isMuted { border-left-color: var(--line); color: var(--sub); }
+    .ink-app .formulaReveal.isOk { border-left-color: #3d7a4f; }
+    .ink-app .formulaReveal strong { color: var(--copper); }
+
+    /* 微步进度点 */
+    .ink-app .microDots {
+      display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--sub);
+    }
+    .ink-app .microDots i {
+      width: 22px; height: 4px; border-radius: 2px; background: #e3e3df; display: inline-block;
+      transition: background 0.2s;
+    }
+    .ink-app .microDots i.done { background: var(--ink); }
+    .ink-app .microDots i.now { background: var(--orange); }
+
+    /* 不变式 / 实时守恒条 */
+    .ink-app .invStrip {
+      display: flex; flex-wrap: wrap; gap: 6px 16px; width: 100%;
+      padding: 6px 0 2px; border-top: 1px dashed var(--line);
+      font-size: 13.8px; color: var(--sub); font-variant-numeric: tabular-nums;
+    }
+    .ink-app .invStrip b { color: var(--ink); font-family: Arial, sans-serif; }
+    .ink-app .invStrip b.ok { color: #2c623d; }
+    .ink-app .invStrip b.bad { color: var(--copper); }
+
+    .ink-app .leanCtrl { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; width: 100%; }
+    .ink-app .pillBtn {
+      padding: 4px 11px; border: 1.8px solid var(--ink); border-radius: 3px;
+      font-size: 14.2px; color: var(--ink); white-space: nowrap;
+      transition: background 0.14s, color 0.14s, border-color 0.14s;
+    }
+    .ink-app .pillBtn[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+    .ink-app .pillBtn.isOrange[aria-pressed="true"] { background: var(--orange); border-color: var(--copper); color: var(--ink); font-weight: 600; }
+
+    .ink-app .leanSlider {
+      width: 100%; display: flex; align-items: center; gap: 10px;
+      font-size: 15px; color: var(--sub);
+    }
+    .ink-app .leanSlider input[type="range"] {
+      appearance: auto; accent-color: var(--orange);
+      flex: 1; max-width: 220px; cursor: pointer;
+    }
+    .ink-app .leanSlider b { color: var(--ink); font-family: Arial, sans-serif; min-width: 2.8em; }
+
+    .ink-app .leanFoot {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px 16px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
+    }
+    .ink-app .leanFoot .actions { margin-left: auto; gap: 12px; }
+
+    /* 深度界虚线 */
+    .ink-app .heightGuideLine {
+      stroke: var(--orange); stroke-width: 2; stroke-dasharray: 7 6; opacity: 0.92;
+    }
+    .ink-app .heightGuideLabel {
+      font-size: 13px; font-weight: 600; fill: var(--copper);
+      stroke: var(--page); stroke-width: 4px; paint-order: stroke;
+    }
+
+    /* 屏 3 中序展平数组条 */
+    .ink-app .flatStrip {
+      width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      padding: 6px 0 2px; font-size: 13.8px; color: var(--sub);
+    }
+    .ink-app .flatCell {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 30px; height: 28px; padding: 0 6px;
+      border: 1.8px solid var(--ink); border-radius: 3px;
+      font: 700 14px/1 Arial, sans-serif; color: var(--ink); background: #fff;
+      transition: background 0.2s, border-color 0.2s, transform 0.2s;
+    }
+    .ink-app .flatCell.isMid {
+      background: var(--orange); border-color: var(--copper); color: #fff; transform: translateY(-2px);
+    }
+    .ink-app .flatCell.isSubMid {
+      background: rgba(217, 119, 87, 0.22); border-color: var(--copper); color: var(--ink);
+    }
+
+    /* 屏 4 墓碑有效比进度条（带 0.5 警戒线） */
+    .ink-app .ratioBarWrap { width: 100%; display: flex; flex-direction: column; gap: 5px; }
+    .ink-app .ratioBarHead {
+      display: flex; justify-content: space-between; align-items: baseline;
+      font-size: 13.8px; color: var(--sub); font-variant-numeric: tabular-nums;
+    }
+    .ink-app .ratioBarHead b { color: var(--ink); font-family: Arial, sans-serif; }
+    .ink-app .ratioBarHead b.bad { color: var(--copper); }
+    .ink-app .ratioTrack {
+      position: relative; width: 100%; height: 14px; border-radius: 3px;
+      background: #ecece8; border: 1.6px solid var(--ink); overflow: visible;
+    }
+    .ink-app .ratioFill {
+      height: 100%; border-radius: 1.5px; background: #3d7a4f;
+      transition: width 0.28s ease, background 0.22s ease;
+    }
+    .ink-app .ratioFill.isWarn { background: var(--orange); }
+    .ink-app .ratioFill.isLow { background: var(--copper); }
+    .ink-app .ratioMark {
+      position: absolute; left: 50%; top: -5px; bottom: -5px; width: 2px;
+      background: var(--copper); pointer-events: none;
+    }
+    .ink-app .ratioMark::after {
+      content: '0.5 阈值'; position: absolute; left: 50%; top: -17px; transform: translateX(-50%);
+      font-size: 11.5px; font-weight: 700; color: var(--copper); white-space: nowrap;
+    }
+
+    /* DSW 轮次进度胶囊 */
+    .ink-app .dswRoundRow {
+      display: flex; flex-wrap: wrap; gap: 6px 8px; width: 100%;
+      font-size: 13.5px; color: var(--sub); font-variant-numeric: tabular-nums;
+    }
+    .ink-app .dswPill {
+      padding: 2px 8px; border: 1.6px solid var(--line); border-radius: 3px; white-space: nowrap;
+    }
+    .ink-app .dswPill.isDone { border-color: var(--ink); color: var(--ink); }
+    .ink-app .dswPill.isNow {
+      border-color: var(--orange); color: var(--copper); font-weight: 600;
+      background: rgba(217, 119, 87, 0.14);
+    }
+
+    /* 自由沙盒 */
+    .ink-app .sbTop {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px 16px; padding: 4px 0 10px; border-bottom: 1px solid var(--line); margin-bottom: 10px;
+    }
+    .ink-app .sbTools {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 8px 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
+    }
+    .ink-app .sbTools input[type="number"] {
+      width: 3.6em; border-bottom: 2px solid var(--ink); text-align: center; font-size: 16px;
+    }
+    .ink-app .sbMsg {
+      text-align: center; color: var(--sub); font-size: 15px; min-height: 1.5em; margin-top: 6px;
+    }
+    .ink-app .sbMsg.err { color: var(--copper); font-weight: 600; }
+    .ink-app .sbStatsRow {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px;
+      margin-top: 6px; font-size: 13.8px; color: var(--sub); font-variant-numeric: tabular-nums;
+    }
+    .ink-app .sbStatsRow b { color: var(--ink); font-family: Arial, sans-serif; }
+    .ink-app .sbStatsRow b.hot { color: var(--copper); }
+
+    @media (max-width: 740px) {
+      .ink-app .leanStage { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div id="ch05" class="ink-app" lang="zh-CN">
+    <div class="frame">
+      <!-- ==================== 引导推演（10 屏精炼拓展） ==================== -->
+      <section id="storySection">
+        <div id="storyMount"></div>
+
+        <div class="leanFoot">
+          <div class="eyebrow" id="storyEyebrow"></div>
+          <div class="actions">
+            <button class="back" id="btnPrev" hidden>← 上一屏</button>
+            <button class="next" id="btnNext">
+              <span id="btnNextLabel">下一屏</span>
+              <svg viewBox="0 0 36 18" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path d="M2 10Q16 9 33 9M25 2L34 9L25 16"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 自由沙盒（双模式：替罪羊树 / DSW） ==================== -->
+      <section id="sandboxSection" hidden>
+        <div class="sbTop">
+          <div class="leanCtrl" style="width:auto;">
+            <button class="pillBtn isOrange" id="sbTabSg" data-sbtab="sg" aria-pressed="true">替罪羊树实验室</button>
+            <button class="pillBtn isOrange" id="sbTabDsw" data-sbtab="dsw" aria-pressed="false">DSW 原地平衡演示台</button>
+          </div>
+          <label class="leanSlider" id="sbAlphaWrap" style="width:auto;">
+            平衡因子 α
+            <input type="range" id="sbAlpha" min="0.55" max="0.90" step="0.01" value="0.70" aria-label="平衡因子 α">
+            <b id="sbAlphaVal">0.70</b>
+          </label>
+        </div>
+
+        <div class="leanViz">
+          <div class="paneCap" id="sbCap">替罪羊树</div>
+          <svg id="sbSvg" viewBox="0 0 640 340" role="img" aria-label="第 06 讲自由沙盒画布"></svg>
+        </div>
+
+        <div class="sbStatsRow" id="sbStats"></div>
+        <div class="dswRoundRow" id="sbDswRounds" style="justify-content:center;margin-top:6px;" hidden></div>
+
+        <!-- 替罪羊模式工具栏 -->
+        <div class="sbTools" id="sbSgTools">
+          <label>键 <input type="number" id="sbSgKey" value="55" min="-999" max="9999"></label>
+          <button class="sketchBtn" id="sbSgIns">插入</button>
+          <button class="sketchBtn" id="sbSgDel">惰性删除</button>
+          <button class="sketchBtn" id="sbSgFind">查找</button>
+          <span style="color:var(--line)">|</span>
+          <button class="sketchBtn" id="sbSgSeq8">顺序插 8 触发重建</button>
+          <button class="back" id="sbSgRebuild">全局清墓碑重建</button>
+          <button class="back" id="sbSgReset">示例树</button>
+          <button class="back" id="sbSgClear">清空</button>
+        </div>
+
+        <!-- DSW 模式工具栏 -->
+        <div class="sbTools" id="sbDswTools" hidden>
+          <label>键 <input type="number" id="sbDswKey" value="45" min="-999" max="9999"></label>
+          <button class="sketchBtn" id="sbDswIns">插入</button>
+          <button class="back" id="sbDswRand">随机歪树</button>
+          <button class="back" id="sbDswVine10">10 点右藤</button>
+          <span style="color:var(--line)">|</span>
+          <button class="sketchBtn" id="sbDswP1">单步 Phase 1 右旋</button>
+          <button class="sketchBtn" id="sbDswP2">单步 Phase 2 左旋</button>
+          <button class="sketchBtn" id="sbDswAuto">自动慢放平衡</button>
+          <button class="back" id="sbDswClear">清空</button>
+        </div>
+
+        <div class="sbMsg" id="sbMsg">点击树上结点可选中，或输入整数键值进行操作。</div>
+
+        <div class="ledger">
+          <details class="book" id="auditBook" open>
+            <summary>
+              <span class="auditDot"></span>
+              <span class="auditSummaryText">内部结构实时审计</span>
+              <svg class="more" viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M2 2L8 8L14 2"/>
+              </svg>
+            </summary>
+            <div class="auditList"></div>
+          </details>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../ink-kit/ink-components.js"></script>
+  <script src="../ink-kit/ink-ext.js"></script>
+  <script src="../ink-kit/site-shell.js"></script>
+  <script src="js/06-scapegoat-dsw.js"></script>
+</body>
+</html>

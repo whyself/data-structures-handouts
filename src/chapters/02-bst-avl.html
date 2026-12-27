@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>02 普通二叉搜索树与 AVL 树（14 屏慢动作精讲） · 数据结构可视化复习站</title>
+  <link rel="stylesheet" href="../ink-kit/ink-fonts.css">
+  <link rel="stylesheet" href="../ink-kit/ink-theme.css">
+  <link rel="stylesheet" href="../ink-kit/site-extra.css">
+  <style>
+    /* 极简聚焦布局：图占主角、每屏只做一件事（严格对齐第 03 讲标杆） */
+    .ink-app .leanStage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.48fr) minmax(270px, 0.96fr);
+      gap: 14px 32px;
+      align-items: center;
+      margin: 10px 0 8px;
+    }
+    .ink-app .leanStage.isDual {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+    .ink-app .leanViz { min-width: 0; width: 100%; }
+    .ink-app .leanViz svg { width: 100%; height: auto; display: block; margin: 0 auto; }
+    .ink-app .dualCanvas {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 12px 24px;
+      align-items: center;
+      width: 100%;
+    }
+    .ink-app .paneCap { font-size: 13.5px; color: var(--sub); text-align: center; margin-bottom: 4px; }
+    .ink-app .leanCopy {
+      display: flex; flex-direction: column; align-items: flex-start;
+      gap: 10px; min-width: 0;
+    }
+    .ink-app .leanCopy .storyTitle { margin: 0; font-size: clamp(20px, 2.5cqw, 27px); line-height: 1.32; }
+    .ink-app .leanCopy .promptText { margin: 0; font-size: clamp(15.5px, 1.68cqw, 18px); line-height: 1.64; color: var(--ink); }
+    .ink-app .formulaReveal {
+      width: 100%; border-left: 3.5px solid var(--orange);
+      padding: 4px 0 4px 12px; font-size: clamp(14.8px, 1.6cqw, 17px);
+      color: var(--ink); line-height: 1.56;
+    }
+    .ink-app .formulaReveal.isMuted { border-left-color: var(--line); color: var(--sub); }
+    .ink-app .formulaReveal.isOk { border-left-color: #3d7a4f; }
+    .ink-app .formulaReveal strong { color: var(--copper); }
+
+    /* 微步进度点 */
+    .ink-app .microDots {
+      display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--sub);
+    }
+    .ink-app .microDots i {
+      width: 22px; height: 4px; border-radius: 2px; background: #e3e3df; display: inline-block;
+      transition: background 0.2s;
+    }
+    .ink-app .microDots i.done { background: var(--ink); }
+    .ink-app .microDots i.now { background: var(--orange); }
+
+    /* 中序 / 高度 / 平衡因子实时守恒条 */
+    .ink-app .invStrip {
+      display: flex; flex-wrap: wrap; gap: 6px 14px; width: 100%;
+      padding: 6px 0 2px; border-top: 1px dashed var(--line);
+      font-size: 13.8px; color: var(--sub); font-variant-numeric: tabular-nums;
+      align-items: center;
+    }
+    .ink-app .invStrip b { color: var(--ink); font-family: Arial, sans-serif; }
+    .ink-app .invStrip b.ok { color: #2c623d; }
+    .ink-app .invStrip b.bad { color: var(--copper); }
+    .ink-app .ioSeq {
+      display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 4px;
+      font-family: Arial, sans-serif; color: var(--ink); font-weight: 600;
+    }
+    .ink-app .ioNode { padding: 0 4px; border-bottom: 2px solid transparent; }
+    .ink-app .ioNode.isHit { color: var(--copper); border-bottom-color: var(--orange); }
+    .ink-app .ioSep { color: #a5a5a0; font-weight: 400; font-size: 0.86em; }
+
+    /* 序列筹码条（用于有序退化与连环插入） */
+    .ink-app .seqTrack {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center; width: 100%;
+      font-size: 13.5px; color: var(--sub);
+    }
+    .ink-app .seqChip {
+      min-width: 28px; padding: 1px 7px; text-align: center;
+      border: 1.6px solid var(--line); border-radius: 3px;
+      font-family: Arial, sans-serif; font-size: 13.5px; color: var(--sub);
+      font-variant-numeric: tabular-nums;
+      transition: border-color 0.16s, background 0.16s, color 0.16s;
+    }
+    .ink-app .seqChip.isDone { border-color: var(--ink); color: var(--ink); }
+    .ink-app .seqChip.isNow {
+      border-color: var(--orange); background: rgba(217, 119, 87, 0.18);
+      color: var(--copper); font-weight: 700;
+    }
+
+    .ink-app .leanCtrl { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; width: 100%; }
+    .ink-app .pillBtn {
+      padding: 4px 11px; border: 1.8px solid var(--ink); border-radius: 3px;
+      font-size: 14.2px; color: var(--ink); white-space: nowrap;
+      transition: background 0.14s, color 0.14s, border-color 0.14s;
+    }
+    .ink-app .pillBtn[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+    .ink-app .pillBtn.isOrange[aria-pressed="true"] { background: var(--orange); border-color: var(--copper); color: var(--ink); font-weight: 600; }
+    .ink-app .dualHead {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px 20px; padding-bottom: 8px; border-bottom: 1px solid var(--line);
+    }
+    .ink-app .dualHead .storyTitle { margin: 0; font-size: clamp(19.5px, 2.35cqw, 25px); }
+    .ink-app .dualHead .promptText { margin: 2px 0 0; font-size: 15px; color: var(--sub); }
+    .ink-app .leanSlider { width: 100%; display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--sub); }
+    .ink-app .leanSlider input[type="range"] { appearance: auto; accent-color: var(--orange); flex: 1; max-width: 210px; cursor: pointer; }
+    .ink-app .leanSlider b { color: var(--ink); font-family: Arial, sans-serif; min-width: 2.2em; }
+    .ink-app .leanFoot {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px 16px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
+    }
+    .ink-app .leanFoot .actions { margin-left: auto; gap: 12px; }
+    .ink-app .cornerNote { margin-top: 6px; font-size: 14px; color: var(--sub); line-height: 1.62; }
+    .ink-app .cornerNote summary { justify-content: flex-start; color: var(--sub); font-size: 13.8px; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+    .ink-app .cornerNote[open] summary { color: var(--ink); text-decoration-color: var(--orange); }
+    .ink-app .cornerNote .noteBody { padding: 8px 0 4px 12px; border-left: 2px solid var(--line); margin-top: 6px; }
+
+    /* 慢动作节点平滑飞移 */
+    .ink-app .animNode { transition: transform 0.62s cubic-bezier(0.26, 0.06, 0.16, 1), opacity 0.35s; }
+    .ink-app .animEdge { transition: opacity 0.35s; }
+
+    /* 沙盒 */
+    .ink-app .sbTop {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px 16px; padding: 4px 0 10px; border-bottom: 1px solid var(--line); margin-bottom: 10px;
+    }
+    .ink-app .sbTools {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 8px 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
+    }
+    .ink-app .sbTools input[type="number"] { width: 3.8em; border-bottom: 2px solid var(--ink); text-align: center; font-size: 16.5px; }
+    .ink-app .sbMsg { text-align: center; color: var(--sub); font-size: 15px; min-height: 1.5em; margin-top: 4px; }
+    .ink-app .sbMsg.err { color: var(--copper); font-weight: 600; }
+
+    .ink-app .mobScrollHint { display: none; font-size: 12px; color: var(--sub); text-align: right; margin-top: 2px; }
+
+    @media (max-width: 740px) {
+      .ink-app .leanStage, .ink-app .dualCanvas { grid-template-columns: minmax(0, 1fr); }
+      .ink-app .mobScrollHint { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <div id="ch02" class="ink-app" lang="zh-CN">
+    <div class="frame">
+      <!-- ==================== 引导推演（14 屏慢动作精讲） ==================== -->
+      <section id="storySection">
+        <div id="storyMount"></div>
+
+        <div class="leanFoot">
+          <div class="eyebrow" id="storyEyebrow"></div>
+          <div class="actions">
+            <button class="back" id="btnPrev" hidden>← 上一屏</button>
+            <button class="next" id="btnNext">
+              <span id="btnNextLabel">下一屏</span>
+              <svg viewBox="0 0 36 18" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path d="M2 10Q16 9 33 9M25 2L34 9L25 16"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 自由沙盒（BST / AVL 双引擎 + 6 项结构审计） ==================== -->
+      <section id="sandboxSection" hidden>
+        <div class="sbTop">
+          <div class="leanCtrl" style="width:auto;">
+            <button class="pillBtn isOrange" data-eng="avl" aria-pressed="true">AVL 自动平衡</button>
+            <button class="pillBtn" data-eng="bst" aria-pressed="false">普通 BST 对照</button>
+          </div>
+          <div class="leanCtrl" style="width:auto;">
+            <button class="pillBtn" data-pol="succ" aria-pressed="true">双孩子：右后继</button>
+            <button class="pillBtn" data-pol="pred" aria-pressed="false">双孩子：左前驱 (DS2)</button>
+          </div>
+        </div>
+
+        <div class="leanViz">
+          <div class="paneCap" id="sbCap">AVL 树</div>
+          <svg id="sbSvg" viewBox="0 0 720 340" role="img" aria-label="BST 与 AVL 自由沙盒"></svg>
+        </div>
+
+        <div class="sbTools">
+          <label>键 <input type="number" id="sbKey" value="25" min="-999" max="9999"></label>
+          <button class="sketchBtn" id="sbIns">插入</button>
+          <button class="sketchBtn" id="sbDel">删除</button>
+          <button class="sketchBtn" id="sbFind">查找</button>
+          <span style="color:var(--line)">|</span>
+          <button class="back" id="sbAsc">有序递增</button>
+          <button class="back" id="sbSlide">课件例树</button>
+          <button class="back" id="sbFib">最小 Fib AVL</button>
+          <button class="back" id="sbRand">+5 随机</button>
+          <button class="back" id="sbUndo" disabled>撤销</button>
+          <button class="back" id="sbClear">清空</button>
+        </div>
+        <div class="sbMsg" id="sbMsg">输入整数键，或直接点树上任意结点查看高度与 BF。</div>
+        <div class="invStrip" id="sbInorder" style="justify-content:center;margin-top:6px;"></div>
+
+        <div class="ledger">
+          <details class="book" id="auditBook">
+            <summary>
+              <span class="auditDot"></span>
+              <span class="auditSummaryText">内部结构 6 项审计</span>
+              <svg class="more" viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 2L8 8L14 2"/></svg>
+            </summary>
+            <div class="auditList"></div>
+          </details>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../ink-kit/ink-components.js"></script>
+  <script src="../ink-kit/ink-ext.js"></script>
+  <script src="../ink-kit/site-shell.js"></script>
+  <script src="js/02-bst-avl.js"></script>
+</body>
+</html>

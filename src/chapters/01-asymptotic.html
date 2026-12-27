@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>01 渐进复杂性与 Master 定理 · 数据结构可视化复习站</title>
+  <link rel="stylesheet" href="../ink-kit/ink-fonts.css">
+  <link rel="stylesheet" href="../ink-kit/ink-theme.css">
+  <link rel="stylesheet" href="../ink-kit/site-extra.css">
+  <style>
+    .ink-app .leanStage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(260px, 0.92fr);
+      gap: 14px 32px;
+      align-items: center;
+      margin: 10px 0 8px;
+    }
+    .ink-app .leanStage.isWide { grid-template-columns: minmax(0, 1fr); }
+    .ink-app .leanViz { min-width: 0; width: 100%; }
+    .ink-app .leanViz svg { width: 100%; height: auto; display: block; }
+    .ink-app .leanCopy {
+      display: flex; flex-direction: column; align-items: flex-start;
+      gap: 10px; min-width: 0;
+    }
+    .ink-app .leanCopy .storyTitle { margin: 0; font-size: clamp(21px, 2.55cqw, 28px); line-height: 1.32; }
+    .ink-app .leanCopy .promptText { margin: 0; font-size: clamp(15.5px, 1.7cqw, 18px); line-height: 1.65; color: var(--ink); }
+    .ink-app .formulaReveal {
+      width: 100%; border-left: 3.5px solid var(--orange);
+      padding: 4px 0 4px 12px; font-size: clamp(15px, 1.65cqw, 17.5px);
+      color: var(--ink); line-height: 1.55;
+    }
+    .ink-app .formulaReveal.isMuted { border-left-color: var(--line); color: var(--sub); }
+    .ink-app .formulaReveal strong { color: var(--copper); font-family: Georgia, "Times New Roman", serif; font-size: 1.06em; }
+    .ink-app .leanCtrl { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; width: 100%; margin-top: 2px; }
+    .ink-app .pillBtn {
+      padding: 4px 11px; border: 1.8px solid var(--ink); border-radius: 3px;
+      font-size: 14.5px; color: var(--ink); white-space: nowrap;
+      transition: background 0.14s, color 0.14s, border-color 0.14s;
+    }
+    .ink-app .pillBtn[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+    .ink-app .pillBtn.isOrange[aria-pressed="true"] { background: var(--orange); border-color: var(--copper); color: var(--ink); font-weight: 600; }
+    .ink-app .statLine { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 15px; color: var(--sub); font-variant-numeric: tabular-nums; }
+    .ink-app .statLine b { color: var(--ink); font-family: Arial, sans-serif; font-size: 1.1em; }
+    .ink-app .statLine b.hi { color: var(--copper); }
+    .ink-app .leanSlider { width: 100%; display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--sub); }
+    .ink-app .leanSlider input[type="range"] { appearance: auto; accent-color: var(--orange); flex: 1; max-width: 210px; cursor: pointer; }
+    .ink-app .leanSlider b { color: var(--ink); font-family: Arial, sans-serif; min-width: 2.8em; }
+    .ink-app .leanFoot {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px 16px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
+    }
+    .ink-app .leanFoot .actions { margin-left: auto; gap: 12px; }
+    .ink-app .triGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 20px; margin: 8px 0 12px; }
+    .ink-app .triCard { text-align: center; padding: 8px 6px 10px; border-top: 2px solid var(--line); transition: border-color 0.16s; }
+    .ink-app .triCard.isHit { border-top-color: var(--orange); }
+    .ink-app .triCard h4 { margin: 6px 0 2px; font-size: 16px; font-weight: 600; }
+    .ink-app .triCard p { margin: 0; font-size: 14px; color: var(--sub); }
+    .ink-app .triCard svg { width: 100%; max-width: 170px; margin: 0 auto; }
+    .ink-app .quizRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 15.5px; }
+    .ink-app .masterEqBanner {
+      width: 100%; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+      gap: 8px 20px; padding: 10px 16px; border: 1.8px solid var(--ink); border-radius: 6px;
+      background: #fafaf8; font-size: 15.5px;
+    }
+    .ink-app .masterEqMain {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(19px, 2.3cqw, 24px); font-weight: 700; color: var(--ink);
+    }
+    .ink-app .masterEqSub { font-size: 14.2px; color: var(--sub); }
+    .ink-app .masterEqSub strong { color: var(--copper); }
+    .ink-app .triCard.isClickable { cursor: pointer; text-align: left; }
+    .ink-app .triCard.isClickable:hover { border-color: var(--orange); }
+    .ink-app .triCard .caseCond { font-size: 13.8px; color: var(--sub); margin: 4px 0 6px; line-height: 1.5; }
+    .ink-app .triCard .caseRes {
+      font-family: Georgia, "Times New Roman", serif; font-size: 16.5px; font-weight: 700;
+      color: var(--copper); margin: 2px 0 0;
+    }
+    .ink-app .quizBtn { padding: 4px 12px; border: 1.8px solid var(--ink); border-radius: 3px; font-size: 14.5px; }
+    .ink-app .quizBtn.ok { background: #3d7a4f; border-color: #3d7a4f; color: #fff; }
+    .ink-app .quizBtn.bad { background: var(--copper); border-color: var(--copper); color: #fff; }
+    .ink-app .cornerNote { margin-top: 8px; font-size: 14.5px; color: var(--sub); line-height: 1.65; }
+    .ink-app .cornerNote summary { justify-content: flex-start; color: var(--sub); font-size: 14px; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+    .ink-app .cornerNote[open] summary { color: var(--ink); text-decoration-color: var(--orange); }
+    .ink-app .cornerNote .noteBody { padding: 8px 0 4px 12px; border-left: 2px solid var(--line); margin-top: 6px; }
+
+    /* 自由表达式沙盒输入条 */
+    .ink-app .sbExprBar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+      padding: 8px 0 12px; border-bottom: 1.5px solid var(--line); margin-bottom: 12px;
+      font-size: 16.5px;
+    }
+    .ink-app .sbNumIn {
+      width: 3.4em; border-bottom: 2px solid var(--ink); text-align: center;
+      font-family: Georgia, serif; font-size: 18px; font-weight: 700; color: var(--copper);
+    }
+    .ink-app .sbExprIn {
+      flex: 1 1 260px; min-width: 190px; border-bottom: 2px solid var(--ink);
+      padding: 2px 6px; font-family: Consolas, "Courier New", monospace;
+      font-size: 16.5px; color: var(--ink);
+    }
+    .ink-app .sbExprIn:focus, .ink-app .sbNumIn:focus { outline: none; border-bottom-color: var(--orange); }
+    .ink-app .sbChipRow {
+      display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center;
+      font-size: 13.5px; color: var(--sub); margin-bottom: 10px;
+    }
+    .ink-app .sbChip {
+      padding: 2px 8px; border: 1.5px solid #c6c6c1; border-radius: 3px;
+      font-family: Consolas, monospace; font-size: 13.5px; color: var(--ink);
+    }
+    .ink-app .sbChip:hover { border-color: var(--orange); color: var(--copper); }
+
+    /* 递归树柱长液压伸缩 & 等比叠条平滑滑移拼接 */
+    .ink-app .rtBarRect {
+      transition: width 0.4s cubic-bezier(0.25, 0.08, 0.18, 1), fill 0.25s ease;
+    }
+    .ink-app .rtBarRow {
+      transition: opacity 0.3s ease;
+    }
+    .ink-app .geomBar {
+      transition: transform 0.48s cubic-bezier(0.25, 0.08, 0.18, 1), opacity 0.3s ease;
+    }
+    .ink-app .geomBar rect {
+      transition: width 0.22s ease, fill 0.22s ease;
+    }
+    .ink-app .sbTreeTools {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px 14px; margin-bottom: 6px; font-size: 13.5px; color: var(--sub);
+    }
+
+    @media (max-width: 740px) {
+      .ink-app .leanStage, .ink-app .triGrid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div id="ch01" class="ink-app" lang="zh-CN">
+    <div class="frame">
+      <!-- ==================== 引导推演（9 屏） ==================== -->
+      <section id="storySection">
+        <div id="storyMount"></div>
+
+        <div class="leanFoot">
+          <div class="eyebrow" id="storyEyebrow"></div>
+          <div class="actions">
+            <button class="back" id="btnPrev" hidden>← 上一屏</button>
+            <button class="next" id="btnNext">
+              <span id="btnNextLabel">下一屏</span>
+              <svg viewBox="0 0 36 18" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path d="M2 10Q16 9 33 9M25 2L34 9L25 16"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 自由沙盒：任意表达式 Master 定理实验台 ==================== -->
+      <section id="sandboxSection" hidden>
+        <div class="sbExprBar">
+          <span style="font-family:Georgia,serif;font-weight:700;">T(n) =</span>
+          <input type="number" class="sbNumIn" id="sbA" value="3" min="1" max="1000" step="1" aria-label="分支数 a">
+          <span style="font-family:Georgia,serif;font-weight:700;">· T( n /</span>
+          <input type="number" class="sbNumIn" id="sbB" value="4" min="1.1" max="100" step="0.5" aria-label="缩放比 b">
+          <span style="font-family:Georgia,serif;font-weight:700;">) +</span>
+          <input type="text" class="sbExprIn" id="sbExpr" value="3*n^2 + 5*n*log(n) + 10" placeholder="任意输入，如 3n^2 + 5n*log(n) + 10 或 n^1.5 * log(n)^2" aria-label="非递归项表达式 f(n)">
+        </div>
+
+        <div class="sbChipRow">
+          <span>点按拼接项：</span>
+          <button class="sbChip" data-add=" + n^2">+ n²</button>
+          <button class="sbChip" data-add=" + n*log(n)">+ n·log(n)</button>
+          <button class="sbChip" data-add=" + sqrt(n)">+ √n</button>
+          <button class="sbChip" data-add=" * log(n)">× log(n)</button>
+          <button class="sbChip" data-add=" / log(n)">÷ log(n)</button>
+          <span style="color:var(--line)">|</span>
+          <span>经典样例：</span>
+          <button class="sbChip" data-ex="3,4,3*n^2 + 5*n*log(n) + 10">多项式组合</button>
+          <button class="sbChip" data-ex="2,2,n*log(n)^2">扩展 Case 2</button>
+          <button class="sbChip" data-ex="2,2,n/log(n)">p = −1 临界</button>
+          <button class="sbChip" data-ex="7,2,n^2">Strassen 矩阵</button>
+          <button class="sbChip" data-ex="2,2,2^n">超多项式 2^n</button>
+        </div>
+
+        <div class="leanStage">
+          <div class="leanViz">
+            <div class="sbTreeTools">
+              <div class="leanCtrl" style="width:auto;margin:0;">
+                <button class="sbChip" id="sbGrowBtn">▶ 逐层生长动画</button>
+                <button class="sbChip" id="sbModeToggle">圆圈显示：具体数值 (n=64)</button>
+              </div>
+              <label class="sliderItem" style="font-size:13.5px;">代入 n <input type="range" id="sbNVal" min="16" max="1024" step="1" value="64" style="width:96px;"><b id="sbNShow">64</b></label>
+            </div>
+            <svg id="sbTreeSvg" viewBox="0 0 640 326" role="img" aria-label="按输入表达式实时生成的动态递归树与层代价"></svg>
+          </div>
+          <div class="leanCopy">
+            <h2 class="storyTitle" id="sbEqTitle">T(n) = 3T(n/4) + 3n² + 5n log n + 10</h2>
+            <div class="formulaReveal" id="sbVerdict"></div>
+            <div class="statLine" id="sbStats"></div>
+            <p class="promptText" id="sbExplain" style="font-size:15px;color:var(--sub);"></p>
+          </div>
+        </div>
+
+        <div class="ledger">
+          <details class="book" id="auditBook">
+            <summary>
+              <span class="auditDot"></span>
+              <span class="auditSummaryText">表达式解析与 Master 定理条件审计</span>
+              <svg class="more" viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 2L8 8L14 2"/></svg>
+            </summary>
+            <div class="auditList"></div>
+          </details>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../ink-kit/ink-components.js"></script>
+  <script src="../ink-kit/ink-ext.js"></script>
+  <script src="../ink-kit/site-shell.js"></script>
+  <script src="js/01-asymptotic.js"></script>
+</body>
+</html>
