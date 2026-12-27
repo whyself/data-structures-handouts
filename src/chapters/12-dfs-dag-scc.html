@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12 DFS 的应用：DAG、关键路径与 SCC · 数据结构可视化复习站</title>
+  <link rel="stylesheet" href="../ink-kit/ink-fonts.css">
+  <link rel="stylesheet" href="../ink-kit/ink-theme.css">
+  <link rel="stylesheet" href="../ink-kit/site-extra.css">
+  <style>
+    /* 极简无框手绘架构（对齐 07 / 08 讲黄金标杆：图占主角、一屏一事） */
+    .ink-app .leanStage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.44fr) minmax(275px, 1fr);
+      gap: 12px 28px;
+      align-items: center;
+      margin: 6px 0 4px;
+    }
+    .ink-app .leanStage.isDual {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+    .ink-app .dualCanvas {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 12px 22px;
+      align-items: start;
+      width: 100%;
+    }
+    .ink-app .leanViz { min-width: 0; width: 100%; }
+    .ink-app .leanViz svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      user-select: none;
+    }
+    .ink-app .leanViz svg.storyMainSvg { max-height: 365px; }
+    .ink-app .leanViz svg.compactSvg { max-height: 280px; }
+    .ink-app .paneCap {
+      text-align: center;
+      font-size: 13.2px;
+      color: var(--sub);
+      margin-bottom: 3px;
+      font-weight: 600;
+    }
+    .ink-app .paneCap b { color: var(--ink); }
+    .ink-app .paneCap b.hi { color: var(--copper); }
+
+    .ink-app .leanCopy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      min-width: 0;
+    }
+    .ink-app .leanCopy .storyTitle {
+      margin: 0;
+      font-size: clamp(19.5px, 2.35cqw, 25px);
+      line-height: 1.28;
+    }
+    .ink-app .leanCopy .promptText {
+      margin: 0;
+      font-size: clamp(14.5px, 1.54cqw, 16.5px);
+      line-height: 1.58;
+      color: var(--ink);
+    }
+
+    .ink-app .dualHead {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px 18px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--line);
+    }
+    .ink-app .dualHead .storyTitle { margin: 0; font-size: clamp(19px, 2.2cqw, 23.5px); line-height: 1.28; }
+    .ink-app .dualHead .promptText { margin: 2px 0 0; font-size: 14.3px; color: var(--sub); }
+
+    .ink-app .formulaReveal {
+      width: 100%;
+      border-left: 3.5px solid var(--orange);
+      padding: 4px 0 4px 11px;
+      font-size: clamp(13.8px, 1.46cqw, 15.5px);
+      color: var(--ink);
+      line-height: 1.52;
+    }
+    .ink-app .formulaReveal.isMuted { border-left-color: var(--line); color: var(--sub); }
+    .ink-app .formulaReveal.isOk { border-left-color: #3d7a4f; }
+    .ink-app .formulaReveal.isWarn {
+      border-left-color: var(--copper);
+      color: var(--copper);
+      background: rgba(184, 93, 62, 0.08);
+      padding: 5px 8px 5px 11px;
+      font-weight: 600;
+    }
+    .ink-app .formulaReveal strong { color: var(--copper); }
+
+    .ink-app .microDots {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      color: var(--sub);
+    }
+    .ink-app .microDots i {
+      width: 20px;
+      height: 4px;
+      border-radius: 2px;
+      background: #e3e3df;
+      display: inline-block;
+      transition: background 0.18s;
+    }
+    .ink-app .microDots i.done { background: var(--ink); }
+    .ink-app .microDots i.now { background: var(--orange); }
+
+    .ink-app .invStrip {
+      width: 100%;
+      padding: 5px 0 0;
+      border-top: 1px dashed var(--line);
+      font-size: 13px;
+      color: var(--sub);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    .ink-app .invStrip b { color: var(--ink); font-family: Arial, sans-serif; }
+    .ink-app .invStrip b.ok { color: #2c623d; }
+    .ink-app .invStrip b.bad { color: var(--copper); }
+
+    .ink-app .leanCtrl {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 8px;
+      align-items: center;
+      width: 100%;
+    }
+    .ink-app .pillBtn {
+      padding: 3.5px 10px;
+      border: 1.8px solid var(--ink);
+      border-radius: 3px;
+      font-size: 13.5px;
+      color: var(--ink);
+      white-space: nowrap;
+      transition: background 0.14s, color 0.14s, border-color 0.14s;
+    }
+    .ink-app .pillBtn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .ink-app .pillBtn[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+    .ink-app .pillBtn.isOrange[aria-pressed="true"] {
+      background: var(--orange);
+      border-color: var(--copper);
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .ink-app .leanSlider {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--sub);
+    }
+    .ink-app .leanSlider .sName { min-width: 6.4em; color: var(--ink); font-weight: 600; font-size: 13.5px; }
+    .ink-app .leanSlider input[type="range"] {
+      appearance: auto;
+      accent-color: var(--orange);
+      flex: 1;
+      max-width: 195px;
+      cursor: pointer;
+    }
+    .ink-app .leanSlider b {
+      color: var(--copper);
+      font-family: Arial, sans-serif;
+      min-width: 2.5em;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ink-app .leanFoot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+    .ink-app .leanFoot .actions { margin-left: auto; gap: 12px; }
+
+    /* 有向图专用手绘 SVG 样式（所有文字标注强制白底描边防压线） */
+    .ink-app .dirNodeCircle {
+      fill: var(--page);
+      stroke: var(--ink);
+      stroke-width: 3.2;
+      transition: fill 0.18s, stroke 0.18s, stroke-width 0.18s;
+    }
+    .ink-app .dirNodeCircle.isGray {
+      fill: rgba(217, 119, 87, 0.28);
+      stroke: var(--orange);
+      stroke-width: 3.8;
+    }
+    .ink-app .dirNodeCircle.isBlack {
+      fill: var(--ink);
+      stroke: var(--ink);
+      stroke-width: 3.2;
+    }
+    .ink-app .dirNodeCircle.isFocus {
+      stroke: var(--copper);
+      stroke-width: 4.5;
+    }
+    .ink-app .dirNodeCircle.isCrit {
+      fill: rgba(217, 119, 87, 0.22);
+      stroke: var(--copper);
+      stroke-width: 4.2;
+    }
+    .ink-app .dirNodeLabel {
+      font-family: Arial, sans-serif;
+      font-weight: 700;
+      font-size: 16.5px;
+      fill: var(--ink);
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+    .ink-app .dirNodeLabel.isLight { fill: var(--page); }
+    .ink-app .nodeHaloText {
+      font-family: Consolas, Arial, var(--zh);
+      font-size: 12px;
+      font-weight: 600;
+      fill: var(--sub);
+      stroke: var(--page);
+      stroke-width: 4.5px;
+      paint-order: stroke;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+    .ink-app .nodeHaloText.isHot { fill: var(--copper); }
+    .ink-app .nodeHaloText.isGreen { fill: #2d6a43; }
+    .ink-app .nodeHaloText.isBlue { fill: #28527a; }
+    .ink-app .edgeLabel {
+      font-family: Consolas, Arial, var(--zh);
+      font-size: 12px;
+      font-weight: 600;
+      fill: var(--sub);
+      stroke: var(--page);
+      stroke-width: 4.5px;
+      paint-order: stroke;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+    .ink-app .edgeLabel.isHot { fill: var(--copper); font-size: 12.8px; }
+    .ink-app .edgeLabel.isGreen { fill: #2d6a43; }
+
+    .ink-app .dirEdge {
+      fill: none;
+      stroke: #8e8e89;
+      stroke-width: 2.1;
+      transition: stroke 0.18s, stroke-width 0.18s, opacity 0.18s;
+    }
+    .ink-app .dirEdge.isTree { stroke: var(--ink); stroke-width: 3; }
+    .ink-app .dirEdge.isBack { stroke: var(--copper); stroke-width: 3.4; stroke-dasharray: 7 4; }
+    .ink-app .dirEdge.isForward { stroke: #2d6a43; stroke-width: 2.5; stroke-dasharray: 6 4; }
+    .ink-app .dirEdge.isCross { stroke: #6f6f6a; stroke-width: 2.3; stroke-dasharray: 3 4; }
+    .ink-app .dirEdge.isCrit { stroke: var(--copper); stroke-width: 4.1; }
+    .ink-app .dirEdge.isSubCrit { stroke: #2d6a43; stroke-width: 2.9; }
+    .ink-app .dirEdge.isActive { stroke: var(--orange); stroke-width: 4; }
+    .ink-app .dirEdge.isRemoved { stroke: #d4d4cf; stroke-width: 1.5; stroke-dasharray: 4 5; opacity: 0.52; }
+    .ink-app .dirEdge.isGhost { stroke: #cfcfca; stroke-width: 1.5; stroke-dasharray: 5 5; opacity: 0.65; }
+    .ink-app .dirNodeGroup { cursor: pointer; }
+    .ink-app .dirNodeGroup:hover .dirNodeCircle { stroke-width: 4.6; }
+    .ink-app .sccHull { fill-opacity: 0.12; stroke-width: 2; stroke-dasharray: 6 5; }
+    .ink-app .condBox { fill: var(--page); stroke: var(--ink); stroke-width: 2.4; }
+    .ink-app .condBox.isHot { stroke: var(--copper); fill: rgba(217, 119, 87, 0.16); stroke-width: 3.3; }
+
+    /* 紧致结构条（栈 / 队列 / 分划） */
+    .ink-app .miniStripRow {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .ink-app .miniStrip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 5px;
+      font-size: 12.6px;
+      color: var(--sub);
+      line-height: 1.35;
+    }
+    .ink-app .miniStrip > span.msLbl { font-weight: 600; color: var(--ink); margin-right: 2px; }
+    .ink-app .miniChip {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border: 1.5px solid var(--ink);
+      border-radius: 3px;
+      font-family: Consolas, Arial, sans-serif;
+      font-size: 12px;
+      color: var(--ink);
+      background: var(--page);
+    }
+    .ink-app .miniChip.isFocus {
+      border-color: var(--orange);
+      background: rgba(217, 119, 87, 0.2);
+      color: var(--copper);
+      font-weight: 700;
+    }
+
+    /* 问题预览卡片（屏 1） */
+    .ink-app .qList { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+    .ink-app .qBtn {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      padding: 7px 10px;
+      border: 1.6px solid var(--line);
+      border-left: 3.5px solid var(--line);
+      border-radius: 3px;
+      background: var(--page);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.45;
+      transition: border-color 0.14s, background 0.14s;
+    }
+    .ink-app .qBtn:hover { border-color: var(--ink); }
+    .ink-app .qBtn[aria-pressed="true"] {
+      border-color: var(--orange);
+      border-left-color: var(--copper);
+      background: rgba(217, 119, 87, 0.09);
+      font-weight: 600;
+    }
+    .ink-app .qBtn .qNum { color: var(--copper); font-weight: 700; flex-shrink: 0; }
+
+    /* 伪代码极简条 */
+    .ink-app .algoTrace.isLean {
+      margin-top: 2px;
+      padding: 4px 0 2px 9px;
+      font-size: 12.2px;
+      line-height: 1.46;
+    }
+
+    /* 沙盒 */
+    .ink-app .sbTop {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px 16px;
+      padding: 4px 0 10px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 10px;
+    }
+    .ink-app .sbTools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px 10px;
+      margin: 8px 0;
+      font-size: 14px;
+    }
+    .ink-app .sbTools select,
+    .ink-app .sbTools input[type="text"],
+    .ink-app .sbTools input[type="number"] {
+      appearance: auto;
+      font: inherit;
+      font-size: 14px;
+      color: var(--ink);
+      background: var(--page);
+      border: 1.6px solid var(--ink);
+      border-radius: 3px;
+      padding: 2px 6px;
+    }
+    .ink-app .sbMsg {
+      color: var(--sub);
+      font-size: 14px;
+      min-height: 1.4em;
+      margin: 4px 0 8px;
+    }
+    .ink-app .sbMsg.err { color: var(--copper); font-weight: 600; }
+
+    .ink-app .taskEditGrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 6px 12px;
+      margin: 8px 0 10px;
+      font-size: 13.5px;
+    }
+    .ink-app .taskEditItem {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 6px;
+      border-bottom: 1px solid var(--line);
+    }
+    .ink-app .taskEditItem.isCritRow { border-bottom: 2px solid var(--copper); }
+    .ink-app .taskEditItem input[type="text"] {
+      width: 4.3em;
+      text-align: right;
+      border: 0;
+      border-bottom: 1.8px solid var(--ink);
+      border-radius: 0;
+      padding: 1px 3px;
+      font-family: Consolas, Arial, sans-serif;
+      font-size: 14px;
+    }
+    .ink-app .edgeChipList {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px 7px;
+      margin: 8px 0;
+    }
+    .ink-app .edgeChip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border: 1.4px solid var(--line);
+      border-radius: 3px;
+      font-size: 12.8px;
+      font-family: Consolas, Arial, sans-serif;
+      color: var(--ink);
+    }
+    .ink-app .edgeChip button {
+      color: var(--copper);
+      font-weight: 700;
+      padding: 0 2px;
+      font-size: 14px;
+      line-height: 1.1;
+    }
+    .ink-app .compactTableWrap {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 6px;
+    }
+    .ink-app .compactTable {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+    .ink-app .compactTable th,
+    .ink-app .compactTable td {
+      padding: 4px 6px;
+      border-bottom: 1px solid var(--line);
+      text-align: center;
+      white-space: nowrap;
+    }
+    .ink-app .compactTable th {
+      color: var(--sub);
+      border-bottom: 2px solid var(--ink);
+      font-weight: 600;
+    }
+    .ink-app .compactTable tr.isCrit td {
+      background: rgba(217, 119, 87, 0.1);
+      color: var(--copper);
+      font-weight: 600;
+    }
+    .ink-app .mobScrollHint {
+      display: none;
+      font-size: 12px;
+      color: var(--sub);
+      text-align: right;
+      margin-top: 2px;
+    }
+    .ink-app .legendRow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      align-items: center;
+      font-size: 12.2px;
+      color: var(--sub);
+      margin-top: 3px;
+    }
+    .ink-app .legendRow i {
+      display: inline-block;
+      width: 14px;
+      height: 3px;
+      vertical-align: middle;
+      margin-right: 4px;
+    }
+    .ink-app .legendRow i.dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink);
+    }
+
+    @media (max-width: 740px) {
+      .ink-app .leanStage,
+      .ink-app .dualCanvas {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .ink-app .leanViz svg.storyMainSvg { max-height: none; }
+      .ink-app .mobScrollHint { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <div id="ch12" class="ink-app" lang="zh-CN">
+    <div class="frame">
+      <!-- ==================== 引导推演（14 屏精讲） ==================== -->
+      <section id="storySection">
+        <div id="storyMount"></div>
+
+        <div class="leanFoot">
+          <div class="eyebrow" id="storyEyebrow"></div>
+          <div class="actions">
+            <button class="back" id="btnPrev" hidden>← 上一屏</button>
+            <button class="next" id="btnNext">
+              <span id="btnNextLabel">下一屏</span>
+              <svg viewBox="0 0 36 18" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path d="M2 10Q16 9 33 9M25 2L34 9L25 16"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 自由沙盒（三模式 + 5 项严格图论审计） ==================== -->
+      <section id="sandboxSection" hidden>
+        <div class="sbTop">
+          <div class="leanCtrl" style="width:auto;" id="sbModeTabs" role="tablist" aria-label="第 12 讲沙盒模式">
+            <button class="pillBtn" role="tab" data-sb="topo" aria-pressed="true">① 拓扑排序实验室</button>
+            <button class="pillBtn" role="tab" data-sb="crit" aria-pressed="false">② 关键路径实验室</button>
+            <button class="pillBtn isOrange" role="tab" data-sb="scc" aria-pressed="false">③ SCC 双引擎实验室</button>
+          </div>
+          <div id="sbRightMeta" style="font-size:13.2px;color:var(--sub);"></div>
+        </div>
+
+        <div id="sbWorkspace"></div>
+
+        <div class="ledger" style="margin-top:14px;">
+          <details class="book" id="auditBook" open>
+            <summary>
+              <span class="auditDot"></span>
+              <span class="auditSummaryText">图论结构 5 项实时审计</span>
+              <svg class="more" viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 2L8 8L14 2"/></svg>
+            </summary>
+            <p class="costdetail" id="auditNote"></p>
+            <div class="auditList"></div>
+          </details>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../ink-kit/ink-components.js"></script>
+  <script src="../ink-kit/ink-ext.js"></script>
+  <script src="../ink-kit/site-shell.js"></script>
+  <script src="js/12-dfs-dag-scc.js"></script>
+</body>
+</html>
