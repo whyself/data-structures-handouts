@@ -3910,7 +3910,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: '渐进复杂性',
       file: 'chapters/01-asymptotic.html',
       desc: 'O / Ω / Θ / o / ω 渐进表示与包络判定、最大子序列和四阶演进、递推方程求解，以及递归树与 Master 定理三种情形。',
-      sources: '渐进复杂性初步（数据结构）.pptx (p1–p44)',
+      sources: '渐进表示 · 最大子序列和 · 递归树与 Master 定理',
       ext: false
     },
     {
@@ -3920,7 +3920,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: 'BST 与 AVL 树',
       file: 'chapters/02-bst-avl.html',
       desc: '普通 BST 基本操作与有序退化、AVL 平衡因子与 LL/RR/LR/RL 旋转、插入与删除高度传播、自顶向下无回溯旋转与高度界。',
-      sources: 'Chapter7-set-search-修正.ppt · AVL树的旋转.pptx · DS1/DS2/DS3',
+      sources: '普通 BST · AVL 四旋与删除 · 作业拓展',
       ext: false
     },
     {
@@ -3930,7 +3930,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: 'B 树',
       file: 'chapters/03-b-tree.html',
       desc: 'm 路搜索树与 m 阶 B 树定义及高度界、分裂回溯插入、借键与合并删除、4 路 B 树无回溯插删、隔 t 抽 1 批量构建与拉链法区间删除。',
-      sources: 'B树.ppt · 红黑树和B-树.pptx · 红黑树.pptx (p48–p58) · 调研作业',
+      sources: 'm 阶 B 树 · 4 路无回溯 · 批量构建与区间删拓展',
       ext: false
     },
     {
@@ -3940,7 +3940,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: '红黑树',
       file: 'chapters/04-red-black-tree.html',
       desc: '承接 4 阶 B 树用红黑边拆回二叉树、黑高性质与 2log(n+1) 高度界、Critical Cluster 插入与 5 种删除修复、自顶向下无回溯插删与区间迁移。',
-      sources: '红黑树.pptx (p1–p65) · 红黑树和B-树.pptx · RedBlackTree.md',
+      sources: '4 阶 B 树同构 · 插入删除修复 · 自顶向下无回溯',
       ext: false
     },
     {
@@ -3950,7 +3950,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: '伸展树',
       file: 'chapters/05-splay-tree.html',
       desc: '朴素单旋退化反例、Zig / Zig-Zig / Zig-Zag 旋转、无栈自顶向下拆分迭代、势能法 Φ = Σlog S(i) 摊销证明及其他操作伸展规则。',
-      sources: '伸展树.pptx (p1–p27) · DS6 作业',
+      sources: 'Zig / Zig-Zig / Zig-Zag · 势能摊销 · 作业拓展',
       ext: false
     },
     {
@@ -3960,7 +3960,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: '替罪羊树与 DSW',
       file: 'chapters/06-scapegoat-dsw.html',
       desc: '不靠局部旋转的 α-平衡、定位最深替罪羊子树重建、墓碑懒惰删除与全局重建、DSW 原地旋转将右单支树转为完全平衡 BST。',
-      sources: 'ScapegoatTree.pdf · DS4 作业',
+      sources: 'α-权重平衡 · 替罪羊子树重建 · DSW 原地平衡（作业拓展）',
       ext: true
     },
     {
@@ -3970,7 +3970,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: '经典与布谷鸟 Hash',
       file: 'chapters/07-hashing.html',
       desc: '拉链法期望分析、开放寻址聚簇与三态墓碑删除不变式、布谷鸟 Hash 最坏 O(1) 查找删除、踢出判环与布谷鸟图相变阈值 α < 0.5。',
-      sources: '7、Hashing.pptx (p1–p20) · Cuckoo.pdf · Hash 与布谷鸟作业',
+      sources: '拉链法与开放寻址 · 三态墓碑删除 · 布谷鸟 Hash 判环',
       ext: false
     },
     {
@@ -3980,7 +3980,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: '二叉堆与左式堆',
       file: 'chapters/08-binary-leftist-heap.html',
       desc: '先讲基础二叉堆（数组完全二叉树、上浮下滤、Floyd 建堆、合并 O(n) 瓶颈），再过渡到左式堆（NPL、最右路径界、递归/无栈迭代合并与单次递归转迭代）。',
-      sources: '左式堆.pptx (p1–p24)',
+      sources: '基础二叉堆与建堆 · 左式堆 NPL 与无栈迭代合并',
       ext: false
     },
     {
@@ -3990,7 +3990,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: '斐波那契堆',
       file: 'chapters/09-fibonacci-heap.html',
       desc: '直接衔接当前迭代中的斐波那契堆完整 19 屏推演、10 万步压缩实验、图解证明与双堆自由沙盒审计。',
-      sources: '斐波那契堆.pptx (p1–p30) · 大作业/设计/demo',
+      sources: '斐波那契堆 19 屏完整推演 · 万步实测与双堆沙盒',
       ext: false,
       isExternalDemo: true
     },
@@ -4001,7 +4001,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: '摊销分析',
       file: 'chapters/10-amortized-analysis.html',
       desc: '聚合/记账/势能三法统一框架、带缩容 Array Doubling 半满抖动与 1/4 缩容、MultiPop 栈、二进制计数器与全课程势能函数对照总表。',
-      sources: '7、Hashing.pptx (p19–p26) · DS5 作业 · 跨章势能汇总',
+      sources: '聚合 / 记账 / 势能三法 · 动态数组扩缩容 · 作业拓展',
       ext: false
     },
     {
@@ -4011,7 +4011,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: '图与图遍历',
       file: 'chapters/11-graph-traversal.html',
       desc: '邻接表与邻接矩阵、BFS 队列与 DFS 递归栈、三色状态与连通分量、发现/完成时间戳、四类边、活动区间括号定理与白路径定理。',
-      sources: '9、图遍历算法及其性质.pptx (p1–p39)',
+      sources: '邻接表与矩阵 · BFS / DFS 性质 · 括号与白路径定理',
       ext: false
     },
     {
@@ -4021,7 +4021,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: 'DAG 与 SCC',
       file: 'chapters/12-dfs-dag-scc.html',
       desc: '有向无环图与拓扑排序（DFS 逆序 & 入度队列）、任务调度关键路径（est / eft / critDep）、转置图、Kosaraju 两遍 DFS 与 Tarjan 算法。',
-      sources: '10、DFS的应用：DAG图和SCC.pptx (p1–p49)',
+      sources: 'DAG 拓扑排序 · 关键路径 · Kosaraju 与 Tarjan SCC',
       ext: false
     }
   ];
@@ -4347,7 +4347,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
         `</div>` +
         `<h2 class="cardTitle">${c.title}</h2>` +
         `<p class="cardDesc">${c.desc}</p>` +
-        `<div class="cardSources">来源：${c.sources}</div>` +
+        `<div class="cardSources">涵盖：${c.sources}</div>` +
         `</a>`
       ).join('');
     }
@@ -5141,7 +5141,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
         `<h2 class="storyTitle">不靠比大小，直接算地址：哈希表</h2>` +
         `<p class="promptText">平衡树查找再快也躲不开 O(log n) 次比较；若不要求有序、只查“在不在”，用 <b>h(k) = k mod 7</b> 一步直达槽位即可逼近 O(1)——代价是不同键可能撞进同一槽（<b>冲突</b>）。</p>` +
         microDotsHtml(st, 5) +
-        `<div class="leanCtrl"><button class="sketchBtn" id="s1StepBtn"></button></div>` +
+        `<div class="leanCtrl"><button type="button" class="back" id="s1Back">← 上一步</button><button class="sketchBtn" id="s1StepBtn"></button></div>` +
         `<div class="formulaReveal" id="s1Msg"></div>` +
         `<label class="leanSlider">生日悖论 n <input id="s1BpRange" type="range" min="1" max="15" step="1" value="${state.s1BpN}"><b id="s1BpNVal">${state.s1BpN}</b></label>` +
         `<div class="leanCtrl" style="gap:6px;">` +
@@ -5150,6 +5150,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
         `</div>` +
         `<div class="miniSlots" id="s1MiniSlots"></div>` +
         `</div></div>`;
+      $('#s1Back').onclick = () => { if (state.s1Step > 0) { state.s1Step--; renderS1Visual(); } };
       $('#s1StepBtn').onclick = () => { state.s1Step = (state.s1Step + 1) % 5; renderS1Visual(); };
       $('#s1BpRange').addEventListener('input', e => { state.s1BpN = Number(e.target.value); updateS1Birthday(); });
       mount.querySelectorAll('[data-bpm]').forEach(b => {
@@ -5211,6 +5212,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       }
 
       $('#s1Svg').innerHTML = svg;
+      $('#s1Back').disabled = (cur === 0);
       $('#s1StepBtn').textContent = cur < 4 ? `落入下一个键 (${seq[cur]})` : '重播演示';
       $('#s1Msg').className = 'formulaReveal' + (isConflict ? '' : cur === 0 ? ' isMuted' : ' isOk');
       $('#s1Msg').innerHTML = cur === 0
@@ -5426,6 +5428,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       `<div><h2 class="storyTitle">踩坑必考：删除为何必须留“墓碑（DELETED）”？</h2>` +
       `<p class="promptText">3 步对照实验：直接清空会截断后续冲突链，标 DELETED 既不误报又可复用。</p></div>` +
       `<div class="leanCtrl" style="width:auto;">${microDotsHtml(st, 3)}` +
+      `<button type="button" class="back" id="s4Back"${st === 0 ? ' disabled' : ''}>← 上一步</button>` +
       `<button class="sketchBtn" id="s4Next">${st === 0 ? '① 反例：删 18 置 EMPTY' : st === 1 ? '② 正解：改标 DELETED' : '重播实验'}</button>` +
       (st === 2 ? `<button class="pillBtn isOrange" id="s4Ins34" aria-pressed="${state.s4Reused34}">${state.s4Reused34 ? '恢复查看 Find(26)' : '试插 34 复用墓碑'}</button>` : '') +
       `</div></div>` +
@@ -5450,6 +5453,13 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       const cell = $(`#s4Slots .slotCell[data-slot="${brokenSlot}"]`);
       if (cell) cell.classList.add('isBroken');
     }
+    $('#s4Back').onclick = () => {
+      if (state.s4Step > 0) {
+        state.s4Step--;
+        state.s4Reused34 = false;
+        renderS4();
+      }
+    };
     $('#s4Next').onclick = () => {
       state.s4Step = (state.s4Step + 1) % 3;
       state.s4Reused34 = false;
@@ -5661,12 +5671,17 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       `<p class="promptText">固定 h₁(x)=x mod 6，h₂(x)=⌊x/6⌋ mod 6。逐步把 <b>20</b> 插进已占 4 槽的双表，看 3 次连续踢出。</p>` +
       microDotsHtml(st, 5) +
       `<div class="leanCtrl">` +
+      `<button type="button" class="back" id="s7Back"${st === 0 ? ' disabled' : ''}>← 上一步</button>` +
       `<button class="sketchBtn" id="s7StepBtn">${st < 4 ? ['① 20 踢出 8', '② 8 踢出 10', '③ 10 踢出 28', '④ 28 落空槽'][st] : '重播'}</button>` +
       `<button class="back" id="s7Auto">自动连播</button>` +
       `</div>` +
       `<div class="formulaReveal ${st === 4 ? 'isOk' : ''}">${f.txt}</div>` +
       `</div></div>`;
 
+    $('#s7Back').onclick = () => {
+      clearAllTimers();
+      if (state.s7Step > 0) { state.s7Step--; renderS7(); }
+    };
     $('#s7StepBtn').onclick = () => { state.s7Step = (state.s7Step + 1) % 5; renderS7(); };
     $('#s7Auto').onclick = () => {
       clearAllTimers();
@@ -6151,10 +6166,11 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
         `<h2 class="storyTitle">证明 ①：平均踢出步数为何仍是 O(1)？</h2>` +
         `<p class="promptText">每张表至多含全部 n 个键，故单步撞满的概率上界为 <b>p = n / mₜ = 2α</b>。只要 <b>α &lt; 0.5</b> 便有 <b>p &lt; 1</b>，长踢出链按等比急剧衰减。</p>` +
         `<div id="s13Dots">${microDotsHtml(state.s13Step, 3)}</div>` +
-        `<div class="leanCtrl"><button class="sketchBtn" id="s13Next"></button></div>` +
+        `<div class="leanCtrl"><button type="button" class="back" id="s13Back">← 上一步</button><button class="sketchBtn" id="s13Next"></button></div>` +
         `<label class="leanSlider">装载因子 α <input id="s13Range" type="range" min="15" max="48" step="1" value="${Math.round(state.s13Alpha * 100)}"><b id="s13Val">${state.s13Alpha.toFixed(2)}</b></label>` +
         `<div class="formulaReveal" id="s13Rev"></div>` +
         `</div></div>`;
+      $('#s13Back').onclick = () => { if (state.s13Step > 0) { state.s13Step--; drawS13(); } };
       $('#s13Next').onclick = () => { state.s13Step = (state.s13Step + 1) % 3; drawS13(); };
       $('#s13Range').addEventListener('input', e => { state.s13Alpha = Number(e.target.value) / 100; drawS13(); });
     }
@@ -6163,6 +6179,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       const a = state.s13Alpha, p = 2 * a, st = state.s13Step, exp = 1 / (1 - p);
       $('#s13Val').textContent = a.toFixed(2);
       $('#s13Dots').innerHTML = microDotsHtml(st, 3);
+      $('#s13Back').disabled = (st === 0);
       $('#s13Next').textContent = ['① 看长度 L 几何衰减', '② 等比求和封死常数', '重播'][st];
 
       const maxH = 165, baseY = 222;

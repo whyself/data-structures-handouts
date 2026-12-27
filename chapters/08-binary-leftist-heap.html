@@ -3848,7 +3848,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: '渐进复杂性',
       file: 'chapters/01-asymptotic.html',
       desc: 'O / Ω / Θ / o / ω 渐进表示与包络判定、最大子序列和四阶演进、递推方程求解，以及递归树与 Master 定理三种情形。',
-      sources: '渐进复杂性初步（数据结构）.pptx (p1–p44)',
+      sources: '渐进表示 · 最大子序列和 · 递归树与 Master 定理',
       ext: false
     },
     {
@@ -3858,7 +3858,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: 'BST 与 AVL 树',
       file: 'chapters/02-bst-avl.html',
       desc: '普通 BST 基本操作与有序退化、AVL 平衡因子与 LL/RR/LR/RL 旋转、插入与删除高度传播、自顶向下无回溯旋转与高度界。',
-      sources: 'Chapter7-set-search-修正.ppt · AVL树的旋转.pptx · DS1/DS2/DS3',
+      sources: '普通 BST · AVL 四旋与删除 · 作业拓展',
       ext: false
     },
     {
@@ -3868,7 +3868,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: 'B 树',
       file: 'chapters/03-b-tree.html',
       desc: 'm 路搜索树与 m 阶 B 树定义及高度界、分裂回溯插入、借键与合并删除、4 路 B 树无回溯插删、隔 t 抽 1 批量构建与拉链法区间删除。',
-      sources: 'B树.ppt · 红黑树和B-树.pptx · 红黑树.pptx (p48–p58) · 调研作业',
+      sources: 'm 阶 B 树 · 4 路无回溯 · 批量构建与区间删拓展',
       ext: false
     },
     {
@@ -3878,7 +3878,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: '红黑树',
       file: 'chapters/04-red-black-tree.html',
       desc: '承接 4 阶 B 树用红黑边拆回二叉树、黑高性质与 2log(n+1) 高度界、Critical Cluster 插入与 5 种删除修复、自顶向下无回溯插删与区间迁移。',
-      sources: '红黑树.pptx (p1–p65) · 红黑树和B-树.pptx · RedBlackTree.md',
+      sources: '4 阶 B 树同构 · 插入删除修复 · 自顶向下无回溯',
       ext: false
     },
     {
@@ -3888,7 +3888,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: '伸展树',
       file: 'chapters/05-splay-tree.html',
       desc: '朴素单旋退化反例、Zig / Zig-Zig / Zig-Zag 旋转、无栈自顶向下拆分迭代、势能法 Φ = Σlog S(i) 摊销证明及其他操作伸展规则。',
-      sources: '伸展树.pptx (p1–p27) · DS6 作业',
+      sources: 'Zig / Zig-Zig / Zig-Zag · 势能摊销 · 作业拓展',
       ext: false
     },
     {
@@ -3898,7 +3898,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: '替罪羊树与 DSW',
       file: 'chapters/06-scapegoat-dsw.html',
       desc: '不靠局部旋转的 α-平衡、定位最深替罪羊子树重建、墓碑懒惰删除与全局重建、DSW 原地旋转将右单支树转为完全平衡 BST。',
-      sources: 'ScapegoatTree.pdf · DS4 作业',
+      sources: 'α-权重平衡 · 替罪羊子树重建 · DSW 原地平衡（作业拓展）',
       ext: true
     },
     {
@@ -3908,7 +3908,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: '经典与布谷鸟 Hash',
       file: 'chapters/07-hashing.html',
       desc: '拉链法期望分析、开放寻址聚簇与三态墓碑删除不变式、布谷鸟 Hash 最坏 O(1) 查找删除、踢出判环与布谷鸟图相变阈值 α < 0.5。',
-      sources: '7、Hashing.pptx (p1–p20) · Cuckoo.pdf · Hash 与布谷鸟作业',
+      sources: '拉链法与开放寻址 · 三态墓碑删除 · 布谷鸟 Hash 判环',
       ext: false
     },
     {
@@ -3918,7 +3918,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: '二叉堆与左式堆',
       file: 'chapters/08-binary-leftist-heap.html',
       desc: '先讲基础二叉堆（数组完全二叉树、上浮下滤、Floyd 建堆、合并 O(n) 瓶颈），再过渡到左式堆（NPL、最右路径界、递归/无栈迭代合并与单次递归转迭代）。',
-      sources: '左式堆.pptx (p1–p24)',
+      sources: '基础二叉堆与建堆 · 左式堆 NPL 与无栈迭代合并',
       ext: false
     },
     {
@@ -3928,7 +3928,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: '斐波那契堆',
       file: 'chapters/09-fibonacci-heap.html',
       desc: '直接衔接当前迭代中的斐波那契堆完整 19 屏推演、10 万步压缩实验、图解证明与双堆自由沙盒审计。',
-      sources: '斐波那契堆.pptx (p1–p30) · 大作业/设计/demo',
+      sources: '斐波那契堆 19 屏完整推演 · 万步实测与双堆沙盒',
       ext: false,
       isExternalDemo: true
     },
@@ -3939,7 +3939,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: '摊销分析',
       file: 'chapters/10-amortized-analysis.html',
       desc: '聚合/记账/势能三法统一框架、带缩容 Array Doubling 半满抖动与 1/4 缩容、MultiPop 栈、二进制计数器与全课程势能函数对照总表。',
-      sources: '7、Hashing.pptx (p19–p26) · DS5 作业 · 跨章势能汇总',
+      sources: '聚合 / 记账 / 势能三法 · 动态数组扩缩容 · 作业拓展',
       ext: false
     },
     {
@@ -3949,7 +3949,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: '图与图遍历',
       file: 'chapters/11-graph-traversal.html',
       desc: '邻接表与邻接矩阵、BFS 队列与 DFS 递归栈、三色状态与连通分量、发现/完成时间戳、四类边、活动区间括号定理与白路径定理。',
-      sources: '9、图遍历算法及其性质.pptx (p1–p39)',
+      sources: '邻接表与矩阵 · BFS / DFS 性质 · 括号与白路径定理',
       ext: false
     },
     {
@@ -3959,7 +3959,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: 'DAG 与 SCC',
       file: 'chapters/12-dfs-dag-scc.html',
       desc: '有向无环图与拓扑排序（DFS 逆序 & 入度队列）、任务调度关键路径（est / eft / critDep）、转置图、Kosaraju 两遍 DFS 与 Tarjan 算法。',
-      sources: '10、DFS的应用：DAG图和SCC.pptx (p1–p49)',
+      sources: 'DAG 拓扑排序 · 关键路径 · Kosaraju 与 Tarjan SCC',
       ext: false
     }
   ];
@@ -4285,7 +4285,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
         `</div>` +
         `<h2 class="cardTitle">${c.title}</h2>` +
         `<p class="cardDesc">${c.desc}</p>` +
-        `<div class="cardSources">来源：${c.sources}</div>` +
+        `<div class="cardSources">涵盖：${c.sources}</div>` +
         `</a>`
       ).join('');
     }
@@ -4990,16 +4990,18 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
         `<h2 class="storyTitle">Insert：末尾落位 + 逐级上浮</h2>` +
         `<p class="promptText">把新元素 <b>2</b> 追加到数组末尾 <code>A[9]</code>，若比父结点小就交换，直到遇到更小的父或到达堆顶。</p>` +
         `<div id="s2Dots"></div>` +
-        `<div class="leanCtrl"><button class="sketchBtn" id="s2Go"></button></div>` +
+        `<div class="leanCtrl"><button type="button" class="back" id="s2Back">← 上一步</button><button class="sketchBtn" id="s2Go"></button></div>` +
         `<div class="formulaReveal" id="s2Rev"></div>` +
         `<div class="invStrip"><span>最坏上浮步数：<b>≤ ⌊log₂n⌋</b></span><span>时间复杂度：<b class="ok">O(log n)</b></span></div>` +
         `</div></div>`;
+      $('#s2Back').onclick = () => { if (state.s2Step > 0) { state.s2Step--; renderS2(); } };
       $('#s2Go').onclick = () => { state.s2Step = (state.s2Step + 1) % s2Trace.length; renderS2(); };
     }
     const c = $('#s2Svg')._btc || ($('#s2Svg')._btc = new BinaryTreeCanvas($('#s2Svg')));
     c.draw(fr.snap.toTreeRoot(true), { focusIds: fr.focusIds, activeEdgeToIds: fr.activeEdgeToIds });
     renderHeapArray($('#s2Arr'), fr.snap, { focusIdx: fr.focusIdx });
     $('#s2Dots').innerHTML = microDotsHtml(st, s2Trace.length);
+    $('#s2Back').disabled = (st === 0);
     $('#s2Go').textContent = st < s2Trace.length - 1 ? `下一步上浮 (${st + 1}/${s2Trace.length - 1})` : '重播上浮';
     $('#s2Rev').className = 'formulaReveal' + (st === s2Trace.length - 1 ? ' isOk' : '');
     $('#s2Rev').innerHTML = escapeHtml(fr.note);
@@ -5018,16 +5020,18 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
         `<h2 class="storyTitle">ExtractMin：末尾顶替 + 与较小孩子下滤</h2>` +
         `<p class="promptText">直接摘掉 <code>A[1]=3</code> 会留下空洞；把末尾 <b>A[8]=26</b> 挪到堆顶，再一路与<b>较小孩子</b>交换沉底！</p>` +
         `<div id="s3Dots"></div>` +
-        `<div class="leanCtrl"><button class="sketchBtn" id="s3Go"></button></div>` +
+        `<div class="leanCtrl"><button type="button" class="back" id="s3Back">← 上一步</button><button class="sketchBtn" id="s3Go"></button></div>` +
         `<div class="formulaReveal" id="s3Rev"></div>` +
         `<div class="invStrip"><span>为何选较小孩子？<b>交换后父必须 ≤ 两个孩子</b></span><span>复杂度：<b class="ok">O(log n)</b></span></div>` +
         `</div></div>`;
+      $('#s3Back').onclick = () => { if (state.s3Step > 0) { state.s3Step--; renderS3(); } };
       $('#s3Go').onclick = () => { state.s3Step = (state.s3Step + 1) % s3Trace.length; renderS3(); };
     }
     const c = $('#s3Svg')._btc || ($('#s3Svg')._btc = new BinaryTreeCanvas($('#s3Svg')));
     c.draw(fr.snap.toTreeRoot(true), { focusIds: fr.focusIds, activeEdgeToIds: fr.activeEdgeToIds });
     renderHeapArray($('#s3Arr'), fr.snap, { focusIdx: fr.focusIdx });
     $('#s3Dots').innerHTML = microDotsHtml(st, s3Trace.length);
+    $('#s3Back').disabled = (st === 0);
     $('#s3Go').textContent = st < s3Trace.length - 1 ? `下一步下滤 (${st + 1}/${s3Trace.length - 1})` : '重播下滤';
     $('#s3Rev').className = 'formulaReveal' + (st === s3Trace.length - 1 ? ' isOk' : '');
     $('#s3Rev').innerHTML = escapeHtml(fr.note);
@@ -5047,16 +5051,18 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
         `<h2 class="storyTitle">Floyd 建堆：从 A[⌊n/2⌋] 倒序下滤</h2>` +
         `<p class="promptText">不逐个插入，而是直接把乱序数组装进树中，从最后一个非叶 <code>A[5]</code> 倒序下滤到 <code>A[1]</code>。</p>` +
         `<div id="s4Dots"></div>` +
-        `<div class="leanCtrl"><button class="sketchBtn" id="s4Go"></button></div>` +
+        `<div class="leanCtrl"><button type="button" class="back" id="s4Back">← 上一步</button><button class="sketchBtn" id="s4Go"></button></div>` +
         `<div class="formulaReveal" id="s4Rev"></div>` +
         `<div class="invStrip" id="s4Inv"></div>` +
         `</div></div>`;
+      $('#s4Back').onclick = () => { if (state.s4Step > 0) { state.s4Step--; renderS4(); } };
       $('#s4Go').onclick = () => { state.s4Step = (state.s4Step + 1) % steps.length; renderS4(); };
     }
     const c = $('#s4Svg')._btc || ($('#s4Svg')._btc = new BinaryTreeCanvas($('#s4Svg')));
     c.draw(fr.snap.toTreeRoot(true), { focusIds: fr.focusIds });
     renderHeapArray($('#s4Arr'), fr.snap, { focusIdx: fr.cursorIdx, doneFrom: fr.cursorIdx ? fr.cursorIdx + 1 : 6 });
     $('#s4Dots').innerHTML = microDotsHtml(st, steps.length);
+    $('#s4Back').disabled = (st === 0);
     $('#s4Go').textContent = st < steps.length - 1 ? `处理下一个非叶 (${st + 1}/${steps.length - 1})` : '重播 Floyd 建堆';
     $('#s4Rev').className = 'formulaReveal' + (st === steps.length - 1 ? ' isOk' : '');
     $('#s4Rev').innerHTML = escapeHtml(fr.note);
@@ -5280,7 +5286,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
         `<div class="dualHead">` +
         `<div><h2 class="storyTitle">核心操作：左式堆递归 Merge（课件 p11 双堆）</h2>` +
         `<p class="promptText">两步循环：① 小根留顶、递归合并其右子与另一堆；② 回溯若 <code>NPL(L) &lt; NPL(R)</code> 就对换左右孩子。</p></div>` +
-        `<div class="leanCtrl" style="width:auto;"><div id="s9Dots"></div><button class="sketchBtn" id="s9Go"></button></div>` +
+        `<div class="leanCtrl" style="width:auto;"><div id="s9Dots"></div><button type="button" class="back" id="s9Back">← 上一步</button><button class="sketchBtn" id="s9Go"></button></div>` +
         `</div>` +
         `<div class="dualCanvas" id="s9Dual">` +
         `<div class="leanViz"><div class="paneCap" id="s9CapL"></div><svg id="s9LeftSvg" viewBox="0 0 460 245" role="img" aria-label="合并左视图"></svg></div>` +
@@ -5288,6 +5294,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
         `</div>` +
         `<div class="formulaReveal" id="s9Rev"></div>` +
         `</div>`;
+      $('#s9Back').onclick = () => { if (state.s9Step > 0) { state.s9Step--; renderS9(); } };
       $('#s9Go').onclick = () => { state.s9Step = (state.s9Step + 1) % total; renderS9(); };
     }
 
@@ -5320,6 +5327,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       $('#s9Rev').innerHTML = escapeHtml(ev.note);
     }
     $('#s9Dots').innerHTML = microDotsHtml(st, total);
+    $('#s9Back').disabled = (st === 0);
     $('#s9Go').textContent = st < total - 1 ? '下一步' : '重播合并';
   }
 
@@ -5382,7 +5390,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
         `<div class="dualHead">` +
         `<div><h2 class="storyTitle">无栈迭代 Merge：原地复用 right 指针建逆向栈</h2>` +
         `<p class="promptText">不用递归栈！阶段一借用 <code>right</code> 倒接为链表栈（左子树原地不动）；阶段二沿栈顶逆回 <code>ReverseAndSwap</code>。</p></div>` +
-        `<div class="leanCtrl" style="width:auto;"><div id="s11Dots"></div><button class="sketchBtn" id="s11Go"></button></div>` +
+        `<div class="leanCtrl" style="width:auto;"><div id="s11Dots"></div><button type="button" class="back" id="s11Back">← 上一步</button><button class="sketchBtn" id="s11Go"></button></div>` +
         `</div>` +
         `<div class="stackStrip" id="s11Stack"></div>` +
         `<div class="dualCanvas" id="s11DualBox">` +
@@ -5392,6 +5400,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
         `<div class="leanViz" id="s11RetBox" hidden><div class="paneCap" id="s11Cap"></div><svg id="s11Svg" viewBox="0 0 720 186" style="max-height:186px;" role="img" aria-label="无栈合并树视图"></svg></div>` +
         `<div class="formulaReveal" id="s11Rev"></div>` +
         `</div>`;
+      $('#s11Back').onclick = () => { if (state.s11Step > 0) { state.s11Step--; renderS11(); } };
       $('#s11Go').onclick = () => { state.s11Step = (state.s11Step + 1) % s11Trace.length; renderS11(); };
     }
     const stackEl = $('#s11Stack');
@@ -5424,6 +5433,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       c2.draw(d2.root, { focusIds: fr.focusIds, activeEdgeToIds: d2.rightEdgeIds, subs: d2.subs, emptyText: 'H₂ 已扫完' });
     }
     $('#s11Dots').innerHTML = microDotsHtml(st, s11Trace.length);
+    $('#s11Back').disabled = (st === 0);
     $('#s11Go').textContent = st < s11Trace.length - 1 ? '下一步' : '重播无栈 Merge';
     $('#s11Rev').className = 'formulaReveal' + (st === s11Trace.length - 1 ? ' isOk' : '');
     $('#s11Rev').innerHTML = escapeHtml(fr.note);

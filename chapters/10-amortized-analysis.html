@@ -3849,7 +3849,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: '渐进复杂性',
       file: 'chapters/01-asymptotic.html',
       desc: 'O / Ω / Θ / o / ω 渐进表示与包络判定、最大子序列和四阶演进、递推方程求解，以及递归树与 Master 定理三种情形。',
-      sources: '渐进复杂性初步（数据结构）.pptx (p1–p44)',
+      sources: '渐进表示 · 最大子序列和 · 递归树与 Master 定理',
       ext: false
     },
     {
@@ -3859,7 +3859,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: 'BST 与 AVL 树',
       file: 'chapters/02-bst-avl.html',
       desc: '普通 BST 基本操作与有序退化、AVL 平衡因子与 LL/RR/LR/RL 旋转、插入与删除高度传播、自顶向下无回溯旋转与高度界。',
-      sources: 'Chapter7-set-search-修正.ppt · AVL树的旋转.pptx · DS1/DS2/DS3',
+      sources: '普通 BST · AVL 四旋与删除 · 作业拓展',
       ext: false
     },
     {
@@ -3869,7 +3869,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: 'B 树',
       file: 'chapters/03-b-tree.html',
       desc: 'm 路搜索树与 m 阶 B 树定义及高度界、分裂回溯插入、借键与合并删除、4 路 B 树无回溯插删、隔 t 抽 1 批量构建与拉链法区间删除。',
-      sources: 'B树.ppt · 红黑树和B-树.pptx · 红黑树.pptx (p48–p58) · 调研作业',
+      sources: 'm 阶 B 树 · 4 路无回溯 · 批量构建与区间删拓展',
       ext: false
     },
     {
@@ -3879,7 +3879,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: '红黑树',
       file: 'chapters/04-red-black-tree.html',
       desc: '承接 4 阶 B 树用红黑边拆回二叉树、黑高性质与 2log(n+1) 高度界、Critical Cluster 插入与 5 种删除修复、自顶向下无回溯插删与区间迁移。',
-      sources: '红黑树.pptx (p1–p65) · 红黑树和B-树.pptx · RedBlackTree.md',
+      sources: '4 阶 B 树同构 · 插入删除修复 · 自顶向下无回溯',
       ext: false
     },
     {
@@ -3889,7 +3889,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: '伸展树',
       file: 'chapters/05-splay-tree.html',
       desc: '朴素单旋退化反例、Zig / Zig-Zig / Zig-Zag 旋转、无栈自顶向下拆分迭代、势能法 Φ = Σlog S(i) 摊销证明及其他操作伸展规则。',
-      sources: '伸展树.pptx (p1–p27) · DS6 作业',
+      sources: 'Zig / Zig-Zig / Zig-Zag · 势能摊销 · 作业拓展',
       ext: false
     },
     {
@@ -3899,7 +3899,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: '替罪羊树与 DSW',
       file: 'chapters/06-scapegoat-dsw.html',
       desc: '不靠局部旋转的 α-平衡、定位最深替罪羊子树重建、墓碑懒惰删除与全局重建、DSW 原地旋转将右单支树转为完全平衡 BST。',
-      sources: 'ScapegoatTree.pdf · DS4 作业',
+      sources: 'α-权重平衡 · 替罪羊子树重建 · DSW 原地平衡（作业拓展）',
       ext: true
     },
     {
@@ -3909,7 +3909,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: '经典与布谷鸟 Hash',
       file: 'chapters/07-hashing.html',
       desc: '拉链法期望分析、开放寻址聚簇与三态墓碑删除不变式、布谷鸟 Hash 最坏 O(1) 查找删除、踢出判环与布谷鸟图相变阈值 α < 0.5。',
-      sources: '7、Hashing.pptx (p1–p20) · Cuckoo.pdf · Hash 与布谷鸟作业',
+      sources: '拉链法与开放寻址 · 三态墓碑删除 · 布谷鸟 Hash 判环',
       ext: false
     },
     {
@@ -3919,7 +3919,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: '二叉堆与左式堆',
       file: 'chapters/08-binary-leftist-heap.html',
       desc: '先讲基础二叉堆（数组完全二叉树、上浮下滤、Floyd 建堆、合并 O(n) 瓶颈），再过渡到左式堆（NPL、最右路径界、递归/无栈迭代合并与单次递归转迭代）。',
-      sources: '左式堆.pptx (p1–p24)',
+      sources: '基础二叉堆与建堆 · 左式堆 NPL 与无栈迭代合并',
       ext: false
     },
     {
@@ -3929,7 +3929,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: '斐波那契堆',
       file: 'chapters/09-fibonacci-heap.html',
       desc: '直接衔接当前迭代中的斐波那契堆完整 19 屏推演、10 万步压缩实验、图解证明与双堆自由沙盒审计。',
-      sources: '斐波那契堆.pptx (p1–p30) · 大作业/设计/demo',
+      sources: '斐波那契堆 19 屏完整推演 · 万步实测与双堆沙盒',
       ext: false,
       isExternalDemo: true
     },
@@ -3940,7 +3940,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: '摊销分析',
       file: 'chapters/10-amortized-analysis.html',
       desc: '聚合/记账/势能三法统一框架、带缩容 Array Doubling 半满抖动与 1/4 缩容、MultiPop 栈、二进制计数器与全课程势能函数对照总表。',
-      sources: '7、Hashing.pptx (p19–p26) · DS5 作业 · 跨章势能汇总',
+      sources: '聚合 / 记账 / 势能三法 · 动态数组扩缩容 · 作业拓展',
       ext: false
     },
     {
@@ -3950,7 +3950,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: '图与图遍历',
       file: 'chapters/11-graph-traversal.html',
       desc: '邻接表与邻接矩阵、BFS 队列与 DFS 递归栈、三色状态与连通分量、发现/完成时间戳、四类边、活动区间括号定理与白路径定理。',
-      sources: '9、图遍历算法及其性质.pptx (p1–p39)',
+      sources: '邻接表与矩阵 · BFS / DFS 性质 · 括号与白路径定理',
       ext: false
     },
     {
@@ -3960,7 +3960,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       shortTitle: 'DAG 与 SCC',
       file: 'chapters/12-dfs-dag-scc.html',
       desc: '有向无环图与拓扑排序（DFS 逆序 & 入度队列）、任务调度关键路径（est / eft / critDep）、转置图、Kosaraju 两遍 DFS 与 Tarjan 算法。',
-      sources: '10、DFS的应用：DAG图和SCC.pptx (p1–p49)',
+      sources: 'DAG 拓扑排序 · 关键路径 · Kosaraju 与 Tarjan SCC',
       ext: false
     }
   ];
@@ -4286,7 +4286,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
         `</div>` +
         `<h2 class="cardTitle">${c.title}</h2>` +
         `<p class="cardDesc">${c.desc}</p>` +
-        `<div class="cardSources">来源：${c.sources}</div>` +
+        `<div class="cardSources">涵盖：${c.sources}</div>` +
         `</a>`
       ).join('');
     }
@@ -4826,7 +4826,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       spike: '表满扩容搬 C 项 O(n)；缩容搬 n′ 项 O(n)',
       phi: '2× 扩 + 1/4 缩：Φ = 2n − C (n ≥ C/2)，C/2 − n (n < C/2)',
       deduct: '扩容时 Φ 从 C 骤降至 2，ΔΦ = 2 − C 抵消 C 次搬移（ĉ = 3）；1/4 缩容时 Φ 从 C/4 归 0，精准抵消搬移（ĉ = 2）。',
-      bound: 'Insert / Delete 均摊 O(1)', source: 'Hashing.pptx p19–p25 · DS5',
+      bound: 'Insert / Delete 均摊 O(1)', source: '动态数组扩容缩容 · 作业拓展',
       gotoScreen: 3, link: null, linkText: '回看本讲屏 4 →'
     },
     {
@@ -4834,7 +4834,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       spike: 'MultiPop 连弹 s 项 O(n)；Increment 连翻 w 位 O(w)',
       phi: '栈：Φ = s（元素数）；计数器：Φ = b（比特 1 的个数）',
       deduct: 'MultiPop 弹 r 项时 ΔΦ = −r ⇒ ĉ = 0（Push 均摊 2）；计数器清零 t 个 1 并置位 1 个 0，实际 t+1、ΔΦ = 1−t ⇒ ĉ = 2。',
-      bound: '各操作均摊 O(1)', source: 'Hashing.pptx p24, p26',
+      bound: '各操作均摊 O(1)', source: '栈 MultiPop 与二进制计数器',
       gotoScreen: 7, link: null, linkText: '回看本讲屏 8 →'
     },
     {
@@ -4842,7 +4842,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       spike: '单次沿单链旋转至根可达 O(n) 步',
       phi: 'Φ(T) = ∑ r(v)，其中秩 r(v) = log₂ size(v)',
       deduct: '每步 Zig-Zig / Zig-Zag 满足 ĉ ≤ 3(r′(x) − r(x))，望远镜求和全过程总均摊 ≤ 3(r(root) − r(x)) + 1 = O(log n)。',
-      bound: 'Find / Insert / Delete 均摊 O(log n)', source: '伸展树.pptx p16–p24 · DS6',
+      bound: 'Find / Insert / Delete 均摊 O(log n)', source: '第 05 讲 · 伸展树（作业拓展）',
       link: '05-splay-tree.html', linkText: '前往 05 伸展树 →'
     },
     {
@@ -4850,7 +4850,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       spike: '失衡拍平重建整棵子树 O(|v|)',
       phi: 'Φ(T) = D（墓碑数）+ ∑ 偏斜量 φ′(v)',
       deduct: '结点 v 触发重建前必积累 Ω(|v|) 次插入，重建为完美平衡树后偏斜势能归零，恰好支付重建开销。',
-      bound: 'Insert / Delete 均摊 O(log n)', source: 'ScapegoatTree.pdf · DS4',
+      bound: 'Insert / Delete 均摊 O(log n)', source: '第 06 讲 · 替罪羊树（作业拓展）',
       link: '06-scapegoat-dsw.html', linkText: '前往 06 替罪羊树 →'
     },
     {
@@ -4858,7 +4858,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       spike: 'ExtractMin 合并 O(n) 棵树；DecreaseKey 级联剪切 c 次',
       phi: 'Φ(H) = t(H) + 2m(H)（根表树数 + 2×标黑结点数）',
       deduct: '每次树合并令 t 减 1 抵消合并费；每次级联剪切消 1 标记（−2）增 1 根（+1），ΔΦ = −1 抵消剪切费。',
-      bound: 'Insert/Merge/DecKey O(1)，ExtractMin O(log n)', source: '斐波那契堆.pptx p1–p30',
+      bound: 'Insert/Merge/DecKey O(1)，ExtractMin O(log n)', source: '第 09 讲 · 斐波那契堆',
       link: '09-fibonacci-heap.html', linkText: '前往 09 斐波那契堆 →'
     },
     {
@@ -4866,8 +4866,8 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
       spike: '单次路径压缩 cFind 沿长 k 路径改指针 O(log n)',
       phi: '按秩分组记账法：group(v) = log*(1 + rank(v))',
       deduct: 'cFind 对同组边每条记账 −2 抵消指针重写，跨组边至多 log*(n+1) 条；每次抵扣父秩必增，每结点抵扣上限可被 makeSet 预存覆盖。',
-      bound: 'n 次建集 + m 次操作共 O((n+m) log* n)', source: '8、并查集.pptx p26–p43',
-      link: null, linkText: '源自课件 8、并查集.pptx'
+      bound: 'n 次建集 + m 次操作共 O((n+m) log* n)', source: '并查集（路径压缩 + 按秩合并）',
+      link: null, linkText: '经典拓展：并查集'
     }
   ];
 
@@ -5250,7 +5250,7 @@ body .ink-app .pillBtn.isGreen[aria-pressed="true"]:hover:not(:disabled) {
 
   /* --- 屏 5：任意 N 倍扩容（1.5× / 2× / 3×）：时间与空间权衡 --- */
   function renderS5() {
-    $('#storyEyebrow').textContent = '对应 DS5 作业：只要扩容倍数 N > 1，均摊恒为常数 (2N−1)/(N−1)；N 越小越省内存、搬家越勤';
+    $('#storyEyebrow').textContent = '作业拓展：只要扩容倍数 N > 1，均摊恒为常数 (2N−1)/(N−1)；N 越小越省内存、搬家越勤';
     if (!$('#s5NRange')) {
       mount.innerHTML =
         `<div class="leanStage">` +
