@@ -1242,6 +1242,7 @@
       `<h2 class="storyTitle">递归数不出循环层数？把它展开成树！</h2>` +
       `<p class="promptText">以归并排序 <code>T(n)=2T(n/2)+n</code> 为例：每次分 2 份、规模折半。逐层展开，看看每层合起来花多少。</p>` +
       `<div class="leanCtrl">` +
+      `<button type="button" class="back" id="s3Back">← 上一步</button>` +
       `<button class="sketchBtn" id="s3Exp"></button>` +
       `<button class="pillBtn" id="s3Auto">▶ 逐层动画</button>` +
       `<button class="pillBtn" id="s3Mode"></button>` +
@@ -1257,6 +1258,7 @@
       const expBtn = $('#s3Exp');
       expBtn.disabled = done;
       expBtn.textContent = done ? '已展开到底' : `展开下一层 (${d}/3)`;
+      $('#s3Back').disabled = (d === 0);
       $('#s3Rst').hidden = d === 0;
       $('#s3Mode').textContent = state.s3ShowNum ? '切回符号 n' : '代入 n=64 看实数';
       const rev = $('#s3Rev');
@@ -1270,6 +1272,10 @@
     }
 
     updateS3();
+    $('#s3Back').onclick = () => {
+      stopStoryTimers();
+      if (state.s3Depth > 0) { state.s3Depth--; updateS3(); }
+    };
     $('#s3Exp').onclick = () => {
       stopStoryTimers();
       if (state.s3Depth < 3) { state.s3Depth++; updateS3(); }
@@ -1485,12 +1491,14 @@
       `<h2 class="storyTitle">证明 ①：叶子数为什么是 n<sup>log<sub>b</sub>a</sup>？</h2>` +
       `<p class="promptText">Master 定理总拿 f(n) 和 <b>n<sup>log<sub>b</sub>a</sup></b> 比，其实就是拿顶层和最底层所有叶子的总数比。</p>` +
       `<div class="leanCtrl">` +
+      `<button type="button" class="back" id="s5Back"${st === 0 ? ' disabled' : ''}>← 上一步</button>` +
       `<button class="sketchBtn" id="s5Next">${st < 3 ? `下一步推导 (${st + 1}/4)` : '重新推导'}</button>` +
       `</div>` +
       `<div class="formulaReveal">${msgs[st]}</div>` +
       `</div></div>`;
 
     $('#s5Svg').innerHTML = drawLeafProofSvg(st);
+    $('#s5Back').onclick = () => { if (state.s5Step > 0) { state.s5Step--; renderS5(); } };
     $('#s5Next').onclick = () => { state.s5Step = (state.s5Step + 1) % 4; renderS5(); };
   }
 
@@ -1745,12 +1753,14 @@
       `<h2 class="storyTitle">证明 ③：为什么必须差出多项式 n<sup>ε</sup>？</h2>` +
       `<p class="promptText">看经典陷阱 <b>2T(n/2) + n log n</b>：它比叶子 n 大，却不能套 Case 3。</p>` +
       `<div class="leanCtrl">` +
+      `<button type="button" class="back" id="s7Back"${st === 0 ? ' disabled' : ''}>← 上一步</button>` +
       `<button class="sketchBtn" id="s7Btn">${st === 0 ? '① 看层间变化' : st === 1 ? '② 补成矩形算面积' : '重置'}</button>` +
       `</div>` +
       `<div class="formulaReveal">${msgs[st]}</div>` +
       `</div></div>`;
 
     $('#s7Svg').innerHTML = drawGapTrapezoidSvg(st);
+    $('#s7Back').onclick = () => { if (state.s7Step > 0) { state.s7Step--; renderS7(); } };
     $('#s7Btn').onclick = () => { state.s7Step = (state.s7Step + 1) % 3; renderS7(); };
   }
 

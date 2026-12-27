@@ -1241,14 +1241,16 @@
         `<h2 class="storyTitle">原语 ①：Zig 单旋（父结点即树根）</h2>` +
         `<p class="promptText">当 X 离树根只差最后一步时，对根 P 做一次单旋，同时交接中间子树 T₂。</p>` +
         `<div id="s4Dots"></div>` +
-        `<div class="leanCtrl"><button class="sketchBtn" id="s4Go"></button></div>` +
+        `<div class="leanCtrl"><button type="button" class="back" id="s4Back">← 上一步</button><button class="sketchBtn" id="s4Go"></button></div>` +
         `<div class="formulaReveal" id="s4Txt"></div>` +
         `<div class="invStrip" id="s4Inv"></div>` +
         `</div></div>`;
+      $('#s4Back').onclick = () => { state.s4Step = Math.max(0, state.s4Step - 1); renderS4(); };
       $('#s4Go').onclick = () => { state.s4Step = (state.s4Step + 1) % 2; renderS4(); };
     }
     renderDiagramSvg($('#s4Svg'), f);
     $('#s4Dots').innerHTML = microDotsHtml(st, 2);
+    $('#s4Back').disabled = st === 0;
     $('#s4Go').textContent = st === 0 ? '执行右旋 P（交接 T₂）' : '重播';
     $('#s4Txt').className = 'formulaReveal' + (st === 1 ? ' isOk' : '');
     $('#s4Txt').innerHTML = f.txt;
@@ -1362,18 +1364,20 @@
         `<button class="pillBtn isOrange" data-m5="wrong" aria-pressed="false">反例：先转 P 会怎样？</button>` +
         `</div>` +
         `<div id="s5Dots"></div>` +
-        `<div class="leanCtrl"><button class="sketchBtn" id="s5Go"></button></div>` +
+        `<div class="leanCtrl"><button type="button" class="back" id="s5Back">← 上一步</button><button class="sketchBtn" id="s5Go"></button></div>` +
         `<div class="formulaReveal" id="s5Txt"></div>` +
         `<div class="invStrip" id="s5Inv"></div>` +
         `</div></div>`;
       mount.querySelectorAll('[data-m5]').forEach(b => {
         b.onclick = () => { state.s5Mode = b.dataset.m5; state.s5Step = 0; renderS5(); };
       });
+      $('#s5Back').onclick = () => { state.s5Step = Math.max(0, state.s5Step - 1); renderS5(); };
       $('#s5Go').onclick = () => { state.s5Step = (state.s5Step + 1) % 3; renderS5(); };
     }
     mount.querySelectorAll('[data-m5]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m5 === state.s5Mode)));
     renderDiagramSvg($('#s5Svg'), f);
     $('#s5Dots').innerHTML = microDotsHtml(st, 3);
+    $('#s5Back').disabled = st === 0;
     $('#s5Go').textContent = isOk
       ? ['① 先右旋祖父 G（交接 T₃）', '② 再右旋父 P（交接 T₂）', '重播'][st]
       : ['① 试着先右旋父 P', '② 再右旋祖父 G（看结果）', '重播'][st];
@@ -1438,14 +1442,16 @@
         `<h2 class="storyTitle">原语 ③：Zig-Zag 之字异向（先拉直再登顶）</h2>` +
         `<p class="promptText">G–P–X 呈左右折线时，先转父 P 拉直（交接 T₂），再转祖父 G 登顶（交接 T₃）。</p>` +
         `<div id="s6Dots"></div>` +
-        `<div class="leanCtrl"><button class="sketchBtn" id="s6Go"></button></div>` +
+        `<div class="leanCtrl"><button type="button" class="back" id="s6Back">← 上一步</button><button class="sketchBtn" id="s6Go"></button></div>` +
         `<div class="formulaReveal" id="s6Txt"></div>` +
         `<div class="invStrip" id="s6Inv"></div>` +
         `</div></div>`;
+      $('#s6Back').onclick = () => { state.s6Step = Math.max(0, state.s6Step - 1); renderS6(); };
       $('#s6Go').onclick = () => { state.s6Step = (state.s6Step + 1) % 3; renderS6(); };
     }
     renderDiagramSvg($('#s6Svg'), f);
     $('#s6Dots').innerHTML = microDotsHtml(st, 3);
+    $('#s6Back').disabled = st === 0;
     $('#s6Go').textContent = ['① 对 P 左旋拉直（交接 T₂）', '② 对 G 右旋登顶（交接 T₃）', '重播'][st];
     $('#s6Txt').className = 'formulaReveal' + (st === 2 ? ' isOk' : '');
     $('#s6Txt').innerHTML = f.txt;
@@ -1527,14 +1533,16 @@
         `<h2 class="storyTitle">实战：深度 5 的结点连续 Splay 登顶</h2>` +
         `<p class="promptText">对深度 5 的结点 25 连续执行 <b>Zig-Zag → Zig-Zig → Zig</b>，亲眼看树高从 6 压到 4。</p>` +
         `<div id="s7Dots"></div>` +
-        `<div class="leanCtrl"><button class="sketchBtn" id="s7Go"></button></div>` +
+        `<div class="leanCtrl"><button type="button" class="back" id="s7Back">← 上一步</button><button class="sketchBtn" id="s7Go"></button></div>` +
         `<div class="formulaReveal" id="s7Txt"></div>` +
         `<div class="invStrip" id="s7Inv"></div>` +
         `</div></div>`;
+      $('#s7Back').onclick = () => { state.s7Step = Math.max(0, state.s7Step - 1); renderS7(); };
       $('#s7Go').onclick = () => { state.s7Step = (state.s7Step + 1) % 4; renderS7(); };
     }
     renderDiagramSvg($('#s7Svg'), f);
     $('#s7Dots').innerHTML = microDotsHtml(st, 4);
+    $('#s7Back').disabled = st === 0;
     $('#s7Go').textContent = ['① 执行 Zig-Zag (30-20-25)', '② 执行 Zig-Zig (50-40-25)', '③ 执行 Zig (60-25)', '重播'][st];
     $('#s7Txt').className = 'formulaReveal' + (st === 3 ? ' isOk' : '');
     $('#s7Txt').innerHTML = f.txt;
@@ -1575,11 +1583,12 @@
         `<h2 class="storyTitle">查找失败怎么办？把最后访问点旋到根</h2>` +
         `<p class="promptText">查找不存在的键 <b>35</b> 走到空指针前停在 <b>30</b>。若不把 30 旋到根，反复查 35 每次都是 Θ(n)！</p>` +
         `<div id="s8Dots"></div>` +
-        `<div class="leanCtrl"><button class="sketchBtn" id="s8Go"></button></div>` +
+        `<div class="leanCtrl"><button type="button" class="back" id="s8Back">← 上一步</button><button class="sketchBtn" id="s8Go"></button></div>` +
         `<div class="formulaReveal" id="s8Txt"></div>` +
         `<div class="invStrip" id="s8Inv"></div>` +
         `</div></div>`;
       s8Canvas = new BinaryTreeCanvas($('#s8Svg'));
+      $('#s8Back').onclick = () => { state.s8Step = Math.max(0, state.s8Step - 1); renderS8(); };
       $('#s8Go').onclick = () => { state.s8Step = (state.s8Step + 1) % 3; renderS8(); };
     }
 
@@ -1616,6 +1625,7 @@
       $('#s8Inv').innerHTML = `<span>再次查找比较：<b class="ok">3 次</b>（原 5 次）</span><span>失败查找摊销：<b class="ok">≤ 3log₂n + 1</b></span>`;
     }
     $('#s8Dots').innerHTML = microDotsHtml(st, 3);
+    $('#s8Back').disabled = st === 0;
     $('#s8Go').textContent = ['① 把最后访问点 30 Splay 到根', '② 再查一次 35 看效果', '重播'][st];
   }
 
@@ -1724,7 +1734,7 @@
           { id: 60, label: '60', col: 'H', x: 382, y: 276, r: 18 }
         ],
         edges: [[20, 70], [70, 80], [70, 50, 'hot'], [50, 30], [50, 60]],
-        txt: '<strong>DS6 扩展：区间 [30, 60] 一键切出</strong>：把前驱 <strong>20</strong> Splay 到根，再把后继 <strong>70</strong> Splay 到 20 右子——<strong>70.left</strong> 恰好就是全部 <code>[30, 60]</code>！（实作常预插 ±∞ 哨兵保证前驱/后继必存在。）'
+        txt: '<strong>作业拓展：区间 [30, 60] 一键切出</strong>：把前驱 <strong>20</strong> Splay 到根，再把后继 <strong>70</strong> Splay 到 20 右子——<strong>70.left</strong> 恰好就是全部 <code>[30, 60]</code>！（实作常预插 ±∞ 哨兵保证前驱/后继必存在。）'
       }
     ];
 
@@ -1741,15 +1751,16 @@
         `<p class="promptText">删根只需把 L 最大键旋到根（右子必空）再挂 R；插入与区间拆分同样靠 Splay 精准切边！</p>` +
         `<div class="leanCtrl">` +
         `<button class="pillBtn" data-t9="delete" aria-pressed="true">Delete = Split + Join</button>` +
-        `<button class="pillBtn isOrange" data-t9="insert" aria-pressed="false">Insert 与 DS6 区间拆分</button>` +
+        `<button class="pillBtn isOrange" data-t9="insert" aria-pressed="false">Insert 与区间拆分拓展</button>` +
         `</div>` +
         `<div id="s9Dots"></div>` +
-        `<div class="leanCtrl"><button class="sketchBtn" id="s9Go"></button></div>` +
+        `<div class="leanCtrl"><button type="button" class="back" id="s9Back">← 上一步</button><button class="sketchBtn" id="s9Go"></button></div>` +
         `<div class="formulaReveal" id="s9Txt"></div>` +
         `</div></div>`;
       mount.querySelectorAll('[data-t9]').forEach(b => {
         b.onclick = () => { state.s9Tab = b.dataset.t9; state.s9Step = 0; renderS9(); };
       });
+      $('#s9Back').onclick = () => { state.s9Step = Math.max(0, state.s9Step - 1); renderS9(); };
       $('#s9Go').onclick = () => {
         const len = state.s9Tab === 'delete' ? 4 : 3;
         state.s9Step = (state.s9Step + 1) % len;
@@ -1759,9 +1770,10 @@
     mount.querySelectorAll('[data-t9]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t9 === state.s9Tab)));
     renderDiagramSvg($('#s9Svg'), f);
     $('#s9Dots').innerHTML = microDotsHtml(st, fs.length);
+    $('#s9Back').disabled = st === 0;
     $('#s9Go').textContent = isDel
       ? ['① 摘根 50 拆成 L 与 R', '② 对 L 把最大键 48 旋到根', '③ 直接令 48.right = R', '重播'][st]
-      : ['① 切开并挂上新根 55', '② 看 DS6 区间 [30,60] 拆分', '重播'][st];
+      : ['① 切开并挂上新根 55', '② 看区间 [30,60] 拆分拓展', '重播'][st];
     $('#s9Txt').className = 'formulaReveal' + (st === fs.length - 1 ? ' isOk' : '');
     $('#s9Txt').innerHTML = f.txt;
   }
@@ -2145,12 +2157,14 @@
       `<p class="promptText">把路径上每步上界 <code>3(rᵢ − rᵢ₋₁)</code> 相加，亲手划掉全部中间项，只剩首尾两项！</p></div>` +
       `<div class="leanCtrl" style="width:auto;">` +
       microDotsHtml(st, 3) +
+      `<button type="button" class="back" id="s13Back"${st === 0 ? ' disabled' : ''}>← 上一步</button>` +
       `<button class="sketchBtn" id="s13Go">${st === 0 ? '① 划消全部中间项' : st === 1 ? '② 收拢推出总界' : '重播'}</button>` +
       `</div></div>` +
       `<div class="leanViz"><svg id="s13Svg" viewBox="0 0 620 256" role="img" aria-label="望远镜划消证明"></svg></div>` +
       `<div class="formulaReveal ${st === 2 ? 'isOk' : ''}">${msgs[st]}</div>` +
       `</div>`;
     $('#s13Svg').innerHTML = drawTelescopeSvg(st);
+    $('#s13Back').onclick = () => { state.s13Step = Math.max(0, state.s13Step - 1); renderS13(); };
     $('#s13Go').onclick = () => { state.s13Step = (state.s13Step + 1) % 3; renderS13(); };
   }
 

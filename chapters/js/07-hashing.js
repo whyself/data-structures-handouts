@@ -766,7 +766,7 @@
         `<h2 class="storyTitle">不靠比大小，直接算地址：哈希表</h2>` +
         `<p class="promptText">平衡树查找再快也躲不开 O(log n) 次比较；若不要求有序、只查“在不在”，用 <b>h(k) = k mod 7</b> 一步直达槽位即可逼近 O(1)——代价是不同键可能撞进同一槽（<b>冲突</b>）。</p>` +
         microDotsHtml(st, 5) +
-        `<div class="leanCtrl"><button class="sketchBtn" id="s1StepBtn"></button></div>` +
+        `<div class="leanCtrl"><button type="button" class="back" id="s1Back">← 上一步</button><button class="sketchBtn" id="s1StepBtn"></button></div>` +
         `<div class="formulaReveal" id="s1Msg"></div>` +
         `<label class="leanSlider">生日悖论 n <input id="s1BpRange" type="range" min="1" max="15" step="1" value="${state.s1BpN}"><b id="s1BpNVal">${state.s1BpN}</b></label>` +
         `<div class="leanCtrl" style="gap:6px;">` +
@@ -775,6 +775,7 @@
         `</div>` +
         `<div class="miniSlots" id="s1MiniSlots"></div>` +
         `</div></div>`;
+      $('#s1Back').onclick = () => { if (state.s1Step > 0) { state.s1Step--; renderS1Visual(); } };
       $('#s1StepBtn').onclick = () => { state.s1Step = (state.s1Step + 1) % 5; renderS1Visual(); };
       $('#s1BpRange').addEventListener('input', e => { state.s1BpN = Number(e.target.value); updateS1Birthday(); });
       mount.querySelectorAll('[data-bpm]').forEach(b => {
@@ -836,6 +837,7 @@
       }
 
       $('#s1Svg').innerHTML = svg;
+      $('#s1Back').disabled = (cur === 0);
       $('#s1StepBtn').textContent = cur < 4 ? `落入下一个键 (${seq[cur]})` : '重播演示';
       $('#s1Msg').className = 'formulaReveal' + (isConflict ? '' : cur === 0 ? ' isMuted' : ' isOk');
       $('#s1Msg').innerHTML = cur === 0
@@ -1051,6 +1053,7 @@
       `<div><h2 class="storyTitle">踩坑必考：删除为何必须留“墓碑（DELETED）”？</h2>` +
       `<p class="promptText">3 步对照实验：直接清空会截断后续冲突链，标 DELETED 既不误报又可复用。</p></div>` +
       `<div class="leanCtrl" style="width:auto;">${microDotsHtml(st, 3)}` +
+      `<button type="button" class="back" id="s4Back"${st === 0 ? ' disabled' : ''}>← 上一步</button>` +
       `<button class="sketchBtn" id="s4Next">${st === 0 ? '① 反例：删 18 置 EMPTY' : st === 1 ? '② 正解：改标 DELETED' : '重播实验'}</button>` +
       (st === 2 ? `<button class="pillBtn isOrange" id="s4Ins34" aria-pressed="${state.s4Reused34}">${state.s4Reused34 ? '恢复查看 Find(26)' : '试插 34 复用墓碑'}</button>` : '') +
       `</div></div>` +
@@ -1075,6 +1078,13 @@
       const cell = $(`#s4Slots .slotCell[data-slot="${brokenSlot}"]`);
       if (cell) cell.classList.add('isBroken');
     }
+    $('#s4Back').onclick = () => {
+      if (state.s4Step > 0) {
+        state.s4Step--;
+        state.s4Reused34 = false;
+        renderS4();
+      }
+    };
     $('#s4Next').onclick = () => {
       state.s4Step = (state.s4Step + 1) % 3;
       state.s4Reused34 = false;
@@ -1286,12 +1296,17 @@
       `<p class="promptText">固定 h₁(x)=x mod 6，h₂(x)=⌊x/6⌋ mod 6。逐步把 <b>20</b> 插进已占 4 槽的双表，看 3 次连续踢出。</p>` +
       microDotsHtml(st, 5) +
       `<div class="leanCtrl">` +
+      `<button type="button" class="back" id="s7Back"${st === 0 ? ' disabled' : ''}>← 上一步</button>` +
       `<button class="sketchBtn" id="s7StepBtn">${st < 4 ? ['① 20 踢出 8', '② 8 踢出 10', '③ 10 踢出 28', '④ 28 落空槽'][st] : '重播'}</button>` +
       `<button class="back" id="s7Auto">自动连播</button>` +
       `</div>` +
       `<div class="formulaReveal ${st === 4 ? 'isOk' : ''}">${f.txt}</div>` +
       `</div></div>`;
 
+    $('#s7Back').onclick = () => {
+      clearAllTimers();
+      if (state.s7Step > 0) { state.s7Step--; renderS7(); }
+    };
     $('#s7StepBtn').onclick = () => { state.s7Step = (state.s7Step + 1) % 5; renderS7(); };
     $('#s7Auto').onclick = () => {
       clearAllTimers();
@@ -1776,10 +1791,11 @@
         `<h2 class="storyTitle">证明 ①：平均踢出步数为何仍是 O(1)？</h2>` +
         `<p class="promptText">每张表至多含全部 n 个键，故单步撞满的概率上界为 <b>p = n / mₜ = 2α</b>。只要 <b>α &lt; 0.5</b> 便有 <b>p &lt; 1</b>，长踢出链按等比急剧衰减。</p>` +
         `<div id="s13Dots">${microDotsHtml(state.s13Step, 3)}</div>` +
-        `<div class="leanCtrl"><button class="sketchBtn" id="s13Next"></button></div>` +
+        `<div class="leanCtrl"><button type="button" class="back" id="s13Back">← 上一步</button><button class="sketchBtn" id="s13Next"></button></div>` +
         `<label class="leanSlider">装载因子 α <input id="s13Range" type="range" min="15" max="48" step="1" value="${Math.round(state.s13Alpha * 100)}"><b id="s13Val">${state.s13Alpha.toFixed(2)}</b></label>` +
         `<div class="formulaReveal" id="s13Rev"></div>` +
         `</div></div>`;
+      $('#s13Back').onclick = () => { if (state.s13Step > 0) { state.s13Step--; drawS13(); } };
       $('#s13Next').onclick = () => { state.s13Step = (state.s13Step + 1) % 3; drawS13(); };
       $('#s13Range').addEventListener('input', e => { state.s13Alpha = Number(e.target.value) / 100; drawS13(); });
     }
@@ -1788,6 +1804,7 @@
       const a = state.s13Alpha, p = 2 * a, st = state.s13Step, exp = 1 / (1 - p);
       $('#s13Val').textContent = a.toFixed(2);
       $('#s13Dots').innerHTML = microDotsHtml(st, 3);
+      $('#s13Back').disabled = (st === 0);
       $('#s13Next').textContent = ['① 看长度 L 几何衰减', '② 等比求和封死常数', '重播'][st];
 
       const maxH = 165, baseY = 222;

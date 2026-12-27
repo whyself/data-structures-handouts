@@ -1150,7 +1150,7 @@
       `<button type="button" class="pillBtn isOrange" data-t3="47" aria-pressed="${state.s3Target === 47}">查 47（未命中）</button>` +
       `</div>` +
       microDotsHtml(st, res.steps.length) +
-      `<div class="leanCtrl"><button type="button" class="sketchBtn" id="s3Go">${isLast ? '重播' : '下一层下钻'}</button></div>` +
+      `<div class="leanCtrl"><button type="button" class="back" id="s3Back"${st === 0 ? ' disabled' : ''}>← 上一步</button><button type="button" class="sketchBtn" id="s3Go">${isLast ? '重播' : '下一层下钻'}</button></div>` +
       `<div class="formulaReveal ${curStep.hit ? 'isOk' : ''}">${desc}</div>` +
       `<div class="invStrip"><span>磁盘块读：<b>${st + 1}</b> 次</span><span>内存键比较：<b>${cmpTotal}</b> 次</span></div>` +
       `</div></div>`;
@@ -1164,6 +1164,7 @@
     mount.querySelectorAll('[data-t3]').forEach(b => {
       b.onclick = () => { state.s3Target = Number(b.dataset.t3); state.s3Step = 0; renderS3(); };
     });
+    $('#s3Back').onclick = () => { state.s3Step = Math.max(0, state.s3Step - 1); renderS3(); };
     $('#s3Go').onclick = () => { state.s3Step = (state.s3Step + 1) % res.steps.length; renderS3(); };
   }
 
@@ -1190,7 +1191,7 @@
       `<h2 class="storyTitle">不溢出直接落叶（0 分裂）</h2>` +
       `<p class="promptText">4 阶 B 树每块最多放 3 键。插 <b>27</b> 进 2 键叶块，直接排序写回即可。</p>` +
       microDotsHtml(st, 3) +
-      `<div class="leanCtrl"><button type="button" class="sketchBtn" id="s4Go">${st < 2 ? '下一步' : '重播'}</button></div>` +
+      `<div class="leanCtrl"><button type="button" class="back" id="s4Back"${st === 0 ? ' disabled' : ''}>← 上一步</button><button type="button" class="sketchBtn" id="s4Go">${st < 2 ? '下一步' : '重播'}</button></div>` +
       `<div class="formulaReveal ${st === 2 ? 'isOk' : ''}">${notes[st]}</div>` +
       `<div class="invStrip"><span>叶键数：<b>${st === 2 ? 3 : 2} ≤ 3</b></span><span>分裂：<b>0 次</b></span><span>叶同层：<b class="ok">✓</b></span></div>` +
       `</div></div>`;
@@ -1201,6 +1202,7 @@
       annotations: st === 1 ? { [t.target.id]: '2 键 < 3，有空位!' } : st === 2 ? { [t.target.id]: '写入 27 完成 ✓' } : {},
       levelH: 88
     });
+    $('#s4Back').onclick = () => { state.s4Step = Math.max(0, state.s4Step - 1); renderS4(); };
     $('#s4Go').onclick = () => { state.s4Step = (state.s4Step + 1) % 3; renderS4(); };
   }
 
@@ -1250,10 +1252,11 @@
       `<h2 class="storyTitle">叶满溢：切半并上推中位键</h2>` +
       `<p class="promptText">在 5 阶 B 树（合法 2~4 键）里把满叶撑出第 5 键 <b>65</b>，三步看清对称分裂。</p>` +
       microDotsHtml(st, 3) +
-      `<div class="leanCtrl"><button type="button" class="sketchBtn" id="s5Go">${st < 2 ? '下一步慢放' : '重播'}</button></div>` +
+      `<div class="leanCtrl"><button type="button" class="back" id="s5Back"${st === 0 ? ' disabled' : ''}>← 上一步</button><button type="button" class="sketchBtn" id="s5Go">${st < 2 ? '下一步慢放' : '重播'}</button></div>` +
       `<div class="formulaReveal ${st === 2 ? 'isOk' : ''}">${notes[st]}</div>` +
       `<div class="invStrip"><span>兄弟键数：<b>${st === 0 ? '2, 5 ✗' : '2, 2, 2 ∈ [2,4] ✓'}</b></span><span>叶同层：<b class="ok">✓</b></span></div>` +
       `</div></div>`;
+    $('#s5Back').onclick = () => { state.s5Step = Math.max(0, state.s5Step - 1); renderS5(); };
     $('#s5Go').onclick = () => { state.s5Step = (state.s5Step + 1) % 3; renderS5(); };
   }
 
@@ -1328,10 +1331,11 @@
       `<h2 class="storyTitle">连锁分裂：树高增长的唯一途径</h2>` +
       `<p class="promptText">叶满上推把根撑爆时，<b>只有根分裂</b>才会增加新层——因此整棵树所有叶子同步往下沉 1 层。</p>` +
       microDotsHtml(st, 4) +
-      `<div class="leanCtrl"><button type="button" class="sketchBtn" id="s6Go">${st < 3 ? '下一步慢放' : '重播'}</button></div>` +
+      `<div class="leanCtrl"><button type="button" class="back" id="s6Back"${st === 0 ? ' disabled' : ''}>← 上一步</button><button type="button" class="sketchBtn" id="s6Go">${st < 3 ? '下一步慢放' : '重播'}</button></div>` +
       `<div class="formulaReveal ${st === 3 ? 'isOk' : ''}">${notes[st]}</div>` +
       `<div class="invStrip"><span>树高：<b>${st >= 2 ? '3 层 (+1)' : '2 层'}</b></span><span>叶深度：<b class="ok">${st >= 2 ? '全部深度 2 ✓' : '全部深度 1'}</b></span></div>` +
       `</div></div>`;
+    $('#s6Back').onclick = () => { state.s6Step = Math.max(0, state.s6Step - 1); renderS6(); };
     $('#s6Go').onclick = () => { state.s6Step = (state.s6Step + 1) % 4; renderS6(); };
   }
 
@@ -1378,7 +1382,7 @@
       `<button type="button" class="pillBtn isOrange" data-s7="pred" aria-pressed="${!isSucc}">用前驱 40 替换</button>` +
       `</div>` +
       microDotsHtml(st, 2) +
-      `<div class="leanCtrl"><button type="button" class="sketchBtn" id="s7Go">${st === 0 ? '执行替换并删叶' : '重播'}</button></div>` +
+      `<div class="leanCtrl"><button type="button" class="back" id="s7Back"${st === 0 ? ' disabled' : ''}>← 上一步</button><button type="button" class="sketchBtn" id="s7Go">${st === 0 ? '执行替换并删叶' : '重播'}</button></div>` +
       `<div class="formulaReveal ${st === 1 && isSucc ? 'isOk' : ''}">${msg}</div>` +
       `<div class="invStrip"><span>中序：<b>${st === 0 ? '… 40, [50], 55, 58 …' : isSucc ? '… 40, 55, 58 … ✓' : '… 30, 40, 55, 58 … ✓'}</b></span></div>` +
       `</div></div>`;
@@ -1392,6 +1396,7 @@
     mount.querySelectorAll('[data-s7]').forEach(b => {
       b.onclick = () => { state.s7Mode = b.dataset.s7; state.s7Step = 0; renderS7(); };
     });
+    $('#s7Back').onclick = () => { state.s7Step = Math.max(0, state.s7Step - 1); renderS7(); };
     $('#s7Go').onclick = () => { state.s7Step = (state.s7Step + 1) % 2; renderS7(); };
   }
 
@@ -1444,10 +1449,11 @@
       `<h2 class="storyTitle">欠载救济 ①：向富裕兄弟借键</h2>` +
       `<p class="promptText">删键后若相邻兄弟有多余键（&gt; ⌈m/2⌉−1），通过父块中转借 1 键，不改变树高。</p>` +
       microDotsHtml(st, 3) +
-      `<div class="leanCtrl"><button type="button" class="sketchBtn" id="s8Go">${st < 2 ? '下一步慢放' : '重播'}</button></div>` +
+      `<div class="leanCtrl"><button type="button" class="back" id="s8Back"${st === 0 ? ' disabled' : ''}>← 上一步</button><button type="button" class="sketchBtn" id="s8Go">${st < 2 ? '下一步慢放' : '重播'}</button></div>` +
       `<div class="formulaReveal ${st === 2 ? 'isOk' : ''}">${notes[st]}</div>` +
       `<div class="invStrip"><span>中序：<b>${st === 0 ? '55, 58, 60, ∅, 70, 75, 80' : '55, 58, 60, 70, 75, 80 ✓'}</b></span></div>` +
       `</div></div>`;
+    $('#s8Back').onclick = () => { state.s8Step = Math.max(0, state.s8Step - 1); renderS8(); };
     $('#s8Go').onclick = () => { state.s8Step = (state.s8Step + 1) % 3; renderS8(); };
   }
 
@@ -1523,7 +1529,7 @@
       `<button type="button" class="pillBtn isOrange" data-s9="cascade" aria-pressed="${!isShrink}">连锁上传 (课件删 40)</button>` +
       `</div>` +
       microDotsHtml(st, 3) +
-      `<div class="leanCtrl"><button type="button" class="sketchBtn" id="s9Go">${st < 2 ? '下一步慢放' : '重播'}</button></div>` +
+      `<div class="leanCtrl"><button type="button" class="back" id="s9Back"${st === 0 ? ' disabled' : ''}>← 上一步</button><button type="button" class="sketchBtn" id="s9Go">${st < 2 ? '下一步慢放' : '重播'}</button></div>` +
       `<div class="formulaReveal ${st === 2 ? 'isOk' : ''}">${msg}</div>` +
       `<div class="invStrip">${inv}</div>` +
       `</div></div>`;
@@ -1540,6 +1546,7 @@
     mount.querySelectorAll('[data-s9]').forEach(b => {
       b.onclick = () => { state.s9Tab = b.dataset.s9; state.s9Step = 0; renderS9(); };
     });
+    $('#s9Back').onclick = () => { state.s9Step = Math.max(0, state.s9Step - 1); renderS9(); };
     $('#s9Go').onclick = () => { state.s9Step = (state.s9Step + 1) % 3; renderS9(); };
   }
 
@@ -1619,6 +1626,7 @@
       `<div class="leanCtrl" style="width:auto;">` +
       `<button type="button" class="pillBtn" data-s10="ins" aria-pressed="${isIns}">预分裂插入 (插 27)</button>` +
       `<button type="button" class="pillBtn isOrange" data-s10="del" aria-pressed="${!isIns}">预合并删除 (删 40)</button>` +
+      `<button type="button" class="back" id="s10Back"${st === 0 ? ' disabled' : ''}>← 上一步</button>` +
       `<button type="button" class="sketchBtn" id="s10Go">${st < fs.length - 1 ? `下一步 (${st + 1}/${fs.length})` : '重播'}</button>` +
       `</div></div>` +
       `<div class="leanViz"><svg id="s10Svg" viewBox="0 0 760 250" role="img" aria-label="4 阶 B 树无回溯插删"></svg></div>` +
@@ -1629,6 +1637,7 @@
     mount.querySelectorAll('[data-s10]').forEach(b => {
       b.onclick = () => { state.s10Tab = b.dataset.s10; state.s10Step = 0; renderS10(); };
     });
+    $('#s10Back').onclick = () => { state.s10Step = Math.max(0, state.s10Step - 1); renderS10(); };
     $('#s10Go').onclick = () => { state.s10Step = (state.s10Step + 1) % fs.length; renderS10(); };
   }
 
@@ -1661,6 +1670,7 @@
           `<div class="leanCtrl" style="width:auto;">` +
           `<button type="button" class="pillBtn" data-s11="batch" aria-pressed="true">隔 t 抽 1 建树</button>` +
           `<button type="button" class="pillBtn isOrange" data-s11="zip" aria-pressed="false">区间删 [22, 72] 拉链</button>` +
+          `<button type="button" class="back" id="s11LayerBack">← 上一层</button>` +
           `<button type="button" class="sketchBtn" id="s11Step"></button>` +
           `</div></div>` +
           `<div class="batchLayers" id="s11Layers"></div>` +
@@ -1673,6 +1683,9 @@
           b.onclick = () => { state.s11Tab = b.dataset.s11; mount.innerHTML = ''; renderS11(); };
         });
         $('#s11N').oninput = e => { state.s11BatchN = Number(e.target.value); state.s11Layer = 99; updateBatch(); };
+        $('#s11LayerBack').onclick = () => {
+          if (state.s11Layer > 0) { state.s11Layer--; updateBatch(); }
+        };
         $('#s11Step').onclick = () => {
           const built = buildBatchBTree(Array.from({ length: state.s11BatchN }, (_, i) => (i + 1) * 5), 5);
           const maxL = built.layers.length - 1;
@@ -1704,6 +1717,7 @@
           : `隔 <b>t = 2</b> 抽 1（末尾余数均分），抽出 <b>${built.layers[curL].separators.length}</b> 个分隔键送往上一层。`;
 
         $('#s11NVal').textContent = state.s11BatchN;
+        $('#s11LayerBack').disabled = curL <= 0;
         $('#s11Step').textContent = curL < maxL ? '下一层抽样' : '回到叶层';
         $('#s11Layers').innerHTML = layerHtml;
         $('#s11Info').className = 'formulaReveal' + (built.layers[curL].isRoot ? ' isOk' : '');
@@ -1731,6 +1745,7 @@
         `<div class="leanCtrl" style="width:auto;">` +
         `<button type="button" class="pillBtn" data-s11="batch" aria-pressed="false">隔 t 抽 1 建树</button>` +
         `<button type="button" class="pillBtn isOrange" data-s11="zip" aria-pressed="true">区间删 [22, 72] 拉链</button>` +
+        `<button type="button" class="back" id="s11ZipBack"${st === 0 ? ' disabled' : ''}>← 上一步</button>` +
         `<button type="button" class="sketchBtn" id="s11ZipGo">${st < 3 ? `下一步 (${st + 1}/4)` : '重播'}</button>` +
         `</div></div>` +
         `<div class="leanViz"><svg id="s11Svg" viewBox="0 0 760 232" role="img" aria-label="拉链法区间删除"></svg></div>` +
@@ -1758,6 +1773,7 @@
       } else {
         drawBTree(svg, res.root, { levelH: 72, keyW: 34 });
       }
+      $('#s11ZipBack').onclick = () => { state.s11ZipStep = Math.max(0, state.s11ZipStep - 1); renderS11(); };
       $('#s11ZipGo').onclick = () => { state.s11ZipStep = (state.s11ZipStep + 1) % 4; renderS11(); };
     }
 

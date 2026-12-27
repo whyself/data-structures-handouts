@@ -2,7 +2,7 @@
    第 02 讲：普通二叉搜索树与 AVL 树（14 屏慢动作精讲 + 万步实测 + 双引擎沙盒）
    一、为什么需要 AVL（屏 1–4）：中序有序与查找 → 升序退化成链 → BST 三类删除 → 高度与 BF=h(R)-h(L)
    二、四种旋转全慢动作（屏 5–9）：LL 右旋 → RR 左旋 → LR 双旋 → RL 双旋 → 经典插入连环演练
-   三、删除、变形与万步实测（屏 10–12）：删除连环旋转 → DS3 单旋互变 → 10~10,000 步 BST vs AVL 实测
+   三、删除、变形与万步实测（屏 10–12）：删除连环旋转 → 作业拓展（单旋互变） → 10~10,000 步 BST vs AVL 实测
    四、生动视觉证明（屏 13–14）：拼积木证 Fibonacci 最小树 → 黄金比例推出 h < 1.44 log₂(n+2) 与三树高度条
    五、自由沙盒：BST / AVL 双引擎切换 + 实时 h / BF 标注 + 6 项结构审计
    ========================================================================== */
@@ -678,7 +678,7 @@
     { stage: '二、四种旋转全慢动作', title: '经典插入连环演练：锁死树高' },
     // 三、删除、变形与万步实测（10–12）
     { stage: '三、删除、变形与万步实测', title: '删除为何会一路连环旋转？' },
-    { stage: '三、删除、变形与万步实测', title: '作业 DS3：单旋让同键 BST 互变' },
+    { stage: '三、删除、变形与万步实测', title: '作业拓展：单旋让同键 BST 互变' },
     { stage: '三、删除、变形与万步实测', title: '万步真代码实测：BST vs AVL' },
     // 四、生动视觉证明（13–14）
     { stage: '四、生动视觉证明', title: '证明 ①：最瘦 AVL 树至少几结点' },
@@ -710,7 +710,7 @@
       s9Step: 0,
       // 屏 10：删除连环回溯
       s10Step: 0,
-      // 屏 11：DS3 单旋变形
+      // 屏 11：作业拓展单旋变形
       s11Step: 0,
       // 屏 12：万步实测
       s12Limit: 100,
@@ -806,6 +806,7 @@
         `<button class="pillBtn isOrange" data-s1k="60" aria-pressed="${target === 60}">查找 60（失败）</button>` +
         `</div>` +
         `<div class="leanCtrl">` +
+        `<button type="button" class="back" id="s1Back">← 上一步</button>` +
         `<button class="sketchBtn" id="s1Step"></button>` +
         `<button class="sketchBtn" id="s1Auto">慢步自动走</button>` +
         `</div>` +
@@ -820,6 +821,10 @@
           renderS1();
         };
       });
+      $('#s1Back').onclick = () => {
+        clearEffects();
+        if (state.s1Step > 0) { state.s1Step--; renderS1(); }
+      };
       $('#s1Step').onclick = () => {
         clearEffects();
         const r = findPath(tree, state.s1Target);
@@ -861,6 +866,7 @@
         renderS1();
       }
     });
+    $('#s1Back').disabled = step <= 0;
     $('#s1Step').textContent = step === 0 ? '开始第 1 次比较' : isEnd ? '重新慢步' : `下一步比较 (${step}/${totalSteps})`;
     $('#s1Rev').className = 'formulaReveal' + (step === 0 ? ' isMuted' : revOk ? ' isOk' : '');
     $('#s1Rev').innerHTML = revText;
@@ -901,6 +907,7 @@
         `<p class="promptText">普通 BST 插入绝不旋转。连续插入 10→60，每个新键都挂在最右端，树高直奔 n。</p>` +
         `<div class="seqTrack" id="s2Seq"></div>` +
         `<div class="leanCtrl">` +
+        `<button type="button" class="back" id="s2Back">← 上一步</button>` +
         `<button class="sketchBtn" id="s2Next"></button>` +
         `<button class="sketchBtn" id="s2All">一键插完</button>` +
         `<button class="back" id="s2Reset">重置</button>` +
@@ -908,6 +915,9 @@
         `<div class="formulaReveal" id="s2Rev"></div>` +
         `<div class="invStrip" id="s2Inv"></div>` +
         `</div></div>`;
+      $('#s2Back').onclick = () => {
+        if (state.s2Idx > 0) { state.s2Idx--; renderS2(); }
+      };
       $('#s2Next').onclick = () => {
         if (state.s2Idx < seq.length) state.s2Idx++;
         else state.s2Idx = 0;
@@ -927,6 +937,7 @@
     $('#s2Seq').innerHTML = '<span>序列：</span>' + seq.map((v, i) =>
       `<span class="seqChip ${i < n ? 'isDone' : ''} ${i === n ? 'isNow' : ''}">${v}</span>`
     ).join('');
+    $('#s2Back').disabled = n <= 0;
     $('#s2Next').textContent = n < seq.length ? `插入下一个 (${seq[n]})` : '重头演示';
     $('#s2All').disabled = n >= seq.length;
     $('#s2Rev').className = 'formulaReveal' + (n === 0 ? ' isMuted' : '');
@@ -1015,13 +1026,16 @@
         `<button class="pillBtn isOrange" data-s3c="two" aria-pressed="${cs === 'two'}">③ 删双子 (78 · 2步慢放)</button>` +
         `</div>` +
         `<div id="s3Dots"></div>` +
-        `<div class="leanCtrl"><button class="sketchBtn" id="s3Go"></button></div>` +
+        `<div class="leanCtrl"><button type="button" class="back" id="s3Back">← 上一步</button><button class="sketchBtn" id="s3Go"></button></div>` +
         `<div class="formulaReveal" id="s3Txt"></div>` +
         `<div class="invStrip" id="s3Inv"></div>` +
         `</div></div>`;
       mount.querySelectorAll('[data-s3c]').forEach(b => {
         b.onclick = () => { state.s3Case = b.dataset.s3c; state.s3Step = 0; renderS3(); };
       });
+      $('#s3Back').onclick = () => {
+        if (state.s3Step > 0) { state.s3Step--; renderS3(); }
+      };
       $('#s3Go').onclick = () => {
         const len = scenarios[state.s3Case].length;
         state.s3Step = (state.s3Step + 1) % len;
@@ -1035,6 +1049,7 @@
     const canvas = $('#s3Svg')._btc || ($('#s3Svg')._btc = new BinaryTreeCanvas($('#s3Svg')));
     canvas.draw(f.tree, { focusIds: f.focus, activeEdgeToIds: f.edges, badges: f.badges });
     $('#s3Dots').innerHTML = microDotsHtml(st, fs.length);
+    $('#s3Back').disabled = st === 0;
     $('#s3Go').textContent = st < fs.length - 1
       ? (cs === 'two' ? (st === 0 ? '① 用后继 81 覆写 78' : '② 摘除原后继叶 81') : '执行删除')
       : '重播';
@@ -1171,14 +1186,16 @@
         `<h2 class="storyTitle">LL 失衡：单右旋与 T₂ 交接</h2>` +
         `<p class="promptText">左侧过重排成左直线（BF=−2, −1），只需对失衡根做一次右旋。</p>` +
         `<div id="s5Dots"></div>` +
-        `<div class="leanCtrl"><button class="sketchBtn" id="s5Go"></button></div>` +
+        `<div class="leanCtrl"><button type="button" class="back" id="s5Back">← 上一步</button><button class="sketchBtn" id="s5Go"></button></div>` +
         `<div class="formulaReveal" id="s5Txt"></div>` +
         `<div class="invStrip" id="s5Inv"></div>` +
         `</div></div>`;
+      $('#s5Back').onclick = () => { if (state.s5Step > 0) { state.s5Step--; renderS5(); } };
       $('#s5Go').onclick = () => { state.s5Step = (state.s5Step + 1) % 3; renderS5(); };
     }
     renderDiagramSvg($('#s5Svg'), f);
     $('#s5Dots').innerHTML = microDotsHtml(st, 3);
+    $('#s5Back').disabled = st === 0;
     $('#s5Go').textContent = st === 0 ? '① 右旋提 20 并交接 T₂' : st === 1 ? '② 更新高度与 BF' : '重播';
     $('#s5Txt').className = 'formulaReveal' + (st === 2 ? ' isOk' : '');
     $('#s5Txt').innerHTML = f.txt;
@@ -1235,21 +1252,23 @@
         `<h2 class="storyTitle">RR 失衡：单左旋与 T₂ 交接</h2>` +
         `<p class="promptText">右侧过重排成右直线（BF=+2, +1），对称执行一次单左旋即可复原。</p>` +
         `<div id="s6Dots"></div>` +
-        `<div class="leanCtrl"><button class="sketchBtn" id="s6Go"></button></div>` +
+        `<div class="leanCtrl"><button type="button" class="back" id="s6Back">← 上一步</button><button class="sketchBtn" id="s6Go"></button></div>` +
         `<div class="formulaReveal" id="s6Txt"></div>` +
         `<div class="invStrip" id="s6Inv"></div>` +
         `</div></div>`;
+      $('#s6Back').onclick = () => { if (state.s6Step > 0) { state.s6Step--; renderS6(); } };
       $('#s6Go').onclick = () => { state.s6Step = (state.s6Step + 1) % 3; renderS6(); };
     }
     renderDiagramSvg($('#s6Svg'), f);
     $('#s6Dots').innerHTML = microDotsHtml(st, 3);
+    $('#s6Back').disabled = st === 0;
     $('#s6Go').textContent = st === 0 ? '① 左旋提 40 并交接 T₂' : st === 1 ? '② 更新高度与 BF' : '重播';
     $('#s6Txt').className = 'formulaReveal' + (st === 2 ? ' isOk' : '');
     $('#s6Txt').innerHTML = f.txt;
     $('#s6Inv').textContent = f.inv;
   }
 
-  // 屏 7：LR 失衡双旋（4 步慢放：先看直接右旋为何不合法 → 左旋拉直交接 T₂ → 右旋交接 T₃ → 高度 BF 复原）
+  // 屏 7：LR 失衡双旋（6 步慢放：初始 → 直接右旋反例 → 撤销右旋恢复原 LR 折线 → 左旋 20 拉直 → 右旋 60 → 高度 BF 复原）
   function renderS7() {
     const frames = [
       {
@@ -1278,7 +1297,21 @@
         ],
         edges: [['x', 'T1'], ['x', 'z', 'hot'], ['z', 'y', 'hot'], ['z', 'T4'], ['y', 'T2'], ['y', 'T3']],
         inv: '反例结论：直接右旋只是把 LR 翻成镜像 RL，根 20 仍 BF = (h+2) − h = +2！',
-        txt: '<strong>为何直接右旋不合法？</strong>高 h+1 的中间子树 40 被交给了 60 左手，右侧高 h+2、左侧仅高 h——<strong>20 立刻变成 BF=+2 依旧失衡</strong>！必须先对 20 左旋拉直！'
+        txt: '<strong>为何直接右旋不合法？</strong>高 h+1 的中间子树 40 被交给了 60 左手，右侧高 h+2、左侧仅高 h——<strong>20 立刻变成 BF=+2 依旧失衡</strong>！先把这步失败的右旋撤销、恢复原状！'
+      },
+      {
+        nodes: [
+          { id: 'z', label: '60', col: 'N', x: 370, y: 48, note: '已恢复原状 · BF=−2', noteBad: true },
+          { id: 'x', label: '20', col: 'H', x: 190, y: 122, note: '改对 20 先左旋!', notePos: 'left', ring: 'hot' },
+          { id: 'T4', label: 'T₄', col: 'T', x: 472, y: 136, note: '高 h' },
+          { id: 'T1', label: 'T₁', col: 'T', x: 108, y: 214, note: '高 h' },
+          { id: 'y', label: '40', col: 'H', x: 282, y: 198, note: '准备提上来', notePos: 'right', ring: 'hot' },
+          { id: 'T2', label: 'T₂', col: 'T', x: 224, y: 276, note: '将交接给 20 右手', ring: 'hot' },
+          { id: 'T3', label: 'T₃', col: 'T', x: 340, y: 276, note: '高 h−1' }
+        ],
+        edges: [['z', 'x'], ['z', 'T4'], ['x', 'T1'], ['x', 'y', 'hot'], ['y', 'T2', 'cut'], ['y', 'T3']],
+        inv: '已撤销反例右旋，恢复原始 LR 折线　｜　接下来盯住 20→40 与虚线边 T₂，先对 20 左旋！',
+        txt: '<strong>撤销右旋，恢复原始 LR 折线</strong>：反例验证完毕，树已完整退回初始折线。现在改用正解——从左子 <strong>20</strong> 下手，先对 <strong>20 左旋</strong>把折线拉直！'
       },
       {
         nodes: [
@@ -1292,7 +1325,7 @@
         ],
         edges: [['z', 'y', 'hot'], ['z', 'T4'], ['y', 'x', 'hot'], ['y', 'T3', 'cut'], ['x', 'T1'], ['x', 'T2', 'hot']],
         inv: '中序：T₁ < 20 < T₂ < 40 < T₃ < 60 < T₄ ✓　｜　60→40→20 已变成标准 LL 直线！',
-        txt: '<strong>步 1（对左子 20 左旋拉直）</strong>：回到原折线并对 20 左旋——40 取代 20 的位置，<strong>T₂ 交接给 20 右手</strong>。现在盯住 T₃，下一步对 60 右旋！'
+        txt: '<strong>正解步 1（对左子 20 左旋拉直）</strong>：40 升到 20 的位置，<strong>T₂ 交接给 20 右手</strong>，折线被拉直成 LL！现在盯住 T₃，下一步对 60 右旋！'
       },
       {
         nodes: [
@@ -1306,7 +1339,7 @@
         ],
         edges: [['y', 'x', 'hot'], ['y', 'z', 'hot'], ['x', 'T1'], ['x', 'T2'], ['z', 'T3', 'hot'], ['z', 'T4']],
         inv: '中序：T₁ < 20 < T₂ < 40 < T₃ < 60 < T₄（丝毫不乱 ✓）',
-        txt: '<strong>步 2（对根 60 右旋）</strong>：中键 40 升顶、60 降右，<strong>T₃ 交接给 60 左手</strong>。接下来重算全部高度与 BF！'
+        txt: '<strong>正解步 2（对根 60 右旋）</strong>：中键 40 升顶、60 降右，<strong>T₃ 交接给 60 左手</strong>。接下来重算全部高度与 BF！'
       },
       {
         nodes: [
@@ -1320,7 +1353,7 @@
         ],
         edges: [['y', 'x'], ['y', 'z'], ['x', 'T1'], ['x', 'T2'], ['z', 'T3'], ['z', 'T4']],
         inv: '全树 |BF| ≤ 1 ✓　｜　整树高复原 h+3 → h+2 ✓（若 40 本身是新叶则三者 BF 全归 0）',
-        txt: '<strong>步 3（高度与 BF 复原）</strong>：新根 40 归零（BF=0），左右两翼均降为 h+1，整棵子树恢复高度 h+2，无需继续上溯！'
+        txt: '<strong>正解步 3（高度与 BF 复原）</strong>：新根 40 归零（BF=0），左右两翼均降为 h+1，整棵子树恢复高度 h+2，无需继续上溯！'
       }
     ];
     const st = state.s7Step, f = frames[st];
@@ -1331,24 +1364,27 @@
         `<div class="leanViz"><svg id="s7Svg" viewBox="0 0 560 330" role="img" aria-label="LR 双旋慢动作"></svg></div>` +
         `<div class="leanCopy">` +
         `<h2 class="storyTitle">LR 失衡：先左旋拉直再右旋</h2>` +
-        `<p class="promptText">先看为什么直接对 60 右旋行不通，再拆成两步单旋盯紧 T₂ 与 T₃ 交接。</p>` +
+        `<p class="promptText">先看为什么直接对 60 右旋行不通，再撤销恢复原折线，分两步单旋盯紧 T₂ 与 T₃ 交接。</p>` +
         `<div id="s7Dots"></div>` +
-        `<div class="leanCtrl"><button class="sketchBtn" id="s7Go"></button></div>` +
+        `<div class="leanCtrl"><button type="button" class="back" id="s7Back">← 上一步</button><button class="sketchBtn" id="s7Go"></button></div>` +
         `<div class="formulaReveal" id="s7Txt"></div>` +
         `<div class="invStrip" id="s7Inv"></div>` +
         `</div></div>`;
-      $('#s7Go').onclick = () => { state.s7Step = (state.s7Step + 1) % 5; renderS7(); };
+      $('#s7Back').onclick = () => { if (state.s7Step > 0) { state.s7Step--; renderS7(); } };
+      $('#s7Go').onclick = () => { state.s7Step = (state.s7Step + 1) % 6; renderS7(); };
     }
     renderDiagramSvg($('#s7Svg'), f);
-    $('#s7Dots').innerHTML = microDotsHtml(st, 5);
+    $('#s7Dots').innerHTML = microDotsHtml(st, 6);
+    $('#s7Back').disabled = st === 0;
     $('#s7Go').textContent = [
       '① 试试直接对 60 右旋（反例）',
-      '② 改用正解：先对 20 左旋拉直',
-      '③ 再对 60 右旋',
-      '④ 重算全部高度与 BF',
+      '② 撤销右旋，恢复原始 LR 折线',
+      '③ 正解步 1：对 20 左旋拉直',
+      '④ 正解步 2：再对 60 右旋',
+      '⑤ 重算全部高度与 BF',
       '重播'
     ][st];
-    $('#s7Txt').className = 'formulaReveal' + (st === 4 ? ' isOk' : '');
+    $('#s7Txt').className = 'formulaReveal' + (st === 5 ? ' isOk' : '');
     $('#s7Txt').innerHTML = f.txt;
     $('#s7Inv').textContent = f.inv;
   }
@@ -1423,14 +1459,16 @@
         `<h2 class="storyTitle">RL 失衡：先右旋拉直再左旋</h2>` +
         `<p class="promptText">与 LR 严格镜像：先把右折线拉直为 RR，再对根做一次左旋送中键上顶。</p>` +
         `<div id="s8Dots"></div>` +
-        `<div class="leanCtrl"><button class="sketchBtn" id="s8Go"></button></div>` +
+        `<div class="leanCtrl"><button type="button" class="back" id="s8Back">← 上一步</button><button class="sketchBtn" id="s8Go"></button></div>` +
         `<div class="formulaReveal" id="s8Txt"></div>` +
         `<div class="invStrip" id="s8Inv"></div>` +
         `</div></div>`;
+      $('#s8Back').onclick = () => { if (state.s8Step > 0) { state.s8Step--; renderS8(); } };
       $('#s8Go').onclick = () => { state.s8Step = (state.s8Step + 1) % 4; renderS8(); };
     }
     renderDiagramSvg($('#s8Svg'), f);
     $('#s8Dots').innerHTML = microDotsHtml(st, 4);
+    $('#s8Back').disabled = st === 0;
     $('#s8Go').textContent = ['① 对 60 右旋拉直', '② 对 20 左旋', '③ 更新高度与 BF', '重播'][st];
     $('#s8Txt').className = 'formulaReveal' + (st === 3 ? ' isOk' : '');
     $('#s8Txt').innerHTML = f.txt;
@@ -1565,13 +1603,16 @@
         `</div>` +
         `<div class="seqTrack" id="s9Seq"></div>` +
         `<div id="s9Dots"></div>` +
-        `<div class="leanCtrl"><button class="sketchBtn" id="s9Go"></button><button class="back" id="s9End">直达终态</button></div>` +
+        `<div class="leanCtrl"><button type="button" class="back" id="s9Back">← 上一步</button><button class="sketchBtn" id="s9Go"></button><button class="back" id="s9End">直达终态</button></div>` +
         `<div class="formulaReveal" id="s9Txt"></div>` +
         `<div class="invStrip" id="s9Inv"></div>` +
         `</div></div>`;
       mount.querySelectorAll('[data-s9p]').forEach(b => {
         b.onclick = () => { state.s9Preset = b.dataset.s9p; state.s9Step = 0; renderS9(); };
       });
+      $('#s9Back').onclick = () => {
+        if (state.s9Step > 0) { state.s9Step--; renderS9(); }
+      };
       $('#s9Go').onclick = () => {
         const curFrames = state.s9Preset === 'short' ? s9CacheShort : s9CacheSlide;
         state.s9Step = (state.s9Step + 1) % curFrames.length;
@@ -1593,6 +1634,7 @@
       `<span class="seqChip ${i < f.seqDone ? 'isDone' : ''} ${i === f.seqDone ? 'isNow' : ''}">${v}</span>`
     ).join('');
     $('#s9Dots').innerHTML = microDotsHtml(st, frames.length);
+    $('#s9Back').disabled = st === 0;
     $('#s9Go').textContent = st < frames.length - 1 ? '下一步慢放' : '重头演练';
     $('#s9Txt').className = 'formulaReveal' + (f.ok ? ' isOk' : '');
     $('#s9Txt').innerHTML = f.txt;
@@ -1603,7 +1645,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     三、删除连环回溯、DS3 单旋变形与万步实测（屏 10–12）
+     三、删除连环回溯、作业拓展单旋变形与万步实测（屏 10–12）
      ------------------------------------------------------------------------ */
   // 屏 10：删除为何可能一路连环旋转？
   function renderS10() {
@@ -1652,16 +1694,18 @@
         `<h2 class="storyTitle">删除为何会一路连环旋转？</h2>` +
         `<p class="promptText">与插入不同：删除旋转修好局部后，子树高度仍可能跌 1 层，把失衡继续传给祖父。</p>` +
         `<div id="s10Dots"></div>` +
-        `<div class="leanCtrl"><button class="sketchBtn" id="s10Go"></button></div>` +
+        `<div class="leanCtrl"><button type="button" class="back" id="s10Back">← 上一步</button><button class="sketchBtn" id="s10Go"></button></div>` +
         `<div class="formulaReveal" id="s10Txt"></div>` +
         `<div class="invStrip" id="s10Inv"></div>` +
         `</div></div>`;
+      $('#s10Back').onclick = () => { if (state.s10Step > 0) { state.s10Step--; renderS10(); } };
       $('#s10Go').onclick = () => { state.s10Step = (state.s10Step + 1) % 4; renderS10(); };
     }
 
     const canvas = $('#s10Svg')._btc || ($('#s10Svg')._btc = new BinaryTreeCanvas($('#s10Svg')));
     canvas.draw(f.tree, { focusIds: f.focus, subs, badges: f.badges });
     $('#s10Dots').innerHTML = microDotsHtml(st, 4);
+    $('#s10Back').disabled = st === 0;
     $('#s10Go').textContent = ['① 删除叶结点 15', '② 对 17 第 1 旋 (RR)', '③ 对根 13 第 2 旋 (LL)', '重播'][st];
     $('#s10Txt').className = 'formulaReveal' + (st === 3 ? ' isOk' : '');
     $('#s10Txt').innerHTML = f.txt;
@@ -1671,7 +1715,7 @@
       `<span>最坏删除旋转：<b>O(log n)</b>（伏笔 → 第 04 讲红黑树）</span>`;
   }
 
-  // 屏 11：作业拓展 DS3 —— 任意同键 BST 可通过单旋互相变形（先右旋拉成右链，再反向左旋成目标树）
+  // 屏 11：作业拓展 —— 任意同键 BST 可通过单旋互相变形（三幕：T_A 右旋成链 → 现场把 T_B 右旋拆链记下录像 → 倒放录像改成左旋还原 T_B）
   function renderS11() {
     // 起始树 T_A: 30( 20(10, null), 40(null, 50) )
     // 目标树 T_B: 40( 20(10, 30), 50 )
@@ -1691,54 +1735,170 @@
     }
 
     function buildStep(st) {
-      let r = mkStart();
-      if (st === 0) return { tree: r, focus: [1130], badge: { 1130: '准备右旋拉链' }, txt: '<strong>起点（起始树 T<sub>A</sub>）</strong>：两棵树键集同为 {10,20,30,40,50}。<strong>阶段一</strong>：只要根路径上有左孩子就做右旋，把 T<sub>A</sub> 一路拉成唯一右单链！' };
-      r = rotateRight(r); // 20(10, 30(null, 40(null, 50)))
-      if (st === 1) return { tree: r, focus: [1120], badge: { 1120: '第 1 次右旋 → 继续右旋' }, txt: '<strong>阶段一 · 步 1（右旋 30）</strong>：20 升根，右链上已有 30→40→50；根 20 还有左子 10，再右旋一次！' };
-      r = rotateRight(r); // 10(null, 20(null, 30(null, 40(null, 50))))
-      if (st === 2) return { tree: r, focus: [1110], badge: { 1110: '唯一标准右链 ✓' }, txt: '<strong>阶段一完成（标准右链 10→50）</strong>：任何 n 结点 BST 最多 n−1 次右旋必成此唯一右链！因为单旋<strong>可逆</strong>，<strong>阶段二</strong>只需反向左旋就能变出目标树 T<sub>B</sub>！' };
-      r = rotateLeft(r); // 20(10, 30(null, 40(null, 50)))
-      if (st === 3) return { tree: r, focus: [1120], badge: { 1120: '左旋 10 → 20 升根' }, txt: '<strong>阶段二 · 步 1（左旋 10）</strong>：把 10 折到 20 左下，接下来在右支上左旋 30 让 40 上提！' };
-      r.right = rotateLeft(r.right); recalcAll(r); // 20(10, 40(30, 50))
-      if (st === 4) return { tree: r, focus: [1140], badge: { 1140: '左旋 30 → 40 备好' }, txt: '<strong>阶段二 · 步 2（左旋 30）</strong>：40 上来带好左子 30、右子 50。最后一步对根 20 左旋，30 顺势交接给 20 右手！' };
-      r = rotateLeft(r); // 40(20(10, 30), 50)
-      return { tree: r, focus: [1140], badge: { 1140: '精确等于目标树 ✓' }, txt: '<strong>阶段二完成（左旋 20 → 变形成功！）</strong>：整棵树与右侧目标树 T<sub>B</sub> <strong>完全同构</strong>，全程仅用 5 次单旋（上界 ≤ 2(n−1)）且中序纹丝未动！' };
+      let cur = mkStart();
+      let tgt = mkTarget();
+
+      // 第一幕（步 0..2）：把起始树 T_A 右旋拉成唯一右单链
+      if (st === 0) {
+        return {
+          cur, curFocus: [1130], curBadge: { 1130: '有左子 → 右旋' },
+          tgt, tgtFocus: [], tgtEdges: [], tgtBadge: {},
+          leftCap: '① 起始树 T<sub>A</sub>（准备右旋成链）',
+          rightCap: '目标树 T<sub>B</sub>（蓝图）',
+          txt: '<strong>起点（T<sub>A</sub> → T<sub>B</sub>）</strong>：两棵树键集同为 {10,20,30,40,50}。<strong>第一幕</strong>：只要右脊柱上有左孩子就做右旋，先把左图 T<sub>A</sub> 拉成唯一右单链！'
+        };
+      }
+      cur = rotateRight(cur); // 20(10, 30(null, 40(null, 50)))
+      if (st === 1) {
+        return {
+          cur, curFocus: [1120], curBadge: { 1120: '还有左子 10 → 再右旋' },
+          tgt, tgtFocus: [], tgtEdges: [], tgtBadge: {},
+          leftCap: '① T<sub>A</sub> 拉链中（已右旋 1 次）',
+          rightCap: '目标树 T<sub>B</sub>（蓝图）',
+          txt: '<strong>第一幕 · 步 1（右旋 30）</strong>：20 升根，右链上已有 30→40→50；根 20 还有左子 10，继续右旋一次！'
+        };
+      }
+      cur = rotateRight(cur); // 10 -> 20 -> 30 -> 40 -> 50
+      if (st === 2) {
+        return {
+          cur, curFocus: [1110], curBadge: { 1110: '唯一右单链 ✓' },
+          tgt, tgtFocus: [1240], tgtEdges: [1220], tgtBadge: { 1240: '下一步：拆目标树找逆序！' },
+          leftCap: '① T<sub>A</sub> 已拉成唯一右单链 ✓',
+          rightCap: '② 下一步：在右图拆 T<sub>B</sub> 找左旋选点',
+          txt: '<strong>第一幕完成！关键问题：怎么知道接下来要左旋哪几个点才能变出 T<sub>B</sub>？</strong>诀窍极简单：既然单旋可逆，我们先在<strong>右图把 T<sub>B</sub> 也右旋拆成右链</strong>，记下每一步，等会儿<strong>倒序改左旋</strong>即可！'
+        };
+      }
+
+      // 第二幕（步 3..5）：左图停在右单链，右图实地演示如何把 T_B 右旋拆成同一条右单链（A → B → C）
+      if (st === 3) {
+        tgt = rotateRight(tgt); // A: 右旋 40（提左子 20）→ 20(10, 40(30, 50))
+        return {
+          cur, curFocus: [], curBadge: { 1110: '右单链待命' },
+          tgt, tgtFocus: [1220, 1240], tgtEdges: [1240], tgtBadge: { 1220: '被提上来的左子', 1240: 'A：刚右旋 40' },
+          leftCap: '左图：右单链待命',
+          rightCap: '② 拆 T<sub>B</sub> · 录像 A（右旋 40 提 20）',
+          txt: '<strong>第二幕 · 录像 A（对 T<sub>B</sub> 右旋 40）</strong>：把 40 的左子 <b>20</b> 提上根（30 交接给 40 左手）。记住互逆规律：<strong>右旋把左子 20 提上去，倒放就是「左旋 20」把它折回来</strong>！'
+        };
+      }
+      if (st === 4) {
+        tgt = rotateRight(tgt);
+        tgt.right = rotateRight(tgt.right); recalcAll(tgt); // B: 右旋 40（提左子 30）→ 20(10, 30(null, 40(null, 50)))
+        return {
+          cur, curFocus: [], curBadge: { 1110: '右单链待命' },
+          tgt, tgtFocus: [1230, 1240], tgtEdges: [1230, 1240], tgtBadge: { 1230: '被提上来的左子', 1240: 'B：刚右旋 40' },
+          leftCap: '左图：右单链待命',
+          rightCap: '② 拆 T<sub>B</sub> · 录像 B（右旋 40 提 30）',
+          txt: '<strong>第二幕 · 录像 B（对右脊柱上的 40 再右旋）</strong>：把 40 的左子 <b>30</b> 提上右脊柱。倒放对应：<strong>「左旋 30」</strong>就能把 30 折回 40 左手！'
+        };
+      }
+      if (st === 5) {
+        tgt = rotateRight(tgt);
+        tgt.right = rotateRight(tgt.right); recalcAll(tgt);
+        tgt = rotateRight(tgt); // C: 右旋 20（提左子 10）→ 10 -> 20 -> 30 -> 40 -> 50
+        return {
+          cur, curFocus: [1110], curBadge: { 1110: '两边右链会师 ✓' },
+          tgt, tgtFocus: [1210, 1220], tgtEdges: [1220], tgtBadge: { 1210: 'C：提 10 成右链 ✓' },
+          leftCap: '左图：右单链（即将倒放）',
+          rightCap: '② 拆 T<sub>B</sub> · 录像 C（右旋 20 提 10 → 会师！）',
+          txt: '<strong>第二幕完成（两树在右单链会师！）</strong>：拆 T<sub>B</sub> 共 3 刀右旋 <b>A(提20) → B(提30) → C(提10)</b>。所以<strong>从右链还原 T<sub>B</sub> 的选点清单</strong>就是完全倒序并改左旋：<strong>逆C(左旋 10) → 逆B(左旋 30) → 逆A(左旋 20)</strong>！'
+        };
+      }
+
+      // 第三幕（步 6..8）：右图亮回目标蓝图 T_B 并同步高亮对应边，左图严格按「逆C → 逆B → 逆A」左旋拼出 T_B
+      cur = rotateLeft(cur); // 逆C: 左旋 10 → 20(10, 30(null, 40(null, 50)))
+      if (st === 6) {
+        return {
+          cur, curFocus: [1110, 1120], curBadge: { 1120: '逆C：左旋 10 → 10 折回左下' },
+          tgt, tgtFocus: [1210, 1220], tgtEdges: [1210], tgtBadge: { 1210: '刚拼好 20→10 ✓' },
+          leftCap: '③ 倒放执行 1/3：逆C（左旋 10）',
+          rightCap: '目标蓝图 T<sub>B</sub>（对照高亮已还原边）',
+          txt: '<strong>第三幕 · 逆C（左旋 10）</strong>：因为拆 T<sub>B</sub> 最后一刀 C 把 <b>10</b> 提成根，现在倒放第一步就选 <strong>10 左旋</strong>——10 精准折回 20 左下（对照右图高亮边）！'
+        };
+      }
+      cur.right = rotateLeft(cur.right); recalcAll(cur); // 逆B: 左旋 30 → 20(10, 40(30, 50))
+      if (st === 7) {
+        return {
+          cur, curFocus: [1130, 1140], curBadge: { 1140: '逆B：左旋 30 → 40 跨过 30' },
+          tgt, tgtFocus: [1230, 1240], tgtEdges: [1220, 1230], tgtBadge: { 1230: '30 已备好挂在 40 左手' },
+          leftCap: '③ 倒放执行 2/3：逆B（左旋 30）',
+          rightCap: '目标蓝图 T<sub>B</sub>（40 已就位准备登顶）',
+          txt: '<strong>第三幕 · 逆B（左旋 30）</strong>：对应录像 B（曾右旋 40 提 30），倒放就选 <strong>30 左旋</strong>——30 折到 40 左手，让 40 升到 20 的正右方，为下一步 40 登顶铺好路！'
+        };
+      }
+      cur = rotateLeft(cur); // 逆A: 左旋 20 → 40(20(10, 30), 50)
+      return {
+        cur, curFocus: [1140], curBadge: { 1140: '逆A：左旋 20 → 精确重合 ✓' },
+        tgt, tgtFocus: [1240], tgtEdges: [1220, 1210, 1230, 1250], tgtBadge: { 1240: '完全同构 ✓' },
+        leftCap: '③ 倒放执行 3/3：逆A（左旋 20 → 完工！）',
+        rightCap: '目标蓝图 T<sub>B</sub>（100% 重合 ✓）',
+        txt: '<strong>第三幕完成 · 逆A（左旋 20 → 变形成功！）</strong>：对应录像 A（曾右旋 40 提 20），最后选 <strong>20 左旋</strong>——40 登顶、20 折回左下，原 40 左手的 30 自动交接给 20 右手！全程仅 5 次单旋（上界 ≤ 2(n−1)）！'
+      };
     }
 
     const st = state.s11Step;
     const f = buildStep(st);
-    const targetTree = mkTarget();
 
-    $('#storyEyebrow').textContent = '单旋是保持中序不变的可逆代数变换：T_A —右旋→ 右链 —左旋→ T_B，总步数 ≤ 2(n−1)';
+    // 选点倒放对照条数据（清晰呈现“拆 T_B 录像 A/B/C”与“倒放左旋 逆C/逆B/逆A”的一一对应）
+    const recItems = [
+      { code: 'A', label: 'A 拆:右旋40(提20)', done: st >= 4, now: st === 3 },
+      { code: 'B', label: 'B 拆:右旋40(提30)', done: st >= 5, now: st === 4 },
+      { code: 'C', label: 'C 拆:右旋20(提10)', done: st >= 6, now: st === 5 }
+    ];
+    const invItems = [
+      { label: '逆C:左旋10', done: st > 6, now: st === 6 },
+      { label: '逆B:左旋30', done: st > 7, now: st === 7 },
+      { label: '逆A:左旋20', done: st > 8, now: st === 8 }
+    ];
+
+    $('#storyEyebrow').innerHTML = '左旋选点核心法则：把目标树 T<sub>B</sub> 也右旋拆成右链记下每步，再倒序并把「右旋提 x」改成「左旋 x」';
     if (!$('#s11Cur')) {
       mount.innerHTML =
         `<div class="leanStage isDual">` +
         `<div class="dualHead">` +
-        `<div><h2 class="storyTitle">作业拓展 DS3：任意同键 BST 可用单旋互变</h2>` +
-        `<p class="promptText">先用右旋把任意 BST 拉成唯一右单链，再把目标树的拉链步骤反向左旋回来。</p></div>` +
-        `<div class="leanCtrl" style="width:auto;"><div id="s11Dots"></div><button class="sketchBtn" id="s11Go"></button></div>` +
+        `<div><h2 class="storyTitle">作业拓展：任意同键 BST 可用单旋互变</h2>` +
+        `<p class="promptText">不止拉成右链：亲眼看右图如何把 T<sub>B</sub> 也拆成右链，再倒放成左旋清单逐个选点还原！</p></div>` +
+        `<div class="leanCtrl" style="width:auto;"><div id="s11Dots"></div><button type="button" class="back" id="s11Back">← 上一步</button><button class="sketchBtn" id="s11Go"></button></div>` +
         `</div>` +
         `<div class="dualCanvas">` +
-        `<div class="leanViz"><div class="paneCap" id="s11Cap">当前变形中的树</div><svg id="s11Cur" viewBox="0 0 460 285" role="img" aria-label="单旋变形过程"></svg></div>` +
-        `<div class="leanViz"><div class="paneCap">目标 BST（T<sub>B</sub>）</div><svg id="s11Tgt" viewBox="0 0 460 285" role="img" aria-label="目标 BST"></svg></div>` +
+        `<div class="leanViz"><div class="paneCap" id="s11Cap"></div><svg id="s11Cur" viewBox="0 0 460 278" role="img" aria-label="单旋变形过程"></svg></div>` +
+        `<div class="leanViz"><div class="paneCap" id="s11TgtCap"></div><svg id="s11Tgt" viewBox="0 0 460 278" role="img" aria-label="目标 BST 与拆链演示"></svg></div>` +
         `</div>` +
+        `<div class="seqTrack" id="s11Plan" style="flex-wrap:wrap;row-gap:6px;"></div>` +
         `<div class="formulaReveal" id="s11Txt"></div>` +
         `<div class="invStrip" id="s11Inv"></div>` +
-        `<details class="cornerNote"><summary>证明思路与 DSW / 自顶向下无回溯删除的联系</summary><div class="noteBody">① 右链化：每次把根路径上任意含左子的结点右旋，右链长度严格 +1，至多 n−1 步到达唯一右链。② 可逆性：左旋是右旋的逆运算，对目标树 T<sub>B</sub> 的右链化序列倒序做左旋即可还原 T<sub>B</sub>，总单旋数 ≤ 2n−2（DSW 完全平衡算法正是先右链化再按批左旋）。此外，DS3 另一题用删除前 BF 寻找 LastNode 锚点，可实现自顶向下无回溯 AVL 删除。</div></details>` +
+        `<details class="cornerNote"><summary>证明思路与 DSW / 自顶向下无回溯删除的联系</summary><div class="noteBody">① 右链化：每次把右脊柱上任意含左子的结点右旋，右链长度严格 +1，至多 n−1 步到达唯一右链。② 可逆性与左旋选点：若右旋父结点 p 把其左子 x 提上右脊柱，则其唯一逆运算正是<strong>左旋 x</strong>（把 x 重新折回 p 的左手）。因此只需把目标树 T<sub>B</sub> 的右链化序列 A→B→C <strong>完全倒序</strong>并将每次「右旋提 x」改为「左旋 x」，即得从右链变出 T<sub>B</sub> 的精确选点顺序，总单旋数 ≤ 2(n−1)（DSW 完全平衡算法正是先右链化再按批左旋）。此外，另一类拓展思路利用删除前的 BF 寻找 LastNode 锚点，可实现自顶向下无回溯 AVL 删除。</div></details>` +
         `</div>`;
-      $('#s11Go').onclick = () => { state.s11Step = (state.s11Step + 1) % 6; renderS11(); };
+      $('#s11Back').onclick = () => { if (state.s11Step > 0) { state.s11Step--; renderS11(); } };
+      $('#s11Go').onclick = () => { state.s11Step = (state.s11Step + 1) % 9; renderS11(); };
     }
 
     const cCur = $('#s11Cur')._btc || ($('#s11Cur')._btc = new BinaryTreeCanvas($('#s11Cur')));
     const cTgt = $('#s11Tgt')._btc || ($('#s11Tgt')._btc = new BinaryTreeCanvas($('#s11Tgt')));
-    cCur.draw(f.tree, { focusIds: f.focus, badges: f.badge });
-    cTgt.draw(targetTree, { focusIds: st === 5 ? [1240] : [] });
-    $('#s11Cap').textContent = st <= 2 ? `阶段一：右旋拉成右单链（已转 ${st} 次）` : `阶段二：反向左旋拼出目标树（共转 ${st} 次）`;
-    $('#s11Dots').innerHTML = microDotsHtml(st, 6);
-    $('#s11Go').textContent = ['① 右旋 30', '② 右旋 20 → 右链', '③ 左旋 10', '④ 左旋 30', '⑤ 左旋 20 → 完工', '重播'][st];
-    $('#s11Txt').className = 'formulaReveal' + (st === 5 ? ' isOk' : '');
+    cCur.draw(f.cur, { focusIds: f.curFocus, badges: f.curBadge });
+    cTgt.draw(f.tgt, { focusIds: f.tgtFocus, activeEdgeToIds: f.tgtEdges, badges: f.tgtBadge });
+    $('#s11Cap').innerHTML = f.leftCap;
+    $('#s11TgtCap').innerHTML = f.rightCap;
+    $('#s11Dots').innerHTML = microDotsHtml(st, 9);
+    $('#s11Back').disabled = st === 0;
+    $('#s11Go').textContent = [
+      '① 拆起始树：右旋 30',
+      '② 拆起始树：右旋 20 → 右链',
+      '③ 拆目标树录像 A：右旋 40',
+      '④ 拆目标树录像 B：右旋 40',
+      '⑤ 拆目标树录像 C：右旋 20',
+      '⑥ 倒放 逆C：左旋 10',
+      '⑦ 倒放 逆B：左旋 30',
+      '⑧ 倒放 逆A：左旋 20 → 完工',
+      '重播'
+    ][st];
+    $('#s11Plan').innerHTML =
+      `<span>拆 T<sub>B</sub> 录像：</span>` +
+      recItems.map(x => `<span class="seqChip ${x.done ? 'isDone' : ''} ${x.now ? 'isNow' : ''}">${x.label}</span>`).join('') +
+      `<span style="margin:0 4px;color:var(--copper);font-weight:700;">⇄ 倒序改左旋：</span>` +
+      invItems.map(x => `<span class="seqChip ${x.done ? 'isDone' : ''} ${x.now ? 'isNow' : ''}">${x.label}</span>`).join('');
+    $('#s11Txt').className = 'formulaReveal' + (st === 8 ? ' isOk' : '');
     $('#s11Txt').innerHTML = f.txt;
-    $('#s11Inv').innerHTML = `${inorderHtml(f.tree)}<span>阶段：<b class="${st === 5 ? 'ok' : ''}">${st <= 2 ? '右旋拉链' : st < 5 ? '反向左旋' : '完全同构 ✓'}</b></span>`;
+    $('#s11Inv').innerHTML = `${inorderHtml(f.cur)}<span>当前幕：<b class="${st === 8 ? 'ok' : ''}">${st <= 2 ? '一、T<sub>A</sub> 右旋成链' : st <= 5 ? '二、拆 T<sub>B</sub> 录下逆序' : st < 8 ? '三、倒放左旋拼 T<sub>B</sub>' : '完全同构 ✓'}</b></span>`;
   }
 
   // 屏 12：10 → 100 → 1,000 → 10,000 步真代码实测（BST vs AVL）
@@ -1859,6 +2019,7 @@
         `<p class="promptText">拖动高度 h = 1..6，亲眼把左侧 N(h−1) 块 + 右侧 N(h−2) 块 + 1 根拼出斐波那契最小树。</p></div>` +
         `<div class="leanCtrl" style="width:auto;">` +
         `<label class="leanSlider" style="width:auto;">高度 h <input type="range" id="s13Range" min="1" max="6" step="1" value="${h}"><b id="s13Val">${h}</b></label>` +
+        `<button type="button" class="back" id="s13Back">← 上一层</button>` +
         `<button class="sketchBtn" id="s13Step">递推下一层 h+1</button>` +
         `</div></div>` +
         `<div class="dualCanvas">` +
@@ -1870,6 +2031,7 @@
         `<details class="cornerNote"><summary>注：关于 F<sub>h+2</sub> − 1 与 F<sub>h+3</sub> − 1 两种写法的区别</summary><div class="noteBody">本讲按结点层数计树高（空树 h=0、单结点 h=1），配合 F₁=1, F₂=1, F₃=2… 得 N(h) = F<sub>h+2</sub> − 1；若按边数计树高（空树 h=−1、单结点 h=0），下标平移 1 即写作 N(h) = F<sub>h+3</sub> − 1，对应的完全是同一棵树！</div></details>` +
         `</div>`;
       $('#s13Range').addEventListener('input', e => { state.s13H = Number(e.target.value); renderS13(); });
+      $('#s13Back').onclick = () => { if (state.s13H > 1) { state.s13H--; $('#s13Range').value = state.s13H; renderS13(); } };
       $('#s13Step').onclick = () => { state.s13H = state.s13H >= 6 ? 1 : state.s13H + 1; $('#s13Range').value = state.s13H; renderS13(); };
     }
 
@@ -1879,6 +2041,7 @@
     $('#s13TreeCap').textContent = `真实最小 AVL 树（h = ${h}，最少 ${nh} 结点，非叶 BF 全为 −1）`;
     const c = $('#s13Tree')._btc || ($('#s13Tree')._btc = new BinaryTreeCanvas($('#s13Tree')));
     c.draw(built, { focusIds: built ? [built.id] : [], subs, maxDx: 62, maxDy: 62 });
+    $('#s13Back').disabled = h <= 1;
     $('#s13Step').textContent = h < 6 ? `递推下一层 (h = ${h + 1})` : '回到 h = 1';
     $('#s13Rev').innerHTML =
       `当 h = <b>${h}</b> 时，最少需要 <strong>N(${h}) = ${nh}</strong> 个结点` +
@@ -1975,7 +2138,7 @@
         `<h2 class="storyTitle">证明 ②：推出 h &lt; 1.44 log₂(n+2)</h2>` +
         `<p class="promptText">把上一屏的斐波那契下界翻过来取对数，直接得到严格对数高度上界。</p>` +
         `<div id="s14Dots"></div>` +
-        `<div class="leanCtrl"><button class="sketchBtn" id="s14Go"></button></div>` +
+        `<div class="leanCtrl"><button type="button" class="back" id="s14Back">← 上一步</button><button class="sketchBtn" id="s14Go"></button></div>` +
         `<div class="leanCtrl" id="s14NRow" hidden>` +
         `<span style="font-size:13.5px;color:var(--sub);">规模 n：</span>` +
         `<button class="pillBtn" data-n14="100" aria-pressed="${nVal === 100}">100</button>` +
@@ -1985,6 +2148,7 @@
         `</div>` +
         `<div class="formulaReveal" id="s14Txt"></div>` +
         `</div></div>`;
+      $('#s14Back').onclick = () => { if (state.s14Step > 0) { state.s14Step--; renderS14(); } };
       $('#s14Go').onclick = () => { state.s14Step = (state.s14Step + 1) % 3; renderS14(); };
       mount.querySelectorAll('[data-n14]').forEach(b => {
         b.onclick = () => { state.s14N = Number(b.dataset.n14); renderS14(); };
@@ -1993,6 +2157,7 @@
 
     $('#s14Svg').innerHTML = drawBoundProofSvg(st, nVal);
     $('#s14Dots').innerHTML = microDotsHtml(st, 3);
+    $('#s14Back').disabled = st === 0;
     $('#s14Go').textContent = st === 0 ? '① 两边取对数反解 h' : st === 1 ? '② 对比三类树高度条' : '重播';
     $('#s14NRow').hidden = st !== 2;
     mount.querySelectorAll('[data-n14]').forEach(b =>
@@ -2146,7 +2311,7 @@
   document.querySelectorAll('[data-pol]').forEach(b => {
     b.onclick = () => {
       state.sbPolicy = b.dataset.pol;
-      renderSandbox(`双孩子删除替换已切为「${state.sbPolicy === 'succ' ? '右子树最小后继' : '左子树最大前驱 (DS2)'}」。`);
+      renderSandbox(`双孩子删除替换已切为「${state.sbPolicy === 'succ' ? '右子树最小后继' : '左子树最大前驱'}」。`);
     };
   });
 

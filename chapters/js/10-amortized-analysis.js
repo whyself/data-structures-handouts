@@ -512,7 +512,7 @@
       spike: '表满扩容搬 C 项 O(n)；缩容搬 n′ 项 O(n)',
       phi: '2× 扩 + 1/4 缩：Φ = 2n − C (n ≥ C/2)，C/2 − n (n < C/2)',
       deduct: '扩容时 Φ 从 C 骤降至 2，ΔΦ = 2 − C 抵消 C 次搬移（ĉ = 3）；1/4 缩容时 Φ 从 C/4 归 0，精准抵消搬移（ĉ = 2）。',
-      bound: 'Insert / Delete 均摊 O(1)', source: 'Hashing.pptx p19–p25 · DS5',
+      bound: 'Insert / Delete 均摊 O(1)', source: '动态数组扩容缩容 · 作业拓展',
       gotoScreen: 3, link: null, linkText: '回看本讲屏 4 →'
     },
     {
@@ -520,7 +520,7 @@
       spike: 'MultiPop 连弹 s 项 O(n)；Increment 连翻 w 位 O(w)',
       phi: '栈：Φ = s（元素数）；计数器：Φ = b（比特 1 的个数）',
       deduct: 'MultiPop 弹 r 项时 ΔΦ = −r ⇒ ĉ = 0（Push 均摊 2）；计数器清零 t 个 1 并置位 1 个 0，实际 t+1、ΔΦ = 1−t ⇒ ĉ = 2。',
-      bound: '各操作均摊 O(1)', source: 'Hashing.pptx p24, p26',
+      bound: '各操作均摊 O(1)', source: '栈 MultiPop 与二进制计数器',
       gotoScreen: 7, link: null, linkText: '回看本讲屏 8 →'
     },
     {
@@ -528,7 +528,7 @@
       spike: '单次沿单链旋转至根可达 O(n) 步',
       phi: 'Φ(T) = ∑ r(v)，其中秩 r(v) = log₂ size(v)',
       deduct: '每步 Zig-Zig / Zig-Zag 满足 ĉ ≤ 3(r′(x) − r(x))，望远镜求和全过程总均摊 ≤ 3(r(root) − r(x)) + 1 = O(log n)。',
-      bound: 'Find / Insert / Delete 均摊 O(log n)', source: '伸展树.pptx p16–p24 · DS6',
+      bound: 'Find / Insert / Delete 均摊 O(log n)', source: '第 05 讲 · 伸展树（作业拓展）',
       link: '05-splay-tree.html', linkText: '前往 05 伸展树 →'
     },
     {
@@ -536,7 +536,7 @@
       spike: '失衡拍平重建整棵子树 O(|v|)',
       phi: 'Φ(T) = D（墓碑数）+ ∑ 偏斜量 φ′(v)',
       deduct: '结点 v 触发重建前必积累 Ω(|v|) 次插入，重建为完美平衡树后偏斜势能归零，恰好支付重建开销。',
-      bound: 'Insert / Delete 均摊 O(log n)', source: 'ScapegoatTree.pdf · DS4',
+      bound: 'Insert / Delete 均摊 O(log n)', source: '第 06 讲 · 替罪羊树（作业拓展）',
       link: '06-scapegoat-dsw.html', linkText: '前往 06 替罪羊树 →'
     },
     {
@@ -544,7 +544,7 @@
       spike: 'ExtractMin 合并 O(n) 棵树；DecreaseKey 级联剪切 c 次',
       phi: 'Φ(H) = t(H) + 2m(H)（根表树数 + 2×标黑结点数）',
       deduct: '每次树合并令 t 减 1 抵消合并费；每次级联剪切消 1 标记（−2）增 1 根（+1），ΔΦ = −1 抵消剪切费。',
-      bound: 'Insert/Merge/DecKey O(1)，ExtractMin O(log n)', source: '斐波那契堆.pptx p1–p30',
+      bound: 'Insert/Merge/DecKey O(1)，ExtractMin O(log n)', source: '第 09 讲 · 斐波那契堆',
       link: '09-fibonacci-heap.html', linkText: '前往 09 斐波那契堆 →'
     },
     {
@@ -552,8 +552,8 @@
       spike: '单次路径压缩 cFind 沿长 k 路径改指针 O(log n)',
       phi: '按秩分组记账法：group(v) = log*(1 + rank(v))',
       deduct: 'cFind 对同组边每条记账 −2 抵消指针重写，跨组边至多 log*(n+1) 条；每次抵扣父秩必增，每结点抵扣上限可被 makeSet 预存覆盖。',
-      bound: 'n 次建集 + m 次操作共 O((n+m) log* n)', source: '8、并查集.pptx p26–p43',
-      link: null, linkText: '源自课件 8、并查集.pptx'
+      bound: 'n 次建集 + m 次操作共 O((n+m) log* n)', source: '并查集（路径压缩 + 按秩合并）',
+      link: null, linkText: '经典拓展：并查集'
     }
   ];
 
@@ -936,7 +936,7 @@
 
   /* --- 屏 5：任意 N 倍扩容（1.5× / 2× / 3×）：时间与空间权衡 --- */
   function renderS5() {
-    $('#storyEyebrow').textContent = '对应 DS5 作业：只要扩容倍数 N > 1，均摊恒为常数 (2N−1)/(N−1)；N 越小越省内存、搬家越勤';
+    $('#storyEyebrow').textContent = '作业拓展：只要扩容倍数 N > 1，均摊恒为常数 (2N−1)/(N−1)；N 越小越省内存、搬家越勤';
     if (!$('#s5NRange')) {
       mount.innerHTML =
         `<div class="leanStage">` +

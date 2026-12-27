@@ -779,12 +779,13 @@
       `<h2 class="storyTitle">痛点 ①：AVL 删除为何可能连转一路？</h2>` +
       `<p class="promptText">频繁插入删除的场景（如 std::map、内核调度）里，我们想要一棵高度仍是 O(log n)、但旋转极少的树。</p>` +
       microDotsHtml(st, frames.length) +
-      `<div class="leanCtrl"><button class="sketchBtn" id="s1Go">${st < frames.length - 1 ? ['① 删掉叶 15', '② 对 17 左旋', '③ 对根 13 右旋'][st] : '重播'}</button></div>` +
+      `<div class="leanCtrl"><button type="button" class="back" id="s1Back"${st === 0 ? ' disabled' : ''}>← 上一步</button><button class="sketchBtn" id="s1Go">${st < frames.length - 1 ? ['① 删掉叶 15', '② 对 17 左旋', '③ 对根 13 右旋'][st] : '重播'}</button></div>` +
       `<div class="formulaReveal">${f.txt}</div>` +
       `</div></div>`;
 
     const c = new BinaryTreeCanvas($('#s1Svg'));
     c.draw(f.tree, { focusIds: f.focus, badges: f.badges });
+    $('#s1Back').onclick = () => { state.s1Step = Math.max(0, state.s1Step - 1); renderS1(); };
     $('#s1Go').onclick = () => { state.s1Step = (state.s1Step + 1) % frames.length; renderS1(); };
   }
 
@@ -945,7 +946,7 @@
       `<div class="dualHead">` +
       `<div><h2 class="storyTitle">情况 A（叔叔是红 · 4-Key 溢出）：colorFlip 慢动作</h2>` +
       `<p class="promptText">把黑祖父的黑色下分给两个红孩子，零旋转完成 4 阶 B 树分裂。</p></div>` +
-      `<div class="leanCtrl" style="width:auto;">${microDotsHtml(st, 3)}<button class="sketchBtn" id="s6Go">${st < 2 ? '下一步' : '重播'}</button></div>` +
+      `<div class="leanCtrl" style="width:auto;">${microDotsHtml(st, 3)}<button type="button" class="back" id="s6Back"${st === 0 ? ' disabled' : ''}>← 上一步</button><button class="sketchBtn" id="s6Go">${st < 2 ? '下一步' : '重播'}</button></div>` +
       `</div>` +
       `<div class="dualCanvas">` +
       `<div class="leanViz"><div class="paneCap">红黑树（注意 4 条路径黑高核验）</div><svg id="s6Rb" viewBox="0 0 540 280" role="img"></svg></div>` +
@@ -956,6 +957,7 @@
 
     renderDiagramSvg($('#s6Rb'), f);
     drawBTree($('#s6B4'), f.b4);
+    $('#s6Back').onclick = () => { state.s6Step = Math.max(0, state.s6Step - 1); renderS6(); };
     $('#s6Go').onclick = () => { state.s6Step = (state.s6Step + 1) % 3; renderS6(); };
   }
 
@@ -1015,14 +1017,16 @@
         `<h2 class="storyTitle">情况 B1（叔黑 · LL 直线）：单旋交接 T₃</h2>` +
         `<p class="promptText">点击逐步慢放，紧盯 <b>T₃</b> 的移动与 4 棵黑根子树的黑高计数。</p>` +
         `<div id="s7Dots"></div>` +
-        `<div class="leanCtrl"><button class="sketchBtn" id="s7Go"></button></div>` +
+        `<div class="leanCtrl"><button type="button" class="back" id="s7Back">← 上一步</button><button class="sketchBtn" id="s7Go"></button></div>` +
         `<div class="formulaReveal" id="s7Txt"></div>` +
         `<div class="invStrip" id="s7Inv"></div>` +
         `</div></div>`;
+      $('#s7Back').onclick = () => { state.s7Step = Math.max(0, state.s7Step - 1); renderS7(); };
       $('#s7Go').onclick = () => { state.s7Step = (state.s7Step + 1) % 3; renderS7(); };
     }
     renderDiagramSvg($('#s7Svg'), f);
     $('#s7Dots').innerHTML = microDotsHtml(st, 3);
+    $('#s7Back').disabled = st === 0;
     $('#s7Go').textContent = st === 0 ? '① 对 60 执行右旋' : st === 1 ? '② 改色（40黑 · 60红）' : '重播';
     $('#s7Txt').className = 'formulaReveal' + (st === 2 ? ' isOk' : '');
     $('#s7Txt').innerHTML = f.txt;
@@ -1099,14 +1103,16 @@
         `<h2 class="storyTitle">情况 B2（叔黑 · LR 折线）：两步旋转慢放</h2>` +
         `<p class="promptText">把双旋拆成两步单旋：先对父左旋拉直成 LL，再对祖父右旋。</p>` +
         `<div id="s8Dots"></div>` +
-        `<div class="leanCtrl"><button class="sketchBtn" id="s8Go"></button></div>` +
+        `<div class="leanCtrl"><button type="button" class="back" id="s8Back">← 上一步</button><button class="sketchBtn" id="s8Go"></button></div>` +
         `<div class="formulaReveal" id="s8Txt"></div>` +
         `<div class="invStrip" id="s8Inv"></div>` +
         `</div></div>`;
+      $('#s8Back').onclick = () => { state.s8Step = Math.max(0, state.s8Step - 1); renderS8(); };
       $('#s8Go').onclick = () => { state.s8Step = (state.s8Step + 1) % 4; renderS8(); };
     }
     renderDiagramSvg($('#s8Svg'), f);
     $('#s8Dots').innerHTML = microDotsHtml(st, 4);
+    $('#s8Back').disabled = st === 0;
     $('#s8Go').textContent = ['① 对 20 左旋拉直', '② 对 60 右旋', '③ 改色（40黑·60红）', '重播'][st];
     $('#s8Txt').className = 'formulaReveal' + (st === 3 ? ' isOk' : '');
     $('#s8Txt').innerHTML = f.txt;
@@ -1130,7 +1136,7 @@
       `<div class="dualHead">` +
       `<div><h2 class="storyTitle">插入实战：课件原例连插 70 → 85 → 90</h2>` +
       `<p class="promptText">一帧一个动作，亲眼看“翻转上传 → 撞黑叔 → RR 单旋终结”的完整接力。</p></div>` +
-      `<div class="leanCtrl" style="width:auto;">${microDotsHtml(st, frames.length)}<button class="sketchBtn" id="s9Go">${st < frames.length - 1 ? '下一步' : '重播'}</button></div>` +
+      `<div class="leanCtrl" style="width:auto;">${microDotsHtml(st, frames.length)}<button type="button" class="back" id="s9Back"${st === 0 ? ' disabled' : ''}>← 上一步</button><button class="sketchBtn" id="s9Go">${st < frames.length - 1 ? '下一步' : '重播'}</button></div>` +
       `</div>` +
       `<div class="dualCanvas">` +
       `<div class="leanViz"><div class="paneCap">红黑树</div><svg id="s9Rb" viewBox="0 0 500 225" role="img"></svg></div>` +
@@ -1141,6 +1147,7 @@
     const c = new BinaryTreeCanvas($('#s9Rb'));
     c.draw(f.rb, { focusIds: f.focus, badges: f.badge });
     drawBTree($('#s9B4'), rbToB4(f.rb));
+    $('#s9Back').onclick = () => { state.s9Step = Math.max(0, state.s9Step - 1); renderS9(); };
     $('#s9Go').onclick = () => { state.s9Step = (state.s9Step + 1) % frames.length; renderS9(); };
   }
 
@@ -1182,6 +1189,7 @@
       `<button class="pillBtn" data-c10="redLeaf" aria-pressed="${cs === 'redLeaf'}">② 删红叶</button>` +
       `<button class="pillBtn" data-c10="blackRed" aria-pressed="${cs === 'blackRed'}">③ 黑+红子</button>` +
       `<button class="pillBtn isOrange" data-c10="blackLeaf" aria-pressed="${cs === 'blackLeaf'}">④ 纯黑叶!</button>` +
+      `<button type="button" class="back" id="s10Back"${st === 0 ? ' disabled' : ''}>← 上一步</button>` +
       `<button class="sketchBtn" id="s10Go">${st === 0 ? '执行这一步' : '还原'}</button>` +
       `</div>` +
       `<div class="formulaReveal ${st === 1 && cs !== 'blackLeaf' ? 'isOk' : ''}">${f.txt}</div>` +
@@ -1189,6 +1197,7 @@
     const c = new BinaryTreeCanvas($('#s10Svg'));
     c.draw(f.t, { focusIds: f.focus, badges: f.badge });
     mount.querySelectorAll('[data-c10]').forEach(b => { b.onclick = () => { state.s10Case = b.dataset.c10; state.s10Step = 0; renderS10(); }; });
+    $('#s10Back').onclick = () => { state.s10Step = Math.max(0, state.s10Step - 1); renderS10(); };
     $('#s10Go').onclick = () => { state.s10Step = (state.s10Step + 1) % 2; renderS10(); };
   }
 
@@ -1313,13 +1322,14 @@
         `<button class="pillBtn isOrange" data-c11="case1" aria-pressed="${state.s11Case === 'case1'}">近侄红 (Case 1 · 2 旋)</button>` +
         `</div>` +
         `<div id="s11Dots"></div>` +
-        `<div class="leanCtrl"><button class="sketchBtn" id="s11Go"></button></div>` +
+        `<div class="leanCtrl"><button type="button" class="back" id="s11Back">← 上一步</button><button class="sketchBtn" id="s11Go"></button></div>` +
         `<div class="formulaReveal" id="s11Txt"></div>` +
         `<div class="invStrip" id="s11Inv"></div>` +
         `</div></div>`;
       mount.querySelectorAll('[data-c11]').forEach(b => {
         b.onclick = () => { state.s11Case = b.dataset.c11; state.s11Step = 0; renderS11(); };
       });
+      $('#s11Back').onclick = () => { state.s11Step = Math.max(0, state.s11Step - 1); renderS11(); };
       $('#s11Go').onclick = () => {
         const len = state.s11Case === 'case3' ? 3 : 4;
         state.s11Step = (state.s11Step + 1) % len;
@@ -1329,6 +1339,7 @@
     mount.querySelectorAll('[data-c11]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c11 === state.s11Case)));
     renderDiagramSvg($('#s11Svg'), f);
     $('#s11Dots').innerHTML = microDotsHtml(st, fs.length);
+    $('#s11Back').disabled = st === 0;
     $('#s11Go').textContent = st < fs.length - 1 ? '下一步慢放' : '重播';
     $('#s11Txt').className = 'formulaReveal' + (st === fs.length - 1 ? ' isOk' : '');
     $('#s11Txt').innerHTML = f.txt;
@@ -1418,13 +1429,14 @@
         `<button class="pillBtn isOrange" data-c12="case5">父也黑 (Case 5 · 0 旋上传)</button>` +
         `</div>` +
         `<div id="s12Dots"></div>` +
-        `<div class="leanCtrl"><button class="sketchBtn" id="s12Go"></button></div>` +
+        `<div class="leanCtrl"><button type="button" class="back" id="s12Back">← 上一步</button><button class="sketchBtn" id="s12Go"></button></div>` +
         `<div class="formulaReveal" id="s12Txt"></div>` +
         `<div class="invStrip" id="s12Inv"></div>` +
         `</div></div>`;
       mount.querySelectorAll('[data-c12]').forEach(b => {
         b.onclick = () => { state.s12Case = b.dataset.c12; state.s12Step = 0; renderS12(); };
       });
+      $('#s12Back').onclick = () => { state.s12Step = Math.max(0, state.s12Step - 1); renderS12(); };
       $('#s12Go').onclick = () => {
         const len = state.s12Case === 'case2' ? 3 : 2;
         state.s12Step = (state.s12Step + 1) % len;
@@ -1434,6 +1446,7 @@
     mount.querySelectorAll('[data-c12]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c12 === state.s12Case)));
     renderDiagramSvg($('#s12Svg'), f);
     $('#s12Dots').innerHTML = microDotsHtml(st, fs.length);
+    $('#s12Back').disabled = st === 0;
     $('#s12Go').textContent = st < fs.length - 1 ? '下一步慢放' : '重播';
     $('#s12Txt').className = 'formulaReveal' + (st === fs.length - 1 && isC2 ? ' isOk' : '');
     $('#s12Txt').innerHTML = f.txt;
@@ -1500,7 +1513,7 @@
         `<div class="dualHead">` +
         `<div><h2 class="storyTitle">补缺 ③：兄弟是红的（Case 4 两阶段慢放）</h2>` +
         `<p class="promptText">对照右侧 4 阶 B 树，看明白为什么前 3 步其实只是在换编码、第 4 步一举收工。</p></div>` +
-        `<div class="leanCtrl" style="width:auto;"><div id="s13Dots"></div><button class="sketchBtn" id="s13Go"></button></div>` +
+        `<div class="leanCtrl" style="width:auto;"><div id="s13Dots"></div><button type="button" class="back" id="s13Back">← 上一步</button><button class="sketchBtn" id="s13Go"></button></div>` +
         `</div>` +
         `<div class="dualCanvas">` +
         `<div class="leanViz"><div class="paneCap">红黑树慢动作</div><svg id="s13Rb" viewBox="0 0 500 284" role="img"></svg></div>` +
@@ -1508,11 +1521,13 @@
         `</div>` +
         `<div class="formulaReveal" id="s13Txt"></div>` +
         `</div>`;
+      $('#s13Back').onclick = () => { state.s13Step = Math.max(0, state.s13Step - 1); renderS13(); };
       $('#s13Go').onclick = () => { state.s13Step = (state.s13Step + 1) % 4; renderS13(); };
     }
     renderDiagramSvg($('#s13Rb'), f);
     drawBTree($('#s13B4'), f.b4);
     $('#s13Dots').innerHTML = microDotsHtml(st, 4);
+    $('#s13Back').disabled = st === 0;
     $('#s13Go').textContent = ['① 对 40 左旋', '② 换色（60黑·40红）', '③ 红父下一次收工', '重播'][st];
     $('#s13Txt').className = 'formulaReveal' + (st === 3 ? ' isOk' : '');
     $('#s13Txt').innerHTML = f.txt;
@@ -1541,6 +1556,7 @@
       `<div class="leanCtrl" style="width:auto;">` +
       `<button class="pillBtn" data-m14="ins" aria-pressed="${isIns}">无回溯插入</button>` +
       `<button class="pillBtn" data-m14="del" aria-pressed="${!isIns}">无回溯删除</button>` +
+      `<button type="button" class="back" id="s14Back"${st === 0 ? ' disabled' : ''}>← 上一步</button>` +
       `<button class="sketchBtn" id="s14Go">${st < fs.length - 1 ? `下一步 (${st + 1}/${fs.length})` : '重播'}</button>` +
       `</div></div>` +
       `<div class="dualCanvas">` +
@@ -1553,6 +1569,7 @@
     c.draw(f.rb, { focusIds: f.focus, badges: f.badge });
     drawBTree($('#s14B4'), rbToB4(f.rb));
     mount.querySelectorAll('[data-m14]').forEach(b => { b.onclick = () => { state.s14Mode = b.dataset.m14; state.s14Step = 0; renderS14(); }; });
+    $('#s14Back').onclick = () => { state.s14Step = Math.max(0, state.s14Step - 1); renderS14(); };
     $('#s14Go').onclick = () => { state.s14Step = (state.s14Step + 1) % fs.length; renderS14(); };
   }
 
@@ -1619,10 +1636,11 @@
       `<h2 class="storyTitle">证明 ①：高度为何必 ≤ 2 log₂(n + 1)？</h2>` +
       `<p class="promptText">把任意红黑树分两步拆开：先抽掉红点数满黑树，再把红点塞回间隔。</p>` +
       microDotsHtml(st, 3) +
-      `<div class="leanCtrl"><button class="sketchBtn" id="s16Btn">${st === 0 ? '① 抽掉红点，数满黑树' : st === 1 ? '② 把红点插回间隔' : '重播'}</button></div>` +
+      `<div class="leanCtrl"><button type="button" class="back" id="s16Back"${st === 0 ? ' disabled' : ''}>← 上一步</button><button class="sketchBtn" id="s16Btn">${st === 0 ? '① 抽掉红点，数满黑树' : st === 1 ? '② 把红点插回间隔' : '重播'}</button></div>` +
       `<div class="formulaReveal ${st === 2 ? 'isOk' : ''}">${msgs[st]}</div>` +
       `</div></div>`;
     $('#s16Svg').innerHTML = drawHeightProofSvg(st);
+    $('#s16Back').onclick = () => { state.s16Step = Math.max(0, state.s16Step - 1); renderS16(); };
     $('#s16Btn').onclick = () => { state.s16Step = (state.s16Step + 1) % 3; renderS16(); };
   }
 

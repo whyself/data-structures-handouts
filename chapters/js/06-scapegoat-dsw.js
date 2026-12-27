@@ -980,15 +980,17 @@
         `<h2 class="storyTitle">遇到不能旋转的树怎么办？替罪羊树思路</h2>` +
         `<p class="promptText">带高维或复杂聚合信息的树（如 k-d 树）没法做旋转，红黑树规则也繁琐。替罪羊树平时像普通 BST 直接插，只在子树歪超比例 α 时整棵原地重排。</p>` +
         `<div id="s1Dots"></div>` +
-        `<div class="leanCtrl"><button class="sketchBtn" id="s1Next"></button></div>` +
+        `<div class="leanCtrl"><button type="button" class="back" id="s1Back">← 上一步</button><button class="sketchBtn" id="s1Next"></button></div>` +
         `<div class="formulaReveal" id="s1Rev"></div>` +
         `<div class="invStrip" id="s1Inv"></div>` +
         `</div></div>`;
       activeStoryCanvas = new BinaryTreeCanvas($('#s1Svg'));
+      $('#s1Back').onclick = () => { if (state.s1Step > 0) { state.s1Step--; renderS1(); } };
       $('#s1Next').onclick = () => { state.s1Step = (state.s1Step + 1) % 3; renderS1(); };
     }
     activeStoryCanvas.draw(root, { focusIds, badges, subs });
     $('#s1Dots').innerHTML = microDotsHtml(st, 3);
+    $('#s1Back').disabled = (st === 0);
     $('#s1Next').textContent = ['① 插入 60（观察歪斜）', '② 整棵原地重建', '重播'][st];
     $('#s1Rev').className = 'formulaReveal' + (st === 2 ? ' isOk' : '');
     $('#s1Rev').innerHTML = msgs[st];
@@ -1060,11 +1062,12 @@
         `<h2 class="storyTitle">核心指标：α-重量平衡与寻找最高替罪羊</h2>` +
         `<p class="promptText">给定 α = 0.7，插入导致深度超标后，沿插入路径向上检查 size(child) &gt; α·size(node)，取最靠近根的失衡祖先。</p>` +
         `<div id="s2Dots"></div>` +
-        `<div class="leanCtrl"><button class="sketchBtn" id="s2Next"></button></div>` +
+        `<div class="leanCtrl"><button type="button" class="back" id="s2Back">← 上一步</button><button class="sketchBtn" id="s2Next"></button></div>` +
         `<div class="formulaReveal" id="s2Rev"></div>` +
         `<div class="invStrip" id="s2Inv"></div>` +
         `</div></div>`;
       activeStoryCanvas = new BinaryTreeCanvas($('#s2Svg'));
+      $('#s2Back').onclick = () => { if (state.s2Step > 0) { state.s2Step--; renderS2(); } };
       $('#s2Next').onclick = () => { state.s2Step = (state.s2Step + 1) % 5; renderS2(); };
     }
     const layout = activeStoryCanvas.draw(root, {
@@ -1080,6 +1083,7 @@
       `深度(边数)上限 ⌊log(1/0.7)(${n})⌋ = ${lim}`
     );
     $('#s2Dots').innerHTML = microDotsHtml(st, 5);
+    $('#s2Back').disabled = (st === 0);
     $('#s2Next').textContent = ['① 插入 90 触发超标', '② 检查 85 与 80', '③ 检查 75→60', '④ 检查根 50 锁定替罪羊', '重播'][st];
     $('#s2Rev').className = 'formulaReveal' + (st === 4 ? ' isOk' : '');
     $('#s2Rev').innerHTML = msgs[st];
@@ -1145,11 +1149,12 @@
         `<p class="promptText">把替罪羊子树按中序压进数组，再取中点二分连成满二叉树，最后接回原父结点。</p>` +
         `<div id="s3Dots"></div>` +
         `<div class="flatStrip" id="s3Flat"></div>` +
-        `<div class="leanCtrl"><button class="sketchBtn" id="s3Next"></button></div>` +
+        `<div class="leanCtrl"><button type="button" class="back" id="s3Back">← 上一步</button><button class="sketchBtn" id="s3Next"></button></div>` +
         `<div class="formulaReveal" id="s3Rev"></div>` +
         `<div class="invStrip" id="s3Inv"></div>` +
         `</div></div>`;
       activeStoryCanvas = new BinaryTreeCanvas($('#s3Svg'));
+      $('#s3Back').onclick = () => { if (state.s3Step > 0) { state.s3Step--; renderS3(); } };
       $('#s3Next').onclick = () => { state.s3Step = (state.s3Step + 1) % 4; renderS3(); };
     }
 
@@ -1160,6 +1165,7 @@
       badges
     });
     $('#s3Dots').innerHTML = microDotsHtml(st, 4);
+    $('#s3Back').disabled = (st === 0);
     $('#s3Flat').innerHTML = st === 0
       ? '<span>中序数组：<em>点击开始中序拍平…</em></span>'
       : '<span>中序数组：</span>' + subKeys.map((k, i) => {
@@ -1357,15 +1363,17 @@
         `<h2 class="storyTitle">不给 O(n) 空间，怎么原地完全平衡？</h2>` +
         `<p class="promptText">DSW 算法只用常数个指针，分两步走：先全部右旋压成右斜藤，再按轮次隔点左旋折成完全平衡树。</p>` +
         `<div id="s6Dots"></div>` +
-        `<div class="leanCtrl"><button class="sketchBtn" id="s6Next"></button></div>` +
+        `<div class="leanCtrl"><button type="button" class="back" id="s6Back">← 上一步</button><button class="sketchBtn" id="s6Next"></button></div>` +
         `<div class="formulaReveal" id="s6Rev"></div>` +
         `<div class="invStrip" id="s6Inv"></div>` +
         `</div></div>`;
       activeStoryCanvas = new BinaryTreeCanvas($('#s6Svg'));
+      $('#s6Back').onclick = () => { if (state.s6Step > 0) { state.s6Step--; renderS6(); } };
       $('#s6Next').onclick = () => { state.s6Step = (state.s6Step + 1) % 3; renderS6(); };
     }
     activeStoryCanvas.draw(root, { focusIds: st === 1 ? [601, 604, 607] : st === 2 ? [604] : [], badges });
     $('#s6Dots').innerHTML = microDotsHtml(st, 3);
+    $('#s6Back').disabled = (st === 0);
     $('#s6Next').textContent = ['① 看 Phase 1：压成右藤', '② 看 Phase 2：折成满树', '重播'][st];
     $('#s6Rev').className = 'formulaReveal' + (st === 2 ? ' isOk' : '');
     $('#s6Rev').innerHTML = msgs[st];

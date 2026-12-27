@@ -677,16 +677,18 @@
         `<h2 class="storyTitle">Insert：末尾落位 + 逐级上浮</h2>` +
         `<p class="promptText">把新元素 <b>2</b> 追加到数组末尾 <code>A[9]</code>，若比父结点小就交换，直到遇到更小的父或到达堆顶。</p>` +
         `<div id="s2Dots"></div>` +
-        `<div class="leanCtrl"><button class="sketchBtn" id="s2Go"></button></div>` +
+        `<div class="leanCtrl"><button type="button" class="back" id="s2Back">← 上一步</button><button class="sketchBtn" id="s2Go"></button></div>` +
         `<div class="formulaReveal" id="s2Rev"></div>` +
         `<div class="invStrip"><span>最坏上浮步数：<b>≤ ⌊log₂n⌋</b></span><span>时间复杂度：<b class="ok">O(log n)</b></span></div>` +
         `</div></div>`;
+      $('#s2Back').onclick = () => { if (state.s2Step > 0) { state.s2Step--; renderS2(); } };
       $('#s2Go').onclick = () => { state.s2Step = (state.s2Step + 1) % s2Trace.length; renderS2(); };
     }
     const c = $('#s2Svg')._btc || ($('#s2Svg')._btc = new BinaryTreeCanvas($('#s2Svg')));
     c.draw(fr.snap.toTreeRoot(true), { focusIds: fr.focusIds, activeEdgeToIds: fr.activeEdgeToIds });
     renderHeapArray($('#s2Arr'), fr.snap, { focusIdx: fr.focusIdx });
     $('#s2Dots').innerHTML = microDotsHtml(st, s2Trace.length);
+    $('#s2Back').disabled = (st === 0);
     $('#s2Go').textContent = st < s2Trace.length - 1 ? `下一步上浮 (${st + 1}/${s2Trace.length - 1})` : '重播上浮';
     $('#s2Rev').className = 'formulaReveal' + (st === s2Trace.length - 1 ? ' isOk' : '');
     $('#s2Rev').innerHTML = escapeHtml(fr.note);
@@ -705,16 +707,18 @@
         `<h2 class="storyTitle">ExtractMin：末尾顶替 + 与较小孩子下滤</h2>` +
         `<p class="promptText">直接摘掉 <code>A[1]=3</code> 会留下空洞；把末尾 <b>A[8]=26</b> 挪到堆顶，再一路与<b>较小孩子</b>交换沉底！</p>` +
         `<div id="s3Dots"></div>` +
-        `<div class="leanCtrl"><button class="sketchBtn" id="s3Go"></button></div>` +
+        `<div class="leanCtrl"><button type="button" class="back" id="s3Back">← 上一步</button><button class="sketchBtn" id="s3Go"></button></div>` +
         `<div class="formulaReveal" id="s3Rev"></div>` +
         `<div class="invStrip"><span>为何选较小孩子？<b>交换后父必须 ≤ 两个孩子</b></span><span>复杂度：<b class="ok">O(log n)</b></span></div>` +
         `</div></div>`;
+      $('#s3Back').onclick = () => { if (state.s3Step > 0) { state.s3Step--; renderS3(); } };
       $('#s3Go').onclick = () => { state.s3Step = (state.s3Step + 1) % s3Trace.length; renderS3(); };
     }
     const c = $('#s3Svg')._btc || ($('#s3Svg')._btc = new BinaryTreeCanvas($('#s3Svg')));
     c.draw(fr.snap.toTreeRoot(true), { focusIds: fr.focusIds, activeEdgeToIds: fr.activeEdgeToIds });
     renderHeapArray($('#s3Arr'), fr.snap, { focusIdx: fr.focusIdx });
     $('#s3Dots').innerHTML = microDotsHtml(st, s3Trace.length);
+    $('#s3Back').disabled = (st === 0);
     $('#s3Go').textContent = st < s3Trace.length - 1 ? `下一步下滤 (${st + 1}/${s3Trace.length - 1})` : '重播下滤';
     $('#s3Rev').className = 'formulaReveal' + (st === s3Trace.length - 1 ? ' isOk' : '');
     $('#s3Rev').innerHTML = escapeHtml(fr.note);
@@ -734,16 +738,18 @@
         `<h2 class="storyTitle">Floyd 建堆：从 A[⌊n/2⌋] 倒序下滤</h2>` +
         `<p class="promptText">不逐个插入，而是直接把乱序数组装进树中，从最后一个非叶 <code>A[5]</code> 倒序下滤到 <code>A[1]</code>。</p>` +
         `<div id="s4Dots"></div>` +
-        `<div class="leanCtrl"><button class="sketchBtn" id="s4Go"></button></div>` +
+        `<div class="leanCtrl"><button type="button" class="back" id="s4Back">← 上一步</button><button class="sketchBtn" id="s4Go"></button></div>` +
         `<div class="formulaReveal" id="s4Rev"></div>` +
         `<div class="invStrip" id="s4Inv"></div>` +
         `</div></div>`;
+      $('#s4Back').onclick = () => { if (state.s4Step > 0) { state.s4Step--; renderS4(); } };
       $('#s4Go').onclick = () => { state.s4Step = (state.s4Step + 1) % steps.length; renderS4(); };
     }
     const c = $('#s4Svg')._btc || ($('#s4Svg')._btc = new BinaryTreeCanvas($('#s4Svg')));
     c.draw(fr.snap.toTreeRoot(true), { focusIds: fr.focusIds });
     renderHeapArray($('#s4Arr'), fr.snap, { focusIdx: fr.cursorIdx, doneFrom: fr.cursorIdx ? fr.cursorIdx + 1 : 6 });
     $('#s4Dots').innerHTML = microDotsHtml(st, steps.length);
+    $('#s4Back').disabled = (st === 0);
     $('#s4Go').textContent = st < steps.length - 1 ? `处理下一个非叶 (${st + 1}/${steps.length - 1})` : '重播 Floyd 建堆';
     $('#s4Rev').className = 'formulaReveal' + (st === steps.length - 1 ? ' isOk' : '');
     $('#s4Rev').innerHTML = escapeHtml(fr.note);
@@ -967,7 +973,7 @@
         `<div class="dualHead">` +
         `<div><h2 class="storyTitle">核心操作：左式堆递归 Merge（课件 p11 双堆）</h2>` +
         `<p class="promptText">两步循环：① 小根留顶、递归合并其右子与另一堆；② 回溯若 <code>NPL(L) &lt; NPL(R)</code> 就对换左右孩子。</p></div>` +
-        `<div class="leanCtrl" style="width:auto;"><div id="s9Dots"></div><button class="sketchBtn" id="s9Go"></button></div>` +
+        `<div class="leanCtrl" style="width:auto;"><div id="s9Dots"></div><button type="button" class="back" id="s9Back">← 上一步</button><button class="sketchBtn" id="s9Go"></button></div>` +
         `</div>` +
         `<div class="dualCanvas" id="s9Dual">` +
         `<div class="leanViz"><div class="paneCap" id="s9CapL"></div><svg id="s9LeftSvg" viewBox="0 0 460 245" role="img" aria-label="合并左视图"></svg></div>` +
@@ -975,6 +981,7 @@
         `</div>` +
         `<div class="formulaReveal" id="s9Rev"></div>` +
         `</div>`;
+      $('#s9Back').onclick = () => { if (state.s9Step > 0) { state.s9Step--; renderS9(); } };
       $('#s9Go').onclick = () => { state.s9Step = (state.s9Step + 1) % total; renderS9(); };
     }
 
@@ -1007,6 +1014,7 @@
       $('#s9Rev').innerHTML = escapeHtml(ev.note);
     }
     $('#s9Dots').innerHTML = microDotsHtml(st, total);
+    $('#s9Back').disabled = (st === 0);
     $('#s9Go').textContent = st < total - 1 ? '下一步' : '重播合并';
   }
 
@@ -1069,7 +1077,7 @@
         `<div class="dualHead">` +
         `<div><h2 class="storyTitle">无栈迭代 Merge：原地复用 right 指针建逆向栈</h2>` +
         `<p class="promptText">不用递归栈！阶段一借用 <code>right</code> 倒接为链表栈（左子树原地不动）；阶段二沿栈顶逆回 <code>ReverseAndSwap</code>。</p></div>` +
-        `<div class="leanCtrl" style="width:auto;"><div id="s11Dots"></div><button class="sketchBtn" id="s11Go"></button></div>` +
+        `<div class="leanCtrl" style="width:auto;"><div id="s11Dots"></div><button type="button" class="back" id="s11Back">← 上一步</button><button class="sketchBtn" id="s11Go"></button></div>` +
         `</div>` +
         `<div class="stackStrip" id="s11Stack"></div>` +
         `<div class="dualCanvas" id="s11DualBox">` +
@@ -1079,6 +1087,7 @@
         `<div class="leanViz" id="s11RetBox" hidden><div class="paneCap" id="s11Cap"></div><svg id="s11Svg" viewBox="0 0 720 186" style="max-height:186px;" role="img" aria-label="无栈合并树视图"></svg></div>` +
         `<div class="formulaReveal" id="s11Rev"></div>` +
         `</div>`;
+      $('#s11Back').onclick = () => { if (state.s11Step > 0) { state.s11Step--; renderS11(); } };
       $('#s11Go').onclick = () => { state.s11Step = (state.s11Step + 1) % s11Trace.length; renderS11(); };
     }
     const stackEl = $('#s11Stack');
@@ -1111,6 +1120,7 @@
       c2.draw(d2.root, { focusIds: fr.focusIds, activeEdgeToIds: d2.rightEdgeIds, subs: d2.subs, emptyText: 'H₂ 已扫完' });
     }
     $('#s11Dots').innerHTML = microDotsHtml(st, s11Trace.length);
+    $('#s11Back').disabled = (st === 0);
     $('#s11Go').textContent = st < s11Trace.length - 1 ? '下一步' : '重播无栈 Merge';
     $('#s11Rev').className = 'formulaReveal' + (st === s11Trace.length - 1 ? ' isOk' : '');
     $('#s11Rev').innerHTML = escapeHtml(fr.note);
