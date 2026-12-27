@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <link rel="icon" href="data:,">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>03 B 树（14 屏慢动作精讲 · 含 4 路无回溯与批量/区间操作） · 数据结构可视化复习站</title>
+  <title>03 B 树（18 屏慢动作精讲 · 含 4 路无回溯与批量/区间操作） · 数据结构可视化复习站</title>
   <link rel="stylesheet" href="../ink-kit/ink-fonts.css">
   <link rel="stylesheet" href="../ink-kit/ink-theme.css">
   <link rel="stylesheet" href="../ink-kit/site-extra.css">
@@ -104,6 +104,37 @@
     }
     .ink-app .dualHead .storyTitle { margin: 0; font-size: clamp(19px, 2.3cqw, 24px); }
     .ink-app .dualHead .promptText { margin: 2px 0 0; font-size: 14.5px; color: var(--sub); }
+    .ink-app .dualCanvas {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-items: start;
+      width: 100%;
+    }
+    .ink-app .dualCanvas.withSep {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+    }
+    .ink-app .sepBridge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border: 2px dashed var(--orange);
+      border-radius: 6px;
+      background: rgba(217, 119, 87, 0.12);
+      font-size: 13px;
+      color: var(--copper);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .ink-app .sepBridge b { font-size: 18px; font-family: Arial, sans-serif; color: var(--ink); }
+    @media (max-width: 720px) {
+      .ink-app .dualCanvas,
+      .ink-app .dualCanvas.withSep { grid-template-columns: minmax(0, 1fr); }
+      .ink-app .sepBridge { flex-direction: row; justify-content: center; }
+    }
 
     .ink-app .leanSlider {
       width: 100%;
@@ -247,6 +278,19 @@
       margin-top: 5px;
     }
     .ink-app .sbMsg.err { color: var(--copper); font-weight: 600; }
+    .ink-app .sbStepBar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px 12px;
+      margin: 8px 0 2px;
+      padding: 7px 12px;
+      border: 1.6px dashed var(--orange);
+      border-radius: 6px;
+      background: rgba(217, 119, 87, 0.06);
+    }
+    .ink-app .sbStepBar[hidden] { display: none; }
 
     .ink-app .mobScrollHint {
       display: none;
@@ -266,7 +310,7 @@
 <body>
   <div id="ch06" class="ink-app" lang="zh-CN">
     <div class="frame">
-      <!-- ==================== 引导推演（14 屏） ==================== -->
+      <!-- ==================== 引导推演（18 屏） ==================== -->
       <section id="storySection">
         <div id="storyMount"></div>
 
@@ -298,12 +342,28 @@
             <button type="button" class="pillBtn isOrange" data-eng="std" aria-pressed="true">标准自底向上</button>
             <button type="button" class="pillBtn isOrange" data-eng="td4" aria-pressed="false">4 阶无回溯</button>
           </div>
+          <div class="leanCtrl" style="width:auto;" role="group" aria-label="切换演示节奏">
+            <button type="button" class="pillBtn isOrange" data-sbplay="step" aria-pressed="true">单步演示</button>
+            <button type="button" class="pillBtn" data-sbplay="fast" aria-pressed="false">一步到位</button>
+          </div>
         </div>
 
         <div class="invStrip" id="sbMetrics" style="border-top:0;padding:0 0 6px;"></div>
 
         <div class="sbCanvas">
           <svg id="sbSvg" viewBox="0 0 840 310" role="img" aria-label="B 树自由沙盒实时树图"></svg>
+          <div class="dualCanvas" id="sbDualWrap" hidden>
+            <div class="leanViz"><div class="paneCap" id="sbDualLCap">左残留树 T<sub>L</sub></div><svg id="sbDualL" viewBox="0 0 360 220" role="img" aria-label="沙盒左残留树"></svg></div>
+            <div class="sepBridge" id="sbDualSep" hidden><span>拉链分隔齿</span><b id="sbDualSepVal"></b></div>
+            <div class="leanViz"><div class="paneCap" id="sbDualRCap">右残留树 T<sub>R</sub></div><svg id="sbDualR" viewBox="0 0 360 220" role="img" aria-label="沙盒右残留树"></svg></div>
+          </div>
+        </div>
+
+        <div class="sbStepBar" id="sbStepBar" hidden>
+          <div id="sbStepDots"></div>
+          <button type="button" class="back" id="sbStepBack">← 上一步</button>
+          <button type="button" class="sketchBtn" id="sbStepNext">下一步</button>
+          <button type="button" class="back" id="sbStepFast">一键到位</button>
         </div>
 
         <div class="sbTools">
