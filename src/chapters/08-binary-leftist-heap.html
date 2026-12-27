@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>08 基础二叉堆与左式堆 · 数据结构可视化复习站</title>
+  <link rel="stylesheet" href="../ink-kit/ink-fonts.css">
+  <link rel="stylesheet" href="../ink-kit/ink-theme.css">
+  <link rel="stylesheet" href="../ink-kit/site-extra.css">
+  <style>
+    .ink-app .leanStage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.48fr) minmax(265px, 0.96fr);
+      gap: 14px 30px;
+      align-items: center;
+      margin: 8px 0 6px;
+    }
+    .ink-app .leanStage.isDual { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .ink-app .dualCanvas {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 12px 22px;
+      align-items: start;
+    }
+    .ink-app .leanViz { min-width: 0; width: 100%; }
+    .ink-app .leanViz svg { width: 100%; height: auto; display: block; }
+    .ink-app .paneCap {
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--sub);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .ink-app .paneCap b.hi { color: var(--copper); }
+    .ink-app .leanCopy {
+      display: flex; flex-direction: column; align-items: flex-start;
+      gap: 10px; min-width: 0;
+    }
+    .ink-app .leanCopy .storyTitle { margin: 0; font-size: clamp(20px, 2.4cqw, 26px); line-height: 1.3; }
+    .ink-app .leanCopy .promptText { margin: 0; font-size: clamp(15px, 1.6cqw, 17px); line-height: 1.62; color: var(--ink); }
+    .ink-app .formulaReveal {
+      width: 100%; border-left: 3.5px solid var(--orange);
+      padding: 4px 0 4px 12px; font-size: clamp(14.5px, 1.55cqw, 16.5px);
+      color: var(--ink); line-height: 1.55;
+    }
+    .ink-app .formulaReveal.isMuted { border-left-color: var(--line); color: var(--sub); }
+    .ink-app .formulaReveal.isOk { border-left-color: #3d7a4f; }
+    .ink-app .formulaReveal strong { color: var(--copper); }
+
+    .ink-app .microDots { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--sub); }
+    .ink-app .microDots i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; background: var(--line); transition: background 0.18s; }
+    .ink-app .microDots i.done { background: var(--ink); }
+    .ink-app .microDots i.now { background: var(--orange); }
+
+    .ink-app .invStrip {
+      width: 100%; padding: 6px 0 0; border-top: 1px dashed var(--line);
+      font-size: 13.5px; color: var(--sub); line-height: 1.5;
+      display: flex; flex-wrap: wrap; gap: 6px 16px;
+    }
+    .ink-app .invStrip b { color: var(--ink); }
+    .ink-app .invStrip b.ok { color: #2c623d; }
+    .ink-app .invStrip b.bad { color: var(--copper); }
+
+    .ink-app .leanCtrl { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; width: 100%; }
+    .ink-app .pillBtn {
+      padding: 4px 11px; border: 1.8px solid var(--ink); border-radius: 3px;
+      font-size: 14px; color: var(--ink); white-space: nowrap;
+      transition: background 0.14s, color 0.14s, border-color 0.14s;
+    }
+    .ink-app .pillBtn[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+    .ink-app .pillBtn.isOrange[aria-pressed="true"] { background: var(--orange); border-color: var(--copper); color: var(--ink); font-weight: 600; }
+
+    .ink-app .dualHead {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px 18px; padding-bottom: 8px; border-bottom: 1px solid var(--line);
+    }
+    .ink-app .dualHead .storyTitle { margin: 0; font-size: clamp(19px, 2.25cqw, 24px); }
+    .ink-app .dualHead .promptText { margin: 2px 0 0; font-size: 14.8px; color: var(--sub); }
+
+    .ink-app .leanSlider { width: 100%; display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--sub); }
+    .ink-app .leanSlider input[type="range"] { appearance: auto; accent-color: var(--orange); flex: 1; max-width: 210px; cursor: pointer; }
+    .ink-app .leanSlider b { color: var(--ink); font-family: Arial, sans-serif; min-width: 2.2em; }
+
+    .ink-app .leanFoot {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px 16px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
+    }
+    .ink-app .leanFoot .actions { margin-left: auto; gap: 12px; }
+
+    /* 1-indexed 隐式数组条 */
+    .ink-app .heapArrRow {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 5px;
+      margin-top: 6px; padding-top: 8px; border-top: 1px dashed var(--line);
+    }
+    .ink-app .heapCell {
+      min-width: 44px; padding: 3px 6px 4px; border: 1.8px solid var(--ink); border-radius: 4px;
+      text-align: center; background: #fff; cursor: pointer;
+      transition: transform 0.14s, background 0.14s, border-color 0.14s;
+    }
+    .ink-app .heapCell:hover { border-color: var(--orange); }
+    .ink-app .heapCell.isFocus { background: rgba(217, 119, 87, 0.22); border-color: var(--copper); transform: translateY(-2px); }
+    .ink-app .heapCell.isRel { background: rgba(61, 122, 79, 0.12); border-color: #3d7a4f; }
+    .ink-app .heapCell.isDone { background: #f3f3ef; border-color: #b8b8b2; color: var(--sub); }
+    .ink-app .heapCell .ci { display: block; font-size: 10.5px; color: var(--sub); font-family: Consolas, monospace; }
+    .ink-app .heapCell .cv { display: block; font-size: 14.5px; font-weight: 700; color: var(--ink); font-family: Arial, sans-serif; }
+    .ink-app .heapCell .cr { display: block; font-size: 10px; font-weight: 700; color: var(--copper); min-height: 12px; }
+
+    /* 无栈逆向链表栈可视化带 */
+    .ink-app .stackStrip {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px;
+      padding: 5px 10px; border: 1.5px dashed var(--line); border-radius: 5px;
+      background: #fbfbf9; font-size: 13px;
+    }
+    .ink-app .stackNode {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border: 1.8px solid var(--ink); border-radius: 4px;
+      background: #fff; font-weight: 700; font-family: Arial, sans-serif;
+    }
+    .ink-app .stackNode.isTop { background: var(--orange); border-color: var(--copper); color: #fff; }
+    .ink-app .stackArrow { color: var(--copper); font-weight: 700; }
+
+    /* 沙盒 */
+    .ink-app .sbTop {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px 16px; padding: 4px 0 10px; border-bottom: 1px solid var(--line); margin-bottom: 10px;
+    }
+    .ink-app .sbTools {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 8px 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
+    }
+    .ink-app .sbTools input[type="number"],
+    .ink-app .sbTools input[type="text"] {
+      width: 4.2em; border-bottom: 2px solid var(--ink); text-align: center; font-size: 16px;
+    }
+    .ink-app .sbMsg { text-align: center; color: var(--sub); font-size: 14.8px; min-height: 1.5em; margin-top: 4px; }
+    .ink-app .sbMsg.err { color: var(--copper); font-weight: 600; }
+
+    .ink-app .cornerNote { margin-top: 6px; font-size: 13.8px; color: var(--sub); line-height: 1.6; }
+    .ink-app .cornerNote summary { justify-content: flex-start; color: var(--sub); font-size: 13.5px; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+    .ink-app .cornerNote[open] summary { color: var(--ink); text-decoration-color: var(--orange); }
+    .ink-app .cornerNote .noteBody { padding: 8px 0 4px 12px; border-left: 2px solid var(--line); margin-top: 6px; }
+    .ink-app .mobScrollHint { display: none; font-size: 12px; color: var(--sub); text-align: right; margin-top: 2px; }
+
+    @media (max-width: 740px) {
+      .ink-app .leanStage, .ink-app .dualCanvas { grid-template-columns: minmax(0, 1fr); }
+      .ink-app .mobScrollHint { display: block; }
+      .ink-app .sbSep { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="ch08" class="ink-app" lang="zh-CN">
+    <div class="frame">
+      <!-- ==================== 引导推演（14 屏） ==================== -->
+      <section id="storySection">
+        <div id="storyMount"></div>
+
+        <div class="leanFoot">
+          <div class="eyebrow" id="storyEyebrow"></div>
+          <div class="actions">
+            <button class="back" id="btnPrev" hidden>← 上一屏</button>
+            <button class="next" id="btnNext">
+              <span id="btnNextLabel">下一屏</span>
+              <svg viewBox="0 0 36 18" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path d="M2 10Q16 9 33 9M25 2L34 9L25 16"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 自由沙盒：二叉堆 / 左式堆双实验室 ==================== -->
+      <section id="sandboxSection" hidden>
+        <div class="sbTop">
+          <div class="leanCtrl" style="width:auto;">
+            <button class="pillBtn" data-sbmode="binary" aria-pressed="true">基础二叉堆（树 + 数组双视图）</button>
+            <button class="pillBtn isOrange" data-sbmode="leftist" aria-pressed="false">左式堆（双堆合并 + 无栈慢放）</button>
+          </div>
+          <div class="leanCtrl" style="width:auto;" id="sbRightMeta"></div>
+        </div>
+
+        <!-- 二叉堆沙盒区 -->
+        <div id="sbBinaryPane">
+          <div class="leanViz">
+            <div class="paneCap" id="sbBinCap">点击树上结点或下方数组槽位，可执行降键 DecreaseKey</div>
+            <svg id="sbBinSvg" viewBox="0 0 760 275" role="img" aria-label="基础二叉堆自由沙盒"></svg>
+          </div>
+          <div class="heapArrRow" id="sbBinArr"></div>
+          <div class="sbTools">
+            <label>键值 <input type="text" id="sbBinKey" value="7" aria-label="二叉堆键值"></label>
+            <button class="sketchBtn" id="sbBinIns">插入 Insert</button>
+            <button class="sketchBtn" id="sbBinExt">取最小 ExtractMin</button>
+            <label>降为 <input type="text" id="sbBinDecVal" value="2" aria-label="降键目标值"></label>
+            <button class="sketchBtn" id="sbBinDec">降键 DecreaseKey</button>
+            <span class="sbSep" style="color:var(--line)">|</span>
+            <button class="back" id="sbBinFloyd">Floyd 重建乱序例</button>
+            <button class="back" id="sbBinRand">+5 随机</button>
+            <button class="back" id="sbBinClear">清空</button>
+          </div>
+        </div>
+
+        <!-- 左式堆沙盒区 -->
+        <div id="sbLeftistPane" hidden>
+          <div class="dualCanvas">
+            <div class="leanViz">
+              <div class="paneCap" id="sbH1Cap">左式堆 H₁（橙边为最右路径）</div>
+              <svg id="sbH1Svg" viewBox="0 0 460 265" role="img" aria-label="左式堆 H1"></svg>
+            </div>
+            <div class="leanViz">
+              <div class="paneCap" id="sbH2Cap">左式堆 H₂（橙边为最右路径）</div>
+              <svg id="sbH2Svg" viewBox="0 0 460 265" role="img" aria-label="左式堆 H2"></svg>
+            </div>
+          </div>
+          <div class="stackStrip" id="sbIterStrip" hidden></div>
+          <div class="sbTools">
+            <label>目标
+              <button class="pillBtn" data-ltarget="1" aria-pressed="true">H₁</button>
+              <button class="pillBtn" data-ltarget="2" aria-pressed="false">H₂</button>
+            </label>
+            <label>键值 <input type="text" id="sbLefKey" value="9" aria-label="左式堆键值"></label>
+            <button class="sketchBtn" id="sbLefIns">插入</button>
+            <button class="sketchBtn" id="sbLefDel">删除最小</button>
+            <span class="sbSep" style="color:var(--line)">|</span>
+            <button class="sketchBtn" id="sbLefMerge">立刻合并 H₁+H₂</button>
+            <button class="sketchBtn" id="sbLefStepMerge">单步无栈 Merge</button>
+            <button class="back" id="sbLefSlide">课件 p11 双堆</button>
+            <button class="back" id="sbLefRand">随机填充</button>
+            <button class="back" id="sbLefClear">清空</button>
+          </div>
+        </div>
+
+        <p class="sbMsg" id="sbMsg">提示：支持输入 −999 到 9999 之间的整数；下方审计栏实时核验堆不变量。</p>
+
+        <div class="ledger">
+          <details class="book" id="auditBook" open>
+            <summary>
+              <span class="auditDot"></span>
+              <span class="auditSummaryText">堆结构与不变式实时审计</span>
+              <svg class="more" viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 2L8 8L14 2"/></svg>
+            </summary>
+            <div class="auditList"></div>
+          </details>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../ink-kit/ink-components.js"></script>
+  <script src="../ink-kit/ink-ext.js"></script>
+  <script src="../ink-kit/site-shell.js"></script>
+  <script src="js/08-binary-leftist-heap.js"></script>
+</body>
+</html>

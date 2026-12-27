@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>09 斐波那契堆 · 数据结构可视化复习站</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34' fill='none' stroke='%2320201f' stroke-width='3'%3E%3Cpath d='M17 12L9 22M23 12L31 22'/%3E%3Ccircle cx='20' cy='8' r='6' fill='%23D97757'/%3E%3Ccircle cx='8' cy='26' r='6' fill='%23fff'/%3E%3Ccircle cx='32' cy='26' r='6' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../ink-kit/ink-fonts.css">
+  <link rel="stylesheet" href="../ink-kit/ink-theme.css">
+  <link rel="stylesheet" href="../ink-kit/site-extra.css">
+</head>
+<body>
+  <div id="ch09" class="ink-app" lang="zh-CN">
+    <div class="frame">
+      <div class="embedNotice">
+        <div>
+          <strong>本讲直接衔接斐波那契堆完整交互演示</strong>（来源：<code>斐波那契堆.pptx</code> p1–p30；本地迭代后运行 <code>python pack.py</code> 自动同步至 <code>demo/fibonacci/</code>）。
+        </div>
+        <div class="heroActions">
+          <a class="next" href="../demo/fibonacci/index.html" target="_blank" rel="noopener">独立全屏打开完整演示 ↗</a>
+        </div>
+      </div>
+
+      <div class="embedFrameWrap">
+        <iframe id="fibFrame" src="../demo/fibonacci/index.html?embed=1" title="斐波那契堆交互式演示"></iframe>
+      </div>
+
+      <p class="costdetail" style="margin-top:12px;">
+        提示：在线访问或通过 <code>preview.ps1</code> 本地预览时上方内嵌帧可直接流畅交互；如需更大画布可点击上方「独立全屏打开完整演示 ↗」。
+      </p>
+    </div>
+  </div>
+
+  <script src="../ink-kit/ink-components.js"></script>
+  <script src="../ink-kit/ink-ext.js"></script>
+  <script src="../ink-kit/site-shell.js"></script>
+  <script>
+    window.SiteShell.mountChapter({
+      id: '09',
+      shortTitle: '斐波那契堆',
+      hasSandbox: false
+    });
+
+    (function syncFibFrame() {
+      const frame = document.getElementById('fibFrame');
+      if (!frame) return;
+      frame.addEventListener('load', () => {
+        try {
+          frame.contentWindow.postMessage({ type: 'ds-site-face', face: window.SiteShell.getFace() }, '*');
+        } catch {}
+      });
+      window.addEventListener('message', (e) => {
+        const d = e.data;
+        if (d && d.type === 'ds-embed-height' && Number.isFinite(d.height)) {
+          frame.style.height = Math.max(760, Math.min(3600, Math.ceil(d.height))) + 'px';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

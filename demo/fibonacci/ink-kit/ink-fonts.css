@@ -1,0 +1,11 @@
+/* ==========================================================================
+   InkKit Fonts — 全字形一致、离线零割裂的中文字体栈
+   说明：摒弃按旧文章裁剪的残缺子集混排（避免部分汉字缺字回退造成笔画粗细不均），
+   优先匹配完整版霞鹜文楷/漫黑，离线无缝回退至本机完整高品质方正楷体 / 思源黑体。
+   ========================================================================== */
+
+:root {
+  --ink-font-kai: "LXGW WenKai", "FZKai-Z03S", "FZKai-Z03", "STKaiti", "Kaiti SC", "Noto Serif SC", "KaiTi", serif;
+  --ink-font-marker: "LXGW Marker Gothic", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "YouYuan", sans-serif;
+  --ink-font-math: Georgia, "Times New Roman", serif;
+}

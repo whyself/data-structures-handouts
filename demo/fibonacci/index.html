@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>09 斐波那契堆 · 数据结构可视化复习站</title>
+  <!-- 共享 InkKit（与 site/ink-kit/ 100% 同步，沿用极简无框手绘规范 + 暖陶橘 #D97757） -->
+  <link rel="stylesheet" href="ink-kit/ink-fonts.css">
+  <link rel="stylesheet" href="ink-kit/ink-theme.css">
+  <link rel="stylesheet" href="ink-kit/site-extra.css">
+</head>
+<body>
+  <div id="inkFib" class="ink-app" lang="zh-CN">
+    <div class="frame">
+      <!-- 顶栏（← 目录 / 09 斐波那契堆 / 模式切换 / 文楷·漫黑）、三段进度条与底部前后讲导航均由 SiteShell.mountChapter 自动挂载 -->
+
+      <!-- ================================================================
+           持久主舞台 .stage（屏 1–11 与自由沙盒共用，节点与量杯永不闪烁！）
+           ================================================================ -->
+      <div class="stage dry" id="mainStage">
+        <div class="lead" aria-live="polite">
+          <h2 class="storyTitle"></h2>
+          <p class="promptText"></p>
+          <div class="allocation" hidden>
+            <b>14 的标记</b>
+            <span class="piece pay"></span>
+            <span class="piece keep"></span>
+          </div>
+          <!-- 仅屏 2 / 4 / 6 / 8 使用的轻量无框辅助区（度数桶 / 计数器 / 简明对照） -->
+          <div class="leadExtra" hidden></div>
+        </div>
+
+        <!-- 持久手绘树画布（复用 DOM 节点实现 620ms 丝滑飞移 + 边线跟随） -->
+        <svg class="desk" id="mainDesk" viewBox="0 0 620 420" role="group" aria-label="堆结构">
+          <g class="branches"></g>
+          <g class="knots"></g>
+          <g class="notes" pointer-events="none"></g>
+        </svg>
+
+        <!-- 特殊图形画布（仅用于屏 2 Dijkstra 5 点图 & 屏 8 五棵最瘦合法树） -->
+        <svg class="desk" id="customDesk" viewBox="0 0 620 340" role="img" hidden></svg>
+
+        <!-- 右侧势能与量杯（.wet 时显示，持久复用以保持波浪缓动动画） -->
+        <div class="balance" id="mainBalance" role="group" aria-label="势能与贡献" hidden>
+          <div class="jars" id="mainVessel" role="img" aria-label="势能水位"></div>
+          <div class="bill">
+            <div class="headSum"><span class="potentialName">势能</span> <b class="phi">1</b><span class="unit">格</span></div>
+            <div class="formula" aria-live="polite">Φ(H) = t + 2m</div>
+            <button class="term" data-part="root" aria-pressed="false">
+              <span class="cat">根表树数 t(H)</span>
+              <span class="valueSum"><b class="rootSum">1</b> 格</span>
+              <span class="mathline"><b class="roots">1</b> 个根 × 1 格</span>
+            </button>
+            <button class="term" data-part="mark" aria-pressed="false">
+              <span class="cat">标记结点 m(H)</span>
+              <span class="valueSum"><b class="markSum">0</b> 格</span>
+              <span class="mathline"><b class="flags">0</b> 个标记 × 2 格</span>
+            </button>
+            <div class="deltaText"><span>势能变化 ΔΦ</span><span class="totalDiff">—</span></div>
+          </div>
+        </div>
+
+        <!-- 无框本次代价条 -->
+        <div class="meters" id="mainMeters" role="group" aria-label="本次代价" aria-live="polite" hidden>
+          <span class="event"></span>
+          <div class="charges">
+            <span class="measure">实际代价 <strong class="actual">0</strong></span>
+            <span class="measure"><span class="direction">势能变化 ΔΦ</span> <strong class="change">0</strong></span>
+            <span class="measure">均摊代价 <strong class="amortized">0</strong></span>
+          </div>
+        </div>
+
+        <!-- 引导故事底部细线操作栏 -->
+        <div class="steps" id="storySteps" aria-live="polite">
+          <div class="eyebrow"></div>
+          <svg class="operation" viewBox="0 0 100 31" role="img" hidden></svg>
+          <div class="prediction" hidden>水位会怎样变化？</div>
+          <div class="actions">
+            <button class="back" hidden>← 上一屏</button>
+            <button class="sketchBtn extraAct" hidden></button>
+            <button class="sketchBtn extraAct2" hidden></button>
+            <div class="choices" hidden>
+              <button data-guess="升高">升高</button>
+              <button data-guess="不变">不变</button>
+              <button data-guess="降低">降低</button>
+            </div>
+            <button class="next">
+              <span>继续</span>
+              <svg viewBox="0 0 36 18" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M2 10Q16 9 33 9M25 2L34 9L25 16"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- 自由沙盒操作区（完全沿用 Astra 无框手绘风格 + 支持双堆 Union） -->
+        <div class="lab" id="sandboxLab" hidden>
+          <div class="selection" id="sbSelection">点击任意结点进行降键或删除</div>
+          <div class="tools">
+            <label>键值 <input type="number" class="value" id="sbVal" min="-99" max="999" value="15" aria-label="键值"></label>
+            <button data-act="insert">插入</button>
+            <button data-act="lower">降键</button>
+            <button data-act="delete">删除</button>
+            <button data-act="min">取出最小</button>
+            <button data-act="peek">查最小</button>
+            <button data-act="union">合并 H₂</button>
+          </div>
+          <div class="line" id="sbFeedback" aria-live="polite"></div>
+          <div class="row">
+            <button id="sbSwitchH1" class="activeTab">主堆 H₁ (<span id="sbH1N">8</span>)</button>
+            <button id="sbSwitchH2">辅助堆 H₂ (<span id="sbH2N">3</span>)</button>
+            <button class="undo" id="sbUndo">撤销</button>
+            <button data-act="example">载入示例</button>
+            <button data-act="random">+5 随机点</button>
+            <button data-act="clear">清空</button>
+            <button class="again" id="sbAgain">返回引导推演</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部极简折叠：计数说明与 5 项内部结构实时审计 -->
+      <div class="ledger" id="mainLedger" hidden>
+        <details class="book" id="auditBook">
+          <summary>
+            <span class="auditDot" id="auditDot"></span>
+            <span id="auditSummaryLabel">计数与检查 · 5/5 项审计通过</span>
+            <svg class="more" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 2L7 8L13 2"/></svg>
+          </summary>
+          <p class="costdetail" id="ledgerDetail"></p>
+          <div class="auditList" id="auditList"></div>
+        </details>
+      </div>
+
+      <!-- ================================================================
+           第二段（屏 12–15 一镜到底实验）& 第三段（屏 16–19 简洁证明）
+           ================================================================ -->
+      <section class="explore" id="exploreSection" hidden>
+        <div class="expHead">
+          <h2 class="expTitle"></h2>
+          <span class="proofNo"></span>
+        </div>
+
+        <!-- 屏 12–15：同一张折线坐标系一镜到底压缩演化 -->
+        <div class="graphs" id="expGraphs" hidden>
+          <p class="guideNote" id="expGuideNote"></p>
+
+          <!-- 屏 12 开局小预测 -->
+          <div class="bet" id="expBetRow" role="group" aria-label="预测实际代价最高的操作" hidden>
+            <button data-bet="ins">插入</button>
+            <button data-bet="dec">降键</button>
+            <button data-bet="pop">取最小值</button>
+            <span id="expBetReply" style="color:var(--copper);font-size:.9em;"></span>
+          </div>
+
+          <!-- 屏 12–13 上方持久真树 + 精简量杯（满 100 次后向上收起） -->
+          <div class="expTreeRow" id="expTreeRow">
+            <svg class="desk" id="expDesk" viewBox="0 0 620 300" role="img" aria-label="增量实验当前堆">
+              <g class="branches"></g>
+              <g class="knots"></g>
+              <g class="notes" pointer-events="none"></g>
+            </svg>
+            <div class="balance">
+              <div class="jars" id="expVessel"></div>
+              <div class="bill">
+                <div class="headSum"><span>水位</span> <b class="phi" id="expPhi">0</b><span class="unit">格</span></div>
+                <div class="formula">Φ = t + 2m</div>
+                <div class="deltaText"><span>根 / 标记</span><span class="totalDiff" id="expTM">0 根 · 0 标记</span></div>
+                <div class="deltaText"><span>当前结点</span><span class="totalDiff" id="expNodeCount">0 个</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 屏 14 样本量控制 & 屏 15 分操作标签 -->
+          <div class="expControls" id="expControlsBar" hidden>
+            <div class="trials" id="expTrialBtns" hidden>
+              <button data-run="100">100 次</button>
+              <button data-run="1000">1 千次</button>
+              <button data-run="10000">1 万次</button>
+              <button data-run="100000">10 万次</button>
+            </div>
+            <div class="viewBtns" id="expViewBtns" hidden>
+              <button data-view="mean" aria-pressed="true">累计平均</button>
+              <button data-view="step" aria-pressed="false">单步峰值</button>
+            </div>
+            <div class="topicBtns" id="expTopicBtns" hidden>
+              <button data-scope="dec" aria-pressed="true">降键</button>
+              <button data-scope="pop" aria-pressed="false">取最小值</button>
+              <button data-scope="ins" aria-pressed="false">插入</button>
+            </div>
+          </div>
+
+          <!-- 持久原位折线坐标系（从 mini → 横纵轴平滑压缩 → expanded → 规模 n 变形） -->
+          <div class="readings">
+            <div class="expKey">
+              <span class="keyLine">实际代价</span>
+              <span class="keyLine orange">均摊代价</span>
+              <span id="expAxisFocus" style="color:var(--sub);font-size:.9em;"></span>
+            </div>
+            <span id="expRightRead"></span>
+          </div>
+          <div class="graph isMini" id="expGraphWrap">
+            <svg class="plot" role="img" aria-label="实际与均摊代价曲线"></svg>
+            <span class="graphTip" hidden></span>
+          </div>
+          <div class="readings" aria-live="polite">
+            <span id="expLastLine"></span>
+            <span id="expAvgLine"></span>
+          </div>
+
+          <!-- 屏 14 增量实验汇总表 -->
+          <div class="cleanTableWrap" id="expTableWrap" hidden>
+            <table class="cleanTable">
+              <thead>
+                <tr>
+                  <th>操作总数 N</th>
+                  <th>当前结点 n</th>
+                  <th>最大度数 max D</th>
+                  <th>单步实际峰值</th>
+                  <th>累计实际均值</th>
+                  <th>累计均摊均值</th>
+                  <th>末态水位 Φ</th>
+                </tr>
+              </thead>
+              <tbody id="expTableBody"></tbody>
+            </table>
+            <p class="costdetail" id="expLedgerNote" style="text-align:left;margin-top:8px;"></p>
+          </div>
+
+          <!-- 屏 15 分操作小结表 -->
+          <div class="cleanTableWrap" id="expScaleTableWrap" hidden>
+            <table class="cleanTable">
+              <thead>
+                <tr>
+                  <th>操作（10 万次中）</th>
+                  <th>次数</th>
+                  <th>实际峰值</th>
+                  <th>均摊峰值</th>
+                  <th style="text-align:left;">随堆规模 n 趋势</th>
+                </tr>
+              </thead>
+              <tbody id="expScaleTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="expFoot">
+            <p class="takeaway" id="expTakeaway"></p>
+            <div class="guideBtns" id="expFootBtns"></div>
+          </div>
+        </div>
+
+        <!-- 屏 16–19：可视化简洁证明与闭环 -->
+        <div class="proof" id="proofSection" hidden>
+          <div class="proofBody" id="proofBody"></div>
+          <div class="stepsLine" id="proofStepsLine"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- 零构建双击离线运行（与 site/ink-kit/ 保持 100% 同步） -->
+  <script defer src="ink-kit/ink-components.js"></script>
+  <script defer src="ink-kit/site-shell.js"></script>
+  <script defer src="fib-heap/fib-heap-core.js"></script>
+  <script defer src="fib-heap/fib-story-data.js"></script>
+  <script defer src="fib-heap/fib-app.js"></script>
+</body>
+</html>

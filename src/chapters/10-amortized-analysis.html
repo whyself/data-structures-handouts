@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10 摊销分析 · 数据结构可视化复习站</title>
+  <link rel="stylesheet" href="../ink-kit/ink-fonts.css">
+  <link rel="stylesheet" href="../ink-kit/ink-theme.css">
+  <link rel="stylesheet" href="../ink-kit/site-extra.css">
+  <style>
+    .ink-app .leanStage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.46fr) minmax(265px, 0.96fr);
+      gap: 14px 30px;
+      align-items: center;
+      margin: 8px 0 6px;
+    }
+    .ink-app .leanStage.isDual { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .ink-app .dualCanvas {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 12px 22px;
+      align-items: start;
+    }
+    .ink-app .leanViz { min-width: 0; width: 100%; }
+    .ink-app .leanViz svg { width: 100%; height: auto; display: block; }
+    .ink-app .paneCap {
+      text-align: center; font-size: 13.5px; color: var(--sub);
+      margin-bottom: 4px; font-weight: 600;
+    }
+    .ink-app .leanCopy {
+      display: flex; flex-direction: column; align-items: flex-start;
+      gap: 9px; min-width: 0;
+    }
+    .ink-app .leanCopy .storyTitle { margin: 0; font-size: clamp(20px, 2.4cqw, 26px); line-height: 1.3; }
+    .ink-app .leanCopy .promptText { margin: 0; font-size: clamp(14.8px, 1.58cqw, 16.8px); line-height: 1.62; color: var(--ink); }
+    .ink-app .formulaReveal {
+      width: 100%; border-left: 3.5px solid var(--orange);
+      padding: 4px 0 4px 12px; font-size: clamp(14.2px, 1.52cqw, 16px);
+      color: var(--ink); line-height: 1.55;
+    }
+    .ink-app .formulaReveal.isMuted { border-left-color: var(--line); color: var(--sub); }
+    .ink-app .formulaReveal.isOk { border-left-color: #3d7a4f; }
+    .ink-app .formulaReveal strong { color: var(--copper); }
+
+    .ink-app .microDots { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--sub); }
+    .ink-app .microDots i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; background: var(--line); transition: background 0.18s; }
+    .ink-app .microDots i.done { background: var(--ink); }
+    .ink-app .microDots i.now { background: var(--orange); }
+
+    .ink-app .invStrip {
+      width: 100%; padding: 6px 0 0; border-top: 1px dashed var(--line);
+      font-size: 13.5px; color: var(--sub); line-height: 1.5;
+      display: flex; flex-wrap: wrap; gap: 6px 16px;
+      font-variant-numeric: tabular-nums;
+    }
+    .ink-app .invStrip b { color: var(--ink); }
+    .ink-app .invStrip b.ok { color: #2c623d; }
+    .ink-app .invStrip b.bad { color: var(--copper); }
+
+    .ink-app .leanCtrl { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; width: 100%; }
+    .ink-app .pillBtn {
+      padding: 4px 11px; border: 1.8px solid var(--ink); border-radius: 3px;
+      font-size: 14px; color: var(--ink); white-space: nowrap;
+      transition: background 0.14s, color 0.14s, border-color 0.14s;
+    }
+    .ink-app .pillBtn[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+    .ink-app .pillBtn.isOrange[aria-pressed="true"] { background: var(--orange); border-color: var(--copper); color: var(--ink); font-weight: 600; }
+
+    .ink-app .dualHead {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px 18px; padding-bottom: 8px; border-bottom: 1px solid var(--line);
+    }
+    .ink-app .dualHead .storyTitle { margin: 0; font-size: clamp(19px, 2.25cqw, 24px); }
+    .ink-app .dualHead .promptText { margin: 2px 0 0; font-size: 14.6px; color: var(--sub); }
+
+    .ink-app .leanSlider { width: 100%; display: flex; align-items: center; gap: 10px; font-size: 14.8px; color: var(--sub); }
+    .ink-app .leanSlider input[type="range"] { appearance: auto; accent-color: var(--orange); flex: 1; max-width: 210px; cursor: pointer; }
+    .ink-app .leanSlider b { color: var(--ink); font-family: Arial, sans-serif; min-width: 2.2em; }
+
+    .ink-app .leanFoot {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px 16px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
+    }
+    .ink-app .leanFoot .actions { margin-left: auto; gap: 12px; }
+
+    /* 动态数组槽位条与二进制位格 */
+    .ink-app .slotBar {
+      display: flex; flex-wrap: wrap; gap: 5px; align-items: stretch;
+      margin: 6px 0;
+    }
+    .ink-app .slotBox {
+      min-width: 36px; padding: 3px 5px; border: 1.8px solid var(--ink); border-radius: 4px;
+      text-align: center; background: #fff; font-variant-numeric: tabular-nums;
+      transition: transform 0.16s, background 0.16s, border-color 0.16s;
+    }
+    .ink-app .slotBox.isEmpty { border-style: dashed; border-color: #c8c8c2; color: #b4b4ae; background: #fafaf8; }
+    .ink-app .slotBox.isHot { background: rgba(217, 119, 87, 0.22); border-color: var(--copper); transform: translateY(-2px); }
+    .ink-app .slotBox.isNew { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .ink-app .slotBox .si { display: block; font-size: 10px; color: var(--sub); font-family: Consolas, monospace; }
+    .ink-app .slotBox.isNew .si { color: #d8d8d2; }
+    .ink-app .slotBox .sv { display: block; font-size: 14px; font-weight: 700; font-family: Arial, sans-serif; }
+
+    /* 8 位二进制计数格 */
+    .ink-app .bitRow {
+      display: grid; grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 6px; width: 100%; margin: 6px 0;
+    }
+    .ink-app .bitCell {
+      border: 2px solid var(--ink); border-radius: 5px; padding: 6px 2px 5px;
+      text-align: center; background: #fff;
+      transition: transform 0.16s, background 0.16s, border-color 0.16s;
+    }
+    .ink-app .bitCell.isOne { background: rgba(32, 32, 31, 0.07); }
+    .ink-app .bitCell.isCleared { border-color: var(--copper); background: rgba(217, 119, 87, 0.22); transform: translateY(-2px); }
+    .ink-app .bitCell.isSet { border-color: var(--ink); background: var(--ink); color: #fff; transform: translateY(-3px); }
+    .ink-app .bitCell .bi { display: block; font-size: 10.5px; color: var(--sub); font-family: Consolas, monospace; }
+    .ink-app .bitCell.isSet .bi { color: #e2dfd9; }
+    .ink-app .bitCell .bv { display: block; font-size: 20px; font-weight: 700; font-family: Arial, sans-serif; line-height: 1.2; }
+    .ink-app .bitCell .bt { display: block; font-size: 10.5px; min-height: 14px; color: var(--copper); font-weight: 600; }
+    .ink-app .bitCell.isSet .bt { color: #ffd4c2; }
+
+    /* 极简水平蓄水势能条 */
+    .ink-app .phiMeter {
+      width: 100%; margin: 8px 0 4px;
+    }
+    .ink-app .phiHead {
+      display: flex; justify-content: space-between; font-size: 13px; color: var(--sub);
+      margin-bottom: 4px; font-variant-numeric: tabular-nums;
+    }
+    .ink-app .phiHead b { color: var(--ink); }
+    .ink-app .phiTrack {
+      width: 100%; height: 14px; background: #f2f2ee; border-radius: 4px;
+      overflow: hidden; border: 1px solid #e0e0da;
+    }
+    .ink-app .phiFill {
+      height: 100%; background: var(--orange);
+      transition: width 0.28s cubic-bezier(0.25, 0.8, 0.25, 1), background 0.2s;
+    }
+    .ink-app .phiFill.isZero { background: #b4b4ae; }
+    .ink-app .phiFill.isWarn { background: var(--copper); }
+
+    /* 望远镜划消公式链 */
+    .ink-app .teleChain {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 4px 2px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(13.5px, 1.45cqw, 16px);
+      line-height: 1.55; padding: 8px 2px;
+    }
+    .ink-app .teleTerm {
+      padding: 2px 6px; border-radius: 4px; transition: opacity 0.28s, background 0.28s;
+    }
+    .ink-app .teleTerm.isKeep { background: rgba(61, 122, 79, 0.14); color: #205232; font-weight: 700; }
+    .ink-app .teleTerm.isPair { position: relative; color: var(--copper); }
+    .ink-app .teleTerm.isCancelled {
+      opacity: 0.36; text-decoration: line-through; text-decoration-thickness: 2px;
+      text-decoration-color: var(--copper);
+    }
+
+    /* 课程总表与考场三题卡片 */
+    .ink-app .mapTable { table-layout: fixed; width: 100%; }
+    .ink-app .mapTable th, .ink-app .mapTable td {
+      white-space: normal; word-break: break-word; line-height: 1.46; padding: 7px 10px;
+    }
+    .ink-app .mapRow { cursor: pointer; transition: background 0.14s; }
+    .ink-app .mapRow:hover { background: rgba(217, 119, 87, 0.08); }
+    .ink-app .mapRow.isPick { background: rgba(217, 119, 87, 0.16); font-weight: 600; }
+    .ink-app .mapLink {
+      display: inline-block; margin-top: 4px; color: var(--copper);
+      text-decoration: underline; text-underline-offset: 3px; font-weight: 600; font-size: 14px;
+    }
+
+    /* 沙盒 */
+    .ink-app .sbTop {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px 16px; padding: 4px 0 10px; border-bottom: 1px solid var(--line); margin-bottom: 10px;
+    }
+    .ink-app .sbTools {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 8px 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
+    }
+    .ink-app .sbTools input[type="text"] {
+      width: 3.6em; border-bottom: 2px solid var(--ink); text-align: center; font-size: 15.5px;
+    }
+    .ink-app .sbMsg { text-align: center; color: var(--sub); font-size: 14.5px; min-height: 1.5em; margin-top: 6px; }
+    .ink-app .sbMsg.err { color: var(--copper); font-weight: 600; }
+    .ink-app .mobScrollHint { display: none; font-size: 12px; color: var(--sub); text-align: right; margin-top: 2px; }
+
+    @media (max-width: 740px) {
+      .ink-app .leanStage, .ink-app .dualCanvas { grid-template-columns: minmax(0, 1fr); }
+      .ink-app .mobScrollHint { display: block; }
+      .ink-app .sbSep { display: none; }
+      .ink-app .bitRow { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .ink-app .mapTable { min-width: 620px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="ch10" class="ink-app" lang="zh-CN">
+    <div class="frame">
+      <!-- ==================== 引导推演（13 屏） ==================== -->
+      <section id="storySection">
+        <div id="storyMount"></div>
+
+        <div class="leanFoot">
+          <div class="eyebrow" id="storyEyebrow"></div>
+          <div class="actions">
+            <button class="back" id="btnPrev" hidden>← 上一屏</button>
+            <button class="next" id="btnNext">
+              <span id="btnNextLabel">下一屏</span>
+              <svg viewBox="0 0 36 18" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path d="M2 10Q16 9 33 9M25 2L34 9L25 16"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 自由沙盒：三模型势能账本实验室 ==================== -->
+      <section id="sandboxSection" hidden>
+        <div class="sbTop">
+          <div class="leanCtrl" style="width:auto;">
+            <button class="pillBtn" data-sbmodel="array" aria-pressed="true">动态数组（扩缩容）</button>
+            <button class="pillBtn" data-sbmodel="stack" aria-pressed="false">MultiPop 栈</button>
+            <button class="pillBtn isOrange" data-sbmodel="counter" aria-pressed="false">8 位二进制计数器</button>
+          </div>
+          <div class="leanCtrl" style="width:auto;" id="sbSubCtrl"></div>
+        </div>
+
+        <div id="sbStage"></div>
+
+        <div class="sbTools" id="sbTools"></div>
+        <p class="sbMsg" id="sbMsg">提示：每执行一步操作，下方势能账本与 4 项总账不等式会实时重算验真。</p>
+
+        <div class="ledger">
+          <details class="book" id="auditBook" open>
+            <summary>
+              <span class="auditDot"></span>
+              <span class="auditSummaryText">4 项摊销总账不等式实时审计</span>
+              <svg class="more" viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 2L8 8L14 2"/></svg>
+            </summary>
+            <div class="auditList"></div>
+          </details>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../ink-kit/ink-components.js"></script>
+  <script src="../ink-kit/ink-ext.js"></script>
+  <script src="../ink-kit/site-shell.js"></script>
+  <script src="js/10-amortized-analysis.js"></script>
+</body>
+</html>

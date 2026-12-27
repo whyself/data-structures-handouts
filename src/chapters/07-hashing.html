@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>07 经典 Hash 与布谷鸟 Hash · 数据结构可视化复习站</title>
+  <link rel="stylesheet" href="../ink-kit/ink-fonts.css">
+  <link rel="stylesheet" href="../ink-kit/ink-theme.css">
+  <link rel="stylesheet" href="../ink-kit/site-extra.css">
+  <style>
+    /* 极简聚焦布局（对齐第 03 讲黄金标杆：图占主角、一屏一事） */
+    .ink-app .leanStage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.48fr) minmax(270px, 0.96fr);
+      gap: 14px 32px;
+      align-items: center;
+      margin: 10px 0 8px;
+    }
+    .ink-app .leanStage.isDual {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+    .ink-app .leanViz { min-width: 0; width: 100%; }
+    .ink-app .leanViz svg { width: 100%; height: auto; display: block; margin: 0 auto; }
+    .ink-app .dualCanvas {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+      gap: 12px 24px;
+      align-items: center;
+      width: 100%;
+    }
+    .ink-app .paneCap { font-size: 13.5px; color: var(--sub); text-align: center; margin-bottom: 4px; }
+    .ink-app .leanCopy {
+      display: flex; flex-direction: column; align-items: flex-start;
+      gap: 10px; min-width: 0;
+    }
+    .ink-app .leanCopy .storyTitle { margin: 0; font-size: clamp(20px, 2.45cqw, 26px); line-height: 1.32; }
+    .ink-app .leanCopy .promptText { margin: 0; font-size: clamp(15.2px, 1.66cqw, 17.6px); line-height: 1.62; color: var(--ink); }
+    .ink-app .formulaReveal {
+      width: 100%; border-left: 3.5px solid var(--orange);
+      padding: 4px 0 4px 12px; font-size: clamp(14.5px, 1.56cqw, 16.5px);
+      color: var(--ink); line-height: 1.56;
+    }
+    .ink-app .formulaReveal.isMuted { border-left-color: var(--line); color: var(--sub); }
+    .ink-app .formulaReveal.isOk { border-left-color: #3d7a4f; }
+    .ink-app .formulaReveal strong { color: var(--copper); }
+
+    /* 微步进度点 */
+    .ink-app .microDots {
+      display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--sub);
+    }
+    .ink-app .microDots i {
+      width: 22px; height: 4px; border-radius: 2px; background: #e3e3df; display: inline-block;
+      transition: background 0.2s;
+    }
+    .ink-app .microDots i.done { background: var(--ink); }
+    .ink-app .microDots i.now { background: var(--orange); }
+
+    /* 实时守恒条 */
+    .ink-app .invStrip {
+      display: flex; flex-wrap: wrap; gap: 6px 16px; width: 100%;
+      padding: 6px 0 2px; border-top: 1px dashed var(--line);
+      font-size: 13.6px; color: var(--sub); font-variant-numeric: tabular-nums;
+    }
+    .ink-app .invStrip b { color: var(--ink); font-family: Arial, sans-serif; }
+    .ink-app .invStrip b.ok { color: #2c623d; }
+    .ink-app .invStrip b.bad { color: var(--copper); }
+
+    .ink-app .leanCtrl { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; width: 100%; }
+    .ink-app .pillBtn {
+      padding: 4px 11px; border: 1.8px solid var(--ink); border-radius: 3px;
+      font-size: 14px; color: var(--ink); white-space: nowrap;
+      transition: background 0.14s, color 0.14s, border-color 0.14s;
+    }
+    .ink-app .pillBtn[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+    .ink-app .pillBtn.isOrange[aria-pressed="true"] { background: var(--orange); border-color: var(--copper); color: var(--ink); font-weight: 600; }
+    .ink-app .dualHead {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px 20px; padding-bottom: 8px; border-bottom: 1px solid var(--line);
+    }
+    .ink-app .dualHead .storyTitle { margin: 0; font-size: clamp(19.5px, 2.3cqw, 24.5px); }
+    .ink-app .dualHead .promptText { margin: 2px 0 0; font-size: 14.8px; color: var(--sub); }
+    .ink-app .leanSlider { width: 100%; display: flex; align-items: center; gap: 10px; font-size: 14.8px; color: var(--sub); }
+    .ink-app .leanSlider input[type="range"] { appearance: auto; accent-color: var(--orange); flex: 1; max-width: 210px; cursor: pointer; }
+    .ink-app .leanSlider b { color: var(--ink); font-family: Arial, sans-serif; min-width: 2.6em; }
+    .ink-app .leanFoot {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px 16px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
+    }
+    .ink-app .leanFoot .actions { margin-left: auto; gap: 12px; }
+    .ink-app .cornerNote { margin-top: 4px; font-size: 13.8px; color: var(--sub); line-height: 1.58; }
+    .ink-app .cornerNote summary { justify-content: flex-start; color: var(--sub); font-size: 13.5px; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+    .ink-app .cornerNote[open] summary { color: var(--ink); text-decoration-color: var(--orange); }
+    .ink-app .cornerNote .noteBody { padding: 6px 0 2px 12px; border-left: 2px solid var(--line); margin-top: 5px; }
+
+    /* 拉链法桶链表视图 */
+    .ink-app .chainList {
+      display: flex; flex-direction: column; gap: 6px; font-variant-numeric: tabular-nums;
+      width: 100%;
+    }
+    .ink-app .chainRow { display: flex; align-items: center; gap: 6px; min-height: 32px; }
+    .ink-app .chainBucket {
+      width: 48px; flex-shrink: 0; text-align: center;
+      border: 2px solid var(--ink); border-radius: 3px;
+      font-family: Arial, sans-serif; font-size: 13.5px; font-weight: 700;
+      padding: 2px 0; background: var(--page);
+    }
+    .ink-app .chainBucket.isFocus { border-color: var(--orange); background: rgba(217,119,87,0.18); color: var(--copper); }
+    .ink-app .chainArrow { color: var(--sub); font-size: 13px; user-select: none; }
+    .ink-app .chainNodes { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+    .ink-app .chainNode {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 38px; padding: 2px 8px; border: 1.8px solid var(--ink); border-radius: 3px;
+      font-family: Arial, sans-serif; font-size: 14px; font-weight: 600;
+      background: var(--page); color: var(--ink); cursor: pointer;
+      transition: border-color 0.14s, background 0.14s, transform 0.14s;
+    }
+    .ink-app .chainNode:hover { border-color: var(--copper); }
+    .ink-app .chainNode.isFocus { border-color: var(--orange); background: rgba(217,119,87,0.22); color: var(--copper); transform: translateY(-1px); }
+    .ink-app .chainNode.isVisited { box-shadow: inset 0 -3px 0 var(--orange); }
+    .ink-app .chainNil { font-family: Georgia, serif; font-size: 13px; color: #9c9c96; }
+
+    /* 槽位扩展样式 */
+    .ink-app .slotRowLabel {
+      display: flex; justify-content: space-between; align-items: baseline;
+      margin: 6px 0 2px; font-size: 13.2px; color: var(--sub);
+    }
+    .ink-app .slotRowLabel b { color: var(--ink); }
+    .ink-app .slotCell.isBroken {
+      border-color: var(--copper); border-style: dashed;
+      background: rgba(184,93,62,0.16); color: var(--copper);
+    }
+    .ink-app .slotCell.isCluster {
+      background: rgba(217,119,87,0.12);
+      border-color: var(--copper);
+    }
+    .ink-app .slotCell.isAlt {
+      box-shadow: inset 0 0 0 2px var(--orange);
+    }
+    .ink-app .slotCell.isCompact { min-width: 48px; padding: 5px 4px 4px; }
+    .ink-app .slotCell.isCompact .slotVal { font-size: 15.5px; }
+
+    /* 探测步骤序列 */
+    .ink-app .probeTrail {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 5px;
+      margin-top: 6px; font-size: 13.2px; color: var(--sub); width: 100%;
+    }
+    .ink-app .probeChip {
+      padding: 1px 6px; border-bottom: 2px solid var(--line);
+      color: var(--ink); font-family: Arial, sans-serif; font-size: 12.8px;
+    }
+    .ink-app .probeChip.isHit { border-bottom-color: var(--orange); color: var(--copper); font-weight: 700; }
+    .ink-app .probeChip.isTomb { border-bottom-style: dashed; border-bottom-color: var(--copper); color: var(--copper); }
+
+    /* 序列小胶囊 */
+    .ink-app .keyQueue { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: 13px; color: var(--sub); }
+    .ink-app .keyPill {
+      padding: 1px 7px; border: 1.5px solid var(--line); border-radius: 3px;
+      font-family: Arial, sans-serif; font-size: 12.6px; color: var(--sub);
+    }
+    .ink-app .keyPill.isDone { border-color: var(--ink); color: var(--ink); }
+    .ink-app .keyPill.isNow { border-color: var(--orange); background: rgba(217,119,87,0.16); color: var(--copper); font-weight: 700; }
+
+    /* 布谷鸟图 SVG 样式 */
+    .ink-app .cgNode { fill: var(--page); stroke: var(--ink); stroke-width: 2.4; cursor: pointer; }
+    .ink-app .cgNode.isOcc { fill: #f4f3ef; }
+    .ink-app .cgNode.isHot { stroke: var(--orange); stroke-width: 3.5; fill: rgba(217,119,87,0.16); }
+    .ink-app .cgNode.isComplex { stroke: var(--copper); stroke-width: 3.3; }
+    .ink-app .cgEdge { stroke: #9b9b95; stroke-width: 2.2; fill: none; cursor: pointer; transition: stroke 0.16s, stroke-width 0.16s; }
+    .ink-app .cgEdge:hover { stroke: var(--ink); stroke-width: 2.8; }
+    .ink-app .cgEdge.isHot { stroke: var(--orange); stroke-width: 3.8; }
+    .ink-app .cgEdge.isCycle { stroke: var(--copper); stroke-width: 3.2; stroke-dasharray: 6 4; }
+    .ink-app .cgEdge.isPending { stroke: var(--copper); stroke-width: 3.2; stroke-dasharray: 5 4; }
+    .ink-app .cgDot { fill: var(--ink); stroke: var(--page); stroke-width: 1.8; }
+    .ink-app .cgDot.isHot { fill: var(--orange); }
+    .ink-app .cgLabel {
+      font-family: Arial, sans-serif; font-size: 12.5px; font-weight: 700;
+      fill: var(--ink); text-anchor: middle; cursor: pointer;
+      paint-order: stroke; stroke: var(--page); stroke-width: 4.5px;
+    }
+    .ink-app .cgLabel.isHot { fill: var(--copper); }
+
+    /* 慢动作飞行元素 */
+    .ink-app .flyDisk { transition: transform 0.56s cubic-bezier(0.24, 0.08, 0.16, 1), opacity 0.28s; }
+
+    /* 生日悖论槽位点阵 */
+    .ink-app .miniSlots {
+      display: flex; flex-wrap: wrap; gap: 4px; width: 100%; margin-top: 6px;
+    }
+    .ink-app .miniDot {
+      width: 16px; height: 16px; border-radius: 3px; border: 1.5px solid #c9c9c4;
+      background: #fff; font-size: 10px; line-height: 13px; text-align: center;
+      font-family: Arial, sans-serif; color: var(--sub);
+    }
+    .ink-app .miniDot.occ { border-color: var(--ink); background: #20201f; color: #fff; }
+    .ink-app .miniDot.col { border-color: var(--copper); background: var(--orange); color: #fff; font-weight: 700; }
+
+    /* 沙盒 */
+    .ink-app .sbTop {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px 16px; padding: 4px 0 10px; border-bottom: 1px solid var(--line); margin-bottom: 10px;
+    }
+    .ink-app .sbTools {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 8px 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
+    }
+    .ink-app .sbTools input[type="number"] { width: 3.8em; border-bottom: 2px solid var(--ink); text-align: center; font-size: 16px; }
+    .ink-app .sbSelect {
+      appearance: auto; font: inherit; font-size: 14px; color: var(--ink);
+      background: var(--page); border: 0; border-bottom: 1.8px solid var(--ink);
+      padding: 1px 4px; cursor: pointer;
+    }
+    .ink-app .sbMsg { text-align: center; color: var(--sub); font-size: 14.8px; min-height: 1.5em; margin-top: 5px; }
+    .ink-app .sbMsg.err { color: var(--copper); font-weight: 600; }
+
+    .ink-app .mobScrollHint { display: none; font-size: 12px; color: var(--sub); text-align: right; margin-top: 2px; }
+
+    /* 图例条 */
+    .ink-app .lineKeyRow {
+      display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center;
+      font-size: 12.8px; color: var(--sub); margin-top: 2px;
+    }
+    .ink-app .lineKeyRow i {
+      display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 4px; border-radius: 2px;
+    }
+
+    @media (max-width: 740px) {
+      .ink-app .leanStage, .ink-app .dualCanvas { grid-template-columns: minmax(0, 1fr); }
+      .ink-app .mobScrollHint { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <div id="ch07" class="ink-app" lang="zh-CN">
+    <div class="frame">
+      <!-- ==================== 引导推演（14 屏精讲） ==================== -->
+      <section id="storySection">
+        <div id="storyMount"></div>
+
+        <div class="leanFoot">
+          <div class="eyebrow" id="storyEyebrow"></div>
+          <div class="actions">
+            <button class="back" id="btnPrev" hidden>← 上一屏</button>
+            <button class="next" id="btnNext">
+              <span id="btnNextLabel">下一屏</span>
+              <svg viewBox="0 0 36 18" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path d="M2 10Q16 9 33 9M25 2L34 9L25 16"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 自由沙盒（三模式 + 5 项结构审计） ==================== -->
+      <section id="sandboxSection" hidden>
+        <div class="sbTop">
+          <div class="leanCtrl" style="width:auto;">
+            <button class="pillBtn" data-sbmode="chain" aria-pressed="false">拉链法</button>
+            <button class="pillBtn" data-sbmode="open" aria-pressed="false">开放寻址</button>
+            <button class="pillBtn" data-sbmode="cuckoo" aria-pressed="true">布谷鸟双表 + 图</button>
+          </div>
+          <div class="leanCtrl" style="width:auto;">
+            <label id="sbProbeWrap" hidden style="font-size:14px;color:var(--sub);">探测
+              <select id="sbProbe" class="sbSelect">
+                <option value="linear">线性探测</option>
+                <option value="quad">二次探测</option>
+                <option value="double">双散列</option>
+              </select>
+            </label>
+            <label id="sbDelModeWrap" hidden style="font-size:14px;color:var(--sub);">删除
+              <select id="sbDelMode" class="sbSelect">
+                <option value="tomb">标 DELETED 墓碑</option>
+                <option value="broken">直接清空 EMPTY(反例)</option>
+              </select>
+            </label>
+            <label style="font-size:14px;color:var(--sub);">规格
+              <select id="sbSize" class="sbSelect"></select>
+            </label>
+          </div>
+        </div>
+
+        <div id="sbVisualWrap"></div>
+
+        <div class="sbTools">
+          <label>键 <input type="number" id="sbKey" value="42" min="-999" max="9999"></label>
+          <button class="sketchBtn" id="sbIns">插入</button>
+          <button class="sketchBtn" id="sbFind">查找</button>
+          <button class="sketchBtn" id="sbDel">删除</button>
+          <span style="color:var(--line)">|</span>
+          <button class="back" id="sbRand">+5 随机填充</button>
+          <button class="back" id="sbMaint">手动 Rehash</button>
+          <button class="back" id="sbClear">清空</button>
+        </div>
+        <div class="sbMsg" id="sbMsg">输入整数键（-999 ~ 9999），或点槽位 / 图边联动查看。</div>
+
+        <div class="ledger">
+          <details class="book" id="auditBook">
+            <summary>
+              <span class="auditDot"></span>
+              <span class="auditSummaryText">Hash 结构 5 项审计</span>
+              <svg class="more" viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 2L8 8L14 2"/></svg>
+            </summary>
+            <div class="auditList"></div>
+          </details>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../ink-kit/ink-components.js"></script>
+  <script src="../ink-kit/ink-ext.js"></script>
+  <script src="../ink-kit/site-shell.js"></script>
+  <script src="js/07-hashing.js"></script>
+</body>
+</html>
