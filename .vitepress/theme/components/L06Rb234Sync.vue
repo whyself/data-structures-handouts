@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RB234_SCENARIOS, type B234NodeSpec, type RbNodeSpec } from '../lib/l05'
+import { RB234_SCENARIOS, type B234NodeSpec, type RbNodeSpec } from '../lib/l06'
 
 const scenarioId = ref(RB234_SCENARIOS[0].id)
 const stepIdx = ref(0)
@@ -63,7 +63,7 @@ function keyFill(highlight?: 'accent' | 'ok' | 'warn'): string {
 <template>
   <Widget title="红黑树 ↔ 2-3-4 树同构对照与修复步进器">
     <p class="widget-note">
-      切换经典插入 / 删除修复情形，左右双视口同步观察：<b>红黑树的旋转变色</b>在 <b>2-3-4 树（4 阶 B 树）</b>中究竟对应吸收、分裂、借键、合并还是纯粹的重编码。
+      结合刚学完的第 05 讲 4 阶 B 树（2-3-4 树），切换经典插入 / 删除修复情形，左右双视口同步观察：<b>红黑树的旋转变色</b>在 <b>2-3-4 树</b>中究竟对应吸收、分裂、借键、合并还是纯粹的重编码。
     </p>
 
     <div class="ctrl">
@@ -94,17 +94,17 @@ function keyFill(highlight?: 'accent' | 'ok' | 'warn'): string {
         <button type="button" class="btn" @click="stepIdx = 0">重置</button>
       </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <span class="l05-pill">{{ step.pptBadge }}</span>
-        <span class="l05-pill l05-pill-alt">{{ step.clrsBadge }}</span>
+        <span class="l06-pill">{{ step.pptBadge }}</span>
+        <span class="l06-pill l06-pill-alt">{{ step.clrsBadge }}</span>
       </div>
     </div>
 
-    <div class="l05-step-title">{{ step.title }}</div>
+    <div class="l06-step-title">{{ step.title }}</div>
 
-    <div class="l05-dual">
+    <div class="l06-dual">
       <!-- 左侧视口：红黑树 -->
-      <div class="l05-pane">
-        <div class="l05-pane-h">红黑树视图 <span class="muted">（虚线圈 = 同一 2-3-4 组）</span></div>
+      <div class="l06-pane">
+        <div class="l06-pane-h">红黑树视图 <span class="muted">（虚线圈 = 同一 2-3-4 组）</span></div>
         <svg viewBox="0 0 320 228" role="img" :aria-label="`${step.title} 红黑树视图`">
           <!-- 逻辑 2-3-4 分组虚线圈 -->
           <g v-for="(g, gi) in step.rbGroups" :key="`g-${gi}`">
@@ -213,12 +213,12 @@ function keyFill(highlight?: 'accent' | 'ok' | 'warn'): string {
             </text>
           </g>
         </svg>
-        <p class="l05-pane-desc"><b>红黑树动作：</b>{{ step.rbAction }}</p>
+        <p class="l06-pane-desc"><b>红黑树动作：</b>{{ step.rbAction }}</p>
       </div>
 
       <!-- 右侧视口：2-3-4 树 -->
-      <div class="l05-pane">
-        <div class="l05-pane-h">对应 2-3-4 树（4 阶 B 树）视图</div>
+      <div class="l06-pane">
+        <div class="l06-pane-h">对应 2-3-4 树（4 阶 B 树）视图</div>
         <svg viewBox="0 0 320 220" role="img" :aria-label="`${step.title} 2-3-4 树视图`">
           <!-- 节点到子树三角形 -->
           <g v-for="st in step.b234Subtrees" :key="st.id">
@@ -295,20 +295,20 @@ function keyFill(highlight?: 'accent' | 'ok' | 'warn'): string {
             </text>
           </g>
         </svg>
-        <p class="l05-pane-desc"><b>2-3-4 树本质：</b>{{ step.b234Action }}</p>
+        <p class="l06-pane-desc"><b>2-3-4 树本质：</b>{{ step.b234Action }}</p>
       </div>
     </div>
   </Widget>
 </template>
 
 <style scoped>
-.l05-step-title {
+.l06-step-title {
   margin: 8px 0 10px;
   font-size: 14.5px;
   font-weight: 700;
   color: var(--ink);
 }
-.l05-pill {
+.l06-pill {
   font-size: 11.5px;
   font-weight: 650;
   padding: 2px 9px;
@@ -317,17 +317,17 @@ function keyFill(highlight?: 'accent' | 'ok' | 'warn'): string {
   color: var(--prin);
   border: 1px solid color-mix(in srgb, var(--prin) 30%, transparent);
 }
-.l05-pill-alt {
+.l06-pill-alt {
   background: var(--algo-bg);
   color: var(--algo);
   border-color: color-mix(in srgb, var(--algo) 30%, transparent);
 }
-.l05-dual {
+.l06-dual {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
-.l05-pane {
+.l06-pane {
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--diagram-bg);
@@ -335,7 +335,7 @@ function keyFill(highlight?: 'accent' | 'ok' | 'warn'): string {
   display: flex;
   flex-direction: column;
 }
-.l05-pane-h {
+.l06-pane-h {
   padding: 7px 12px;
   font-size: 13px;
   font-weight: 700;
@@ -343,12 +343,12 @@ function keyFill(highlight?: 'accent' | 'ok' | 'warn'): string {
   background: var(--bg2);
   border-bottom: 1px solid var(--line);
 }
-.l05-pane svg {
+.l06-pane svg {
   width: 100%;
   height: auto;
   display: block;
 }
-.l05-pane-desc {
+.l06-pane-desc {
   margin: 0;
   padding: 9px 12px;
   font-size: 13px;
@@ -362,7 +362,7 @@ function keyFill(highlight?: 'accent' | 'ok' | 'warn'): string {
   cursor: not-allowed;
 }
 @media (max-width: 720px) {
-  .l05-dual {
+  .l06-dual {
     grid-template-columns: 1fr;
   }
 }

@@ -14,7 +14,7 @@ import {
   type BNode,
   type BTreeStep,
   type HighlightKind
-} from '../lib/l06'
+} from '../lib/l05'
 
 type PresetKey = 'ppt-ins' | 'ppt-del' | 'shrink' | 'order4'
 
@@ -275,14 +275,14 @@ function fillFor(kind?: HighlightKind): string {
     <p v-if="feedback" class="bad-c" style="font-size:13px; margin:4px 0 8px">{{ feedback }}</p>
 
     <!-- 当前步骤讲解条 -->
-    <div class="l06-banner">
-      <span class="l06-tag">{{ curStep.tag }}</span>
-      <span class="l06-title">{{ curStep.title }}</span>
+    <div class="l05-banner">
+      <span class="l05-tag">{{ curStep.tag }}</span>
+      <span class="l05-title">{{ curStep.title }}</span>
     </div>
-    <p class="l06-desc">{{ curStep.desc }}</p>
+    <p class="l05-desc">{{ curStep.desc }}</p>
 
     <!-- SVG 画布 -->
-    <div class="l06-canvas">
+    <div class="l05-canvas">
       <svg
         :viewBox="`0 0 ${layout.viewW} ${layout.viewH}`"
         role="img"
@@ -290,7 +290,7 @@ function fillFor(kind?: HighlightKind): string {
       >
         <defs>
           <marker
-            id="l06-stepper-arr"
+            id="l05-stepper-arr"
             viewBox="0 0 10 10"
             refX="8"
             refY="5"
@@ -323,7 +323,7 @@ function fillFor(kind?: HighlightKind): string {
           :x2="e.x2"
           :y2="e.y2 - 2"
           style="stroke:var(--svg-edge); stroke-width:1.7"
-          marker-end="url(#l06-stepper-arr)"
+          marker-end="url(#l05-stepper-arr)"
         />
 
         <!-- B 树多键节点 -->
@@ -410,14 +410,14 @@ function fillFor(kind?: HighlightKind): string {
 </template>
 
 <style scoped>
-.l06-banner {
+.l05-banner {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
   margin-top: 8px;
 }
-.l06-tag {
+.l05-tag {
   font-size: 11.5px;
   font-weight: 700;
   padding: 2px 9px;
@@ -426,25 +426,25 @@ function fillFor(kind?: HighlightKind): string {
   color: var(--accent);
   border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
 }
-.l06-title {
+.l05-title {
   font-size: 14.5px;
   font-weight: 700;
   color: var(--ink);
 }
-.l06-desc {
+.l05-desc {
   margin: 6px 0 10px;
   font-size: 13.5px;
   line-height: 1.7;
   color: var(--ink-2);
 }
-.l06-canvas {
+.l05-canvas {
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--diagram-bg);
   padding: 8px 6px;
   overflow-x: auto;
 }
-.l06-canvas svg {
+.l05-canvas svg {
   display: block;
   width: 100%;
   height: auto;

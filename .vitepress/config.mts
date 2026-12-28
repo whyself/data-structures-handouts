@@ -145,8 +145,8 @@ export default defineConfig({
         text: '第二部分 · 树与平衡搜索结构',
         items: [
           { text: '04 二叉树、BST 与 AVL 树 ★', link: '/lectures/04' },
-          { text: '05 红黑树、伸展树与替罪羊树 ★', link: '/lectures/05' },
-          { text: '06 B 树与多路平衡查找 ★', link: '/lectures/06' }
+          { text: '05 B 树与多路平衡查找 ★', link: '/lectures/05' },
+          { text: '06 红黑树、伸展树与替罪羊树 ★', link: '/lectures/06' }
         ]
       },
       {
