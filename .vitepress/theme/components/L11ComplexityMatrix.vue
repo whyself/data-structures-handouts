@@ -153,7 +153,7 @@ const rows: DsRow[] = [
     insert: { text: 'O(log n)（局部重构）', kind: '均摊', grade: 'mid' },
     del: { text: 'O(log n)（延迟全局重构）', kind: '均摊', grade: 'mid' },
     specialLabel: '树高与势能',
-    special: { text: 'h ≤ α lg n，Φ = D + Σ ⚖′(v)', kind: '均摊', grade: 'good' },
+    special: { text: 'h ≤ α lg n，Φ = D + Σ Δ′(v)', kind: '均摊', grade: 'good' },
     space: 'O(n)',
     invariant: '不用旋转！插入超深时找最深不满足 α-平衡的替罪羊子树 O(size) 重建；删除至 n ≤ n_max · 2^{-1/α} 全局重构。',
     examTip: '核心卖点是查找最坏严格 O(log n) 且完全不用旋转（无需维护颜色/平衡因子），靠局部与延迟全局重建实现均摊 O(log n)。'
