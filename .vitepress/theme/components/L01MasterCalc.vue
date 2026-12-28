@@ -30,7 +30,7 @@ const kOptions = [
   { label: '3 (n³)', value: 3 }
 ]
 
-const pOptions = [-2, -1, 0, 1, 2]
+const pOptions = [0, 1]
 
 function applyPreset(preset: MasterPreset) {
   activePreset.value = preset.id

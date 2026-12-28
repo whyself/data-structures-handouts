@@ -138,7 +138,7 @@ const rows: DsRow[] = [
     special: { text: 'h ≤ α lg n，Φ = D + Σ ⚖′(v)', kind: '均摊', grade: 'good' },
     space: 'O(n)',
     invariant: '不用旋转！插入超深时找最深不满足 α-平衡的替罪羊子树 O(size) 重建；删除至 n ≤ n_max · 2^{-1/α} 全局重构。',
-    examTip: '优势是查找最坏严格 O(log n) 且零旋转，非常适合高维/嵌套结构（如 KD-Tree）。'
+    examTip: '核心卖点是查找最坏严格 O(log n) 且完全不用旋转（无需维护颜色/平衡因子），靠局部与延迟全局重建实现均摊 O(log n)。'
   },
   {
     id: 'btree',
@@ -293,14 +293,14 @@ const rows: DsRow[] = [
     syllabusTag: '非考纲拓展',
     lecture: '第 10 讲',
     link: '/lectures/10',
-    search: { text: 'Find O(log* n) / O(α(n))', kind: '均摊', grade: 'good' },
+    search: { text: 'Find O(log* n)', kind: '均摊', grade: 'good' },
     insert: { text: 'MakeSet O(1)', kind: '最坏', grade: 'good' },
     del: { text: '不支持直接删除', kind: '最坏', grade: 'na' },
     specialLabel: 'Union 合并',
-    special: { text: 'O(log* n) / O(α(n))', kind: '均摊', grade: 'good' },
+    special: { text: 'wUnion O(1) / 总 O((n+m)log* n)', kind: '均摊', grade: 'good' },
     space: 'O(n)',
-    invariant: '仅按秩合并树高 ≤ ⌊lg n⌋；加路径压缩后 m 次操作用秩分组银行家法得 O((n+m) log* n)（紧界 α(n)）。',
-    examTip: '不在今年 7 大考纲内，了解按秩合并与路径压缩的秩分组思想即可。'
+    invariant: '仅按大小合并（wUnion）树高 ≤ ⌊lg n⌋；加路径压缩（cFind）后用秩分组银行家法证得 O((n+m) log* n)。',
+    examTip: '不在今年 7 大考纲内，掌握按大小合并树高归纳与路径压缩的秩分组思想即可。'
   },
   {
     id: 'mst-sp',

@@ -105,33 +105,13 @@ export const MASTER_PRESETS: MasterPreset[] = [
   },
   {
     id: 'ext-case2',
-    label: '扩展 Case 2（反例 1）',
+    label: '边界辨析（缺 ε 间隙）',
     formula: 'T(n) = 2T(n/2) + n log n',
     a: 2,
     b: 2,
     k: 1,
     p: 1,
-    note: '标准主定理不适用（缺多项式间隙 ε），由扩展 Case 2 得 Θ(n log² n)'
-  },
-  {
-    id: 'gap-loglog',
-    label: 'Case 2 临界（反例 2）',
-    formula: 'T(n) = 2T(n/2) + n / log n',
-    a: 2,
-    b: 2,
-    k: 1,
-    p: -1,
-    note: 'p = -1 落入调和级数临界点：每层之和化为 n·H(log n) = Θ(n log log n)'
-  },
-  {
-    id: 'strassen',
-    label: 'Strassen 矩阵乘',
-    formula: 'T(n) = 7T(n/2) + n²',
-    a: 7,
-    b: 2,
-    k: 2,
-    p: 0,
-    note: '标准 Case 1：E = log₂7 ≈ 2.807 > 2，复杂度 Θ(n^2.807)'
+    note: '标准主定理不适用（缺多项式间隙 ε），由递归树逐层求和得 Θ(n log² n)'
   }
 ]
 

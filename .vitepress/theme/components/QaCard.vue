@@ -18,8 +18,9 @@ watch(() => qaState.version, () => { shown.value = qaState.revealed })
 <style scoped>
 .qa { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; margin: 16px 0; overflow: hidden; }
 .q { padding: 10px 16px; font-weight: 600; display: flex; gap: 10px; line-height: 1.7; }
+.q > div { flex: 1 1 0%; min-width: 0; overflow-wrap: break-word; }
 .q::before { content: "Q"; flex: none; width: 22px; height: 22px; border-radius: 6px; background: var(--accent); color: #fff; font: 700 12px/22px var(--vp-font-family-base); text-align: center; margin-top: 3px; }
-.a { border-top: 1px dashed var(--line); padding: 10px 16px 10px 48px; position: relative; }
+.a { border-top: 1px dashed var(--line); padding: 10px 16px 10px 48px; position: relative; min-width: 0; overflow-wrap: break-word; }
 .a::before { content: "A"; position: absolute; left: 16px; top: 14px; width: 22px; height: 22px; border-radius: 6px; background: var(--ex); color: #fff; font: 700 12px/22px var(--vp-font-family-base); text-align: center; }
 .a :deep(> :first-child) { margin-top: 0; }
 .a :deep(> :last-child) { margin-bottom: 0; }
